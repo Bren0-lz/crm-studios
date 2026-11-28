@@ -38,6 +38,7 @@ import { createFinanceRepository } from "./storage/mysql/finance.js";
 import { createPatientsRepository } from "./storage/mysql/patients.js";
 import { createPatientPageRepository } from "./storage/mysql/patient-page.js";
 import { createReceivablePageRepository } from "./storage/mysql/receivable-page.js";
+import { createPayablePageRepository } from "./storage/mysql/payable-page.js";
 import { createPlansRepository } from "./storage/mysql/plans.js";
 import { createRelationshipRepository } from "./storage/mysql/relationship.js";
 import { createReportsRepository } from "./storage/mysql/reports.js";
@@ -422,6 +423,10 @@ export class MysqlClinicRepository implements ClinicRepository {
     const receivablePage = createReceivablePageRepository(this.context);
     this.listReceivablePage = receivablePage.listReceivablePage;
     this.countReceivables = receivablePage.countReceivables;
+    const payablePage = createPayablePageRepository(this.context);
+    this.listPayablePage = payablePage.listPayablePage;
+    this.summarizePayables = payablePage.summarizePayables;
+    this.listCommissionPage = payablePage.listCommissionPage;
     this.settleReceivable = this.finance.settleReceivable;
     this.reverseReceivablePayment = this.finance.reverseReceivablePayment;
     this.adjustReceivable = this.finance.adjustReceivable;
@@ -770,6 +775,9 @@ export class MysqlClinicRepository implements ClinicRepository {
 
   readonly listReceivablePage: ClinicRepository["listReceivablePage"];
   readonly countReceivables: ClinicRepository["countReceivables"];
+  readonly listPayablePage: ClinicRepository["listPayablePage"];
+  readonly summarizePayables: ClinicRepository["summarizePayables"];
+  readonly listCommissionPage: ClinicRepository["listCommissionPage"];
   readonly getFinancialSummary: ReturnType<
     typeof createFinanceRepository
   >["getFinancialSummary"];

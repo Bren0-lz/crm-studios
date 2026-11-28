@@ -1,5 +1,5 @@
 import { saoPauloToday } from "@crm/contracts";
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { actorId, clinicId, setupApi } from "../../test-support/api-server";
 import { open } from "../../test-support/workflow-ui";
@@ -78,9 +78,9 @@ describe("contas a pagar", () => {
       }),
     );
     expect(
-      within(within(panel).getByRole("region", { name: /^Pagas/ })).getByText(
-        "Conta de água",
-      ),
+      await within(
+        within(panel).getByRole("region", { name: /^Pagas/ }),
+      ).findByText("Conta de água"),
     ).toBeInTheDocument();
 
     // Busca rápida por descrição, sem acento e sem diferenciar maiúsculas.
@@ -88,16 +88,18 @@ describe("contas a pagar", () => {
       name: "Buscar conta a pagar",
     });
     fireEvent.change(search, { target: { value: "SEGURO" } });
-    expect(
-      within(panel)
-        .getAllByRole("region")
-        .map((group) => group.querySelector("h3")?.textContent),
-    ).toEqual(["A vencer1"]);
+    await waitFor(() =>
+      expect(
+        within(panel)
+          .getAllByRole("region")
+          .map((group) => group.querySelector("h3")?.textContent),
+      ).toEqual(["A vencer1"]),
+    );
     fireEvent.change(search, { target: { value: "agua" } });
-    expect(within(panel).getByText("Conta de água")).toBeInTheDocument();
+    expect(await within(panel).findByText("Conta de água")).toBeInTheDocument();
     fireEvent.change(search, { target: { value: "nada disso" } });
     expect(
-      within(panel).getByText("Nenhuma conta encontrada"),
+      await within(panel).findByText("Nenhuma conta encontrada"),
     ).toBeInTheDocument();
 
     // Despesas fixas ficam na outra visão do mesmo painel.

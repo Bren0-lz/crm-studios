@@ -1,20 +1,19 @@
-import type { Payable } from "@crm/contracts";
+import type { PayableListSummary } from "@crm/contracts";
 import { currency } from "../../shared/lib/formatting";
-import { payablesSummary } from "./model";
 
 function countLabel(count: number) {
   return count === 1 ? "1 conta" : `${count} contas`;
 }
 
-/** Resumo das contas a pagar: atrasadas, próximos 7 dias, em aberto e pagas no mês. */
+/**
+ * Resumo das contas a pagar: atrasadas, próximos 7 dias, em aberto e pagas no mês (agregado
+ * no servidor, `GET /finance/payables/summary`, sem os filtros da lista).
+ */
 export function PayablesSummary({
-  payables,
-  today,
+  summary,
 }: {
-  payables: Payable[];
-  today: string;
+  summary: PayableListSummary["summary"];
 }) {
-  const summary = payablesSummary(payables, today);
   const blocks = [
     {
       key: "overdue",

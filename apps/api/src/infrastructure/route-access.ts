@@ -570,6 +570,9 @@ export const ROUTE_ACCESS: Record<string, RouteAccess> = {
   "GET /finance/summary": view("finance"),
   "GET /finance/receivables/page": view("finance"),
   "GET /finance/receivables/counts": view("finance"),
+  "GET /finance/payables/page": view("finance"),
+  "GET /finance/payables/summary": view("finance"),
+  "GET /finance/commissions/page": view("finance"),
   "GET /finance/receivables/:id/receipt": view("finance"),
   "GET /finance/receivables/:id/receipt-signature": view("finance"),
   "POST /finance/receivables/:id/receipt-signature/sent":

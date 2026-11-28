@@ -5,6 +5,7 @@ import {
   withPlanInstallments,
   type Receivable,
 } from "@crm/contracts";
+import { isPayableListUrl, payableListResponse } from "./payable-list";
 
 const urlOf = (input: RequestInfo | URL) =>
   new URL(
@@ -59,14 +60,22 @@ export function receivableListOr(
 }
 
 /**
- * Para mocks de `fetch` que servem um workspace do financeiro: nas rotas da lista paginada de
- * contas a receber, a resposta calculada de `workspace.summary.receivables`; nas demais,
- * `undefined` (o mock segue com as próprias respostas).
+ * Para mocks de `fetch` que servem um workspace do financeiro: nas rotas paginadas do
+ * financeiro, a resposta calculada do próprio workspace (`summary.receivables` para as contas
+ * a receber; `payables`, `commissions` e `commissionAdjustments` para as contas a pagar e as
+ * comissões, PG4); nas demais, `undefined` (o mock segue com as próprias respostas).
  */
 export function receivableListFromWorkspace(
   input: RequestInfo | URL,
   workspace: unknown,
 ): Response | undefined {
+  if (isPayableListUrl(input)) {
+    const body = payableListResponse(
+      input,
+      (workspace ?? {}) as Parameters<typeof payableListResponse>[1],
+    );
+    return { ok: true, status: 200, json: async () => body } as Response;
+  }
   if (!isReceivableListUrl(input)) return undefined;
   const receivables =
     (workspace as { summary?: { receivables?: unknown[] } } | undefined)

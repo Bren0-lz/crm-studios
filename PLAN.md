@@ -2348,7 +2348,7 @@ o pior é `/notifications`, chamado em toda página.
   resumos agregados no SQL; `PayablesList`, `PayablesSummary` e `CommissionsList` migram.
   Depende de PG3.
 - **Gate:** gate completo + `npm run test:mysql`
-- **Status:** TODO
+- **Status:** DONE
 
 ### PG5 — Planos paginados
 

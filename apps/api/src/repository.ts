@@ -86,6 +86,11 @@ import type {
   ReceivableCounts,
   ReceivablePageFilter,
   ReceivablePageQuery,
+  CommissionListItem,
+  CommissionPageQuery,
+  PayableListSummary,
+  PayablePageFilter,
+  PayablePageQuery,
 } from "@crm/contracts";
 import type { ClinicalSource } from "@crm/contracts";
 import type { ClinicalResource, ClinicalResourceInput } from "@crm/contracts";
@@ -1591,6 +1596,28 @@ export interface ClinicRepository {
     clinicId: string,
     filter: ReceivablePageFilter,
   ): Promise<ReceivableCounts>;
+  /**
+   * Contas a pagar paginadas (PG4): busca, período, situação, categoria, centro de custo,
+   * fornecedor e forma no banco, nas filiais da leitura; sem `allPaid`, as pagas só do mês
+   * corrente. Ordem dos grupos da tela (em atraso, a vencer, pagas, canceladas).
+   */
+  listPayablePage(
+    clinicId: string,
+    query: PayablePageQuery,
+  ): Promise<ListPage<Payable>>;
+  /** Resumo do topo e totais dos grupos das contas a pagar, agregados no banco. */
+  summarizePayables(
+    clinicId: string,
+    filter: PayablePageFilter,
+  ): Promise<PayableListSummary>;
+  /**
+   * Comissões paginadas (PG4), por competência (mais recente) e profissional, nas filiais do
+   * profissional, com a despesa vinculada e os acertos só das comissões da página.
+   */
+  listCommissionPage(
+    clinicId: string,
+    query: CommissionPageQuery,
+  ): Promise<ListPage<CommissionListItem>>;
   settleReceivable(
     clinicId: string,
     actorUserId: string,
