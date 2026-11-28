@@ -19,6 +19,8 @@ import {
   productInputSchema,
   productSaleInputSchema,
   receivableAdjustmentInputSchema,
+  receivablePageFilterSchema,
+  receivablePageQuerySchema,
   receivableRenegotiationInputSchema,
   recurringPayableInputSchema,
   saoPauloToday,
@@ -223,6 +225,28 @@ export function registerFinanceRoutes(context: RouteContext) {
     );
     return repository.getFinancialSummary(request.user.clinicId);
   });
+
+  // Contas a receber paginadas (PG3): filtros, ordenação e página no banco.
+  app.get(
+    "/finance/receivables/page",
+    { preHandler: authenticate },
+    async (request) =>
+      repository.listReceivablePage(
+        request.user.clinicId,
+        receivablePageQuerySchema.parse(request.query),
+      ),
+  );
+
+  // Contagens dos chips (situação e "Recibo não assinado") com os mesmos filtros da lista.
+  app.get(
+    "/finance/receivables/counts",
+    { preHandler: authenticate },
+    async (request) =>
+      repository.countReceivables(
+        request.user.clinicId,
+        receivablePageFilterSchema.parse(request.query),
+      ),
+  );
 
   app.post(
     "/finance/receivables/:id/pay",

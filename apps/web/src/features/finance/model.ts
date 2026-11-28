@@ -428,15 +428,7 @@ export function receiptSignatureSteps(summary: ReceiptSignatureSummary) {
 }
 
 /** Paga com recibo em vigor ainda sem assinatura (filtro "Recibo não assinado"). */
-export function hasUnsignedReceipt(
-  item: Pick<Receivable, "status" | "receiptSignature">,
-) {
-  return (
-    item.status === "paid" &&
-    item.receiptSignature !== undefined &&
-    item.receiptSignature.status !== "signed"
-  );
-}
+export { hasUnsignedReceipt } from "@crm/contracts";
 
 /** Explicações curtas dos termos financeiros (U41), usadas no HelpTip. */
 export const financeTermHelp = {

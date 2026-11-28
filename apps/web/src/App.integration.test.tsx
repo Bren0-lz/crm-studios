@@ -44,6 +44,7 @@ import {
   patientListResponse,
 } from "./test-support/patient-list";
 import { chooseService } from "./test-support/workflow-ui";
+import { receivableListFromWorkspace } from "./test-support/receivable-list";
 
 /** CV1: a conversão abre no pedido de dados; "Preencher cadastro" segue ao formulário. */
 async function conversionForm() {
@@ -6117,6 +6118,8 @@ describe("application shell", () => {
     }[] = [];
     vi.mocked(fetch).mockImplementation(async (input, init) => {
       const url = String(input);
+      const receivablePage = receivableListFromWorkspace(input, workspace);
+      if (receivablePage) return receivablePage;
       const method = init?.method ?? "GET";
       if (url.includes("/finance/recurring-payables") && method === "POST") {
         const body = JSON.parse(String(init!.body)) as Record<string, unknown>;
@@ -6421,6 +6424,8 @@ describe("application shell", () => {
     };
     vi.mocked(fetch).mockImplementation(async (input, init) => {
       const url = String(input);
+      const receivablePage = receivableListFromWorkspace(input, workspace);
+      if (receivablePage) return receivablePage;
       if (init?.method === "PUT") {
         return {
           ok: false,
@@ -6509,6 +6514,8 @@ describe("application shell", () => {
     let failing = false;
     vi.mocked(fetch).mockImplementation(async (input) => {
       const url = String(input);
+      const receivablePage = receivableListFromWorkspace(input, workspace);
+      if (receivablePage) return receivablePage;
       if (url.includes("/finance/recurring-payables") && failing) {
         return {
           ok: false,
@@ -6652,6 +6659,8 @@ describe("application shell", () => {
       );
       vi.mocked(fetch).mockImplementation(async (input, init) => {
         const url = String(input);
+        const receivablePage = receivableListFromWorkspace(input, workspace);
+        if (receivablePage) return receivablePage;
         if (init?.method === "POST" && url.includes("/finance/receivables/")) {
           return {
             ok: true,
@@ -6871,30 +6880,35 @@ describe("application shell", () => {
         "aria-pressed",
         "true",
       );
+      // A lista vem do servidor (PG3): cada filtro espera a página nova.
+      await waitFor(() =>
+        expect(screen.queryByText("Ana Souza")).not.toBeInTheDocument(),
+      );
       expect(screen.getByText("Bruno Lima")).toBeInTheDocument();
-      expect(screen.queryByText("Ana Souza")).not.toBeInTheDocument();
       expect(screen.queryByText("Carla Mendes")).not.toBeInTheDocument();
 
       fireEvent.click(screen.getByRole("button", { name: /^Pagas/ }));
-      expect(screen.getByText("Carla Mendes")).toBeInTheDocument();
+      expect(await screen.findByText("Carla Mendes")).toBeInTheDocument();
       expect(screen.queryByText("Bruno Lima")).not.toBeInTheDocument();
 
       fireEvent.click(screen.getByRole("button", { name: /^Em aberto/ }));
-      expect(screen.getByText("Ana Souza")).toBeInTheDocument();
+      expect(await screen.findByText("Ana Souza")).toBeInTheDocument();
       expect(screen.queryByText("Bruno Lima")).not.toBeInTheDocument();
 
       fireEvent.click(screen.getByRole("button", { name: /^Todas/ }));
       fireEvent.change(screen.getByLabelText("Buscar cliente"), {
         target: { value: "bruno" },
       });
+      await waitFor(() =>
+        expect(screen.queryByText("Ana Souza")).not.toBeInTheDocument(),
+      );
       expect(screen.getByText("Bruno Lima")).toBeInTheDocument();
-      expect(screen.queryByText("Ana Souza")).not.toBeInTheDocument();
 
       fireEvent.change(screen.getByLabelText("Buscar cliente"), {
         target: { value: "Zuleica" },
       });
       expect(
-        screen.getByText("Nenhuma parcela encontrada"),
+        await screen.findByText("Nenhuma parcela encontrada"),
       ).toBeInTheDocument();
       expect(
         screen.getByText(
@@ -6902,7 +6916,7 @@ describe("application shell", () => {
         ),
       ).toBeInTheDocument();
       fireEvent.click(screen.getByRole("button", { name: "Limpar filtros" }));
-      expect(screen.getByText("Ana Souza")).toBeInTheDocument();
+      expect(await screen.findByText("Ana Souza")).toBeInTheDocument();
       expect(screen.getByText("Carla Mendes")).toBeInTheDocument();
     });
 
@@ -6955,6 +6969,8 @@ describe("application shell", () => {
       let settled = false;
       vi.mocked(fetch).mockImplementation(async (input, init) => {
         const url = String(input);
+        const receivablePage = receivableListFromWorkspace(input, workspace);
+        if (receivablePage) return receivablePage;
         if (init?.method === "POST" && url.includes("/finance/receivables/")) {
           settled = true;
           return {
@@ -7542,6 +7558,8 @@ describe("application shell", () => {
       );
       vi.mocked(fetch).mockImplementation(async (input, init) => {
         const url = String(input);
+        const receivablePage = receivableListFromWorkspace(input, workspace);
+        if (receivablePage) return receivablePage;
         if (init?.method === "POST")
           return { ok: true, status: 200, json: async () => ({}) } as Response;
         const body = url.includes("/finance/workspace") ? workspace : [];
@@ -7747,6 +7765,8 @@ describe("application shell", () => {
       ];
       vi.mocked(fetch).mockImplementation(async (input, init) => {
         const url = String(input);
+        const receivablePage = receivableListFromWorkspace(input, workspace);
+        if (receivablePage) return receivablePage;
         if (init?.method === "POST")
           return { ok: true, status: 201, json: async () => ({}) } as Response;
         const body = url.includes("/finance/workspace")
@@ -7953,6 +7973,8 @@ describe("application shell", () => {
     };
     vi.mocked(fetch).mockImplementation(async (input) => {
       const url = String(input);
+      const receivablePage = receivableListFromWorkspace(input, workspace);
+      if (receivablePage) return receivablePage;
       const body = url.includes("/finance/daily-cash")
         ? url.includes(`date=${today}`)
           ? cash
@@ -8180,6 +8202,8 @@ describe("application shell", () => {
     };
     vi.mocked(fetch).mockImplementation(async (input) => {
       const url = String(input);
+      const receivablePage = receivableListFromWorkspace(input, workspace);
+      if (receivablePage) return receivablePage;
       const body = url.includes("/finance/forecast")
         ? forecast(Number(/months=(\d+)/.exec(url)?.[1] ?? 6))
         : url.includes("/finance/workspace")
@@ -8401,6 +8425,8 @@ describe("application shell", () => {
     let failing = false;
     vi.mocked(fetch).mockImplementation(async (input) => {
       const url = String(input);
+      const receivablePage = receivableListFromWorkspace(input, workspace);
+      if (receivablePage) return receivablePage;
       if (url.includes("/finance/forecast") && failing) {
         return {
           ok: false,
@@ -8484,6 +8510,8 @@ describe("application shell", () => {
     };
     vi.mocked(fetch).mockImplementation(async (input) => {
       const url = String(input);
+      const receivablePage = receivableListFromWorkspace(input, workspace);
+      if (receivablePage) return receivablePage;
       if (url.includes("/finance/daily-cash")) {
         return {
           ok: false,

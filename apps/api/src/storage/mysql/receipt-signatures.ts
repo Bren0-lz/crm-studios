@@ -21,6 +21,7 @@ import {
 } from "../../modules/signatures/signature-evidence.js";
 import type { MysqlRepositoryContext } from "./context.js";
 import { branchClause, json } from "./helpers.js";
+import { inJsonArray } from "./sql.js";
 
 const columns = `rs.id, rs.clinic_id AS "clinicId", rs.receivable_id AS "receivableId",
   r.patient_id AS "patientId", rs.paid_at AS "paidAt", rs.amount_in_cents AS "amountInCents",
@@ -134,6 +135,8 @@ export async function loadReceiptSignatureSummaries(
   client: Pool | PoolClient,
   clinicId: string,
   branchIds: string[] | null,
+  /** Só destas parcelas (página da lista paginada); ausente = todas. */
+  receivableIds?: readonly string[],
 ) {
   const result = await client.query<{
     receivableId: string;
@@ -147,9 +150,9 @@ export async function loadReceiptSignatureSummaries(
             rs.signed_at AS "signedAt"
        ${from}
       WHERE rs.clinic_id = $1 AND rs.cancelled_at IS NULL
-        AND ${branchClause("r.branch_id", 2)}
+        AND ${branchClause("r.branch_id", 2)}${receivableIds ? ` AND ${inJsonArray("rs.receivable_id", "$3")}` : ""}
       ORDER BY rs.created_at, rs.id`,
-    [clinicId, branchIds],
+    receivableIds ? [clinicId, branchIds, receivableIds] : [clinicId, branchIds],
   );
   const byReceivable = new Map<string, (typeof result.rows)[number][]>();
   for (const row of result.rows)

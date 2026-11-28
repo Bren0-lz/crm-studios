@@ -1,5 +1,5 @@
 import { nextTestCpf } from "../../../../api/src/test-support/cpf.js";
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { actorId, clinicId, setupApi } from "../../test-support/api-server";
 import { change, open } from "../../test-support/workflow-ui";
@@ -79,11 +79,13 @@ describe("receivable filters by sold plan and service", () => {
           screen.queryAllByText((content) => content.startsWith(text)).length >
           0,
       );
-    expect(visible()).toEqual([
-      "Pilates + fisio",
-      "Pilates avulso",
-      "Ajuste avulso",
-    ]);
+    await waitFor(() =>
+      expect(visible()).toEqual([
+        "Pilates + fisio",
+        "Pilates avulso",
+        "Ajuste avulso",
+      ]),
+    );
     const filter = async (values: Array<[string, string]>) => {
       fireEvent.click(
         screen.getByRole("button", { name: /^Filtrar lançamentos/ }),
@@ -121,19 +123,21 @@ describe("receivable filters by sold plan and service", () => {
     };
 
     await filter([["Serviço do lançamento", physio.id]]);
-    expect(visible()).toEqual(["Pilates + fisio"]);
+    await waitFor(() => expect(visible()).toEqual(["Pilates + fisio"]));
     await filter([
       ["Serviço do lançamento", pilates.id],
       ["Plano do lançamento", `plan:${solo.name}`],
     ]);
     expect(screen.getByText("2 filtros aplicados")).toBeInTheDocument();
-    expect(visible()).toEqual(["Pilates avulso"]);
+    await waitFor(() => expect(visible()).toEqual(["Pilates avulso"]));
     await filter([
       ["Serviço do lançamento", ""],
       ["Plano do lançamento", "manual"],
     ]);
-    expect(visible()).toEqual(["Ajuste avulso"]);
+    await waitFor(() => expect(visible()).toEqual(["Ajuste avulso"]));
     await filter([["Plano do lançamento", "plan"]]);
-    expect(visible()).toEqual(["Pilates + fisio", "Pilates avulso"]);
+    await waitFor(() =>
+      expect(visible()).toEqual(["Pilates + fisio", "Pilates avulso"]),
+    );
   });
 });

@@ -38,6 +38,7 @@ import { createFinanceRepository } from "./storage/memory/finance.js";
 import { createProductSalesRepository } from "./storage/memory/product-sales.js";
 import { createPatientsRepository } from "./storage/memory/patients.js";
 import { createPatientPageRepository } from "./storage/memory/patient-page.js";
+import { createReceivablePageRepository } from "./storage/memory/receivable-page.js";
 import { createPlansRepository } from "./storage/memory/plans.js";
 import { createRelationshipRepository } from "./storage/memory/relationship.js";
 import { createReportsRepository } from "./storage/memory/reports.js";
@@ -424,6 +425,9 @@ export class MemoryClinicRepository implements ClinicRepository {
       closePatientTab: this.finance.closePatientTab,
     }).createProductSale;
     this.getFinancialSummary = this.finance.getFinancialSummary;
+    const receivablePage = createReceivablePageRepository(this.context);
+    this.listReceivablePage = receivablePage.listReceivablePage;
+    this.countReceivables = receivablePage.countReceivables;
     this.settleReceivable = this.finance.settleReceivable;
     this.reverseReceivablePayment = this.finance.reverseReceivablePayment;
     this.adjustReceivable = this.finance.adjustReceivable;
@@ -782,6 +786,8 @@ export class MemoryClinicRepository implements ClinicRepository {
     typeof createFinanceRepository
   >["patientTabPayment"];
 
+  readonly listReceivablePage: ClinicRepository["listReceivablePage"];
+  readonly countReceivables: ClinicRepository["countReceivables"];
   readonly getFinancialSummary: ReturnType<
     typeof createFinanceRepository
   >["getFinancialSummary"];

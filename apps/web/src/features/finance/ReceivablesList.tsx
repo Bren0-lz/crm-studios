@@ -1,13 +1,17 @@
-import { type Receivable, saoPauloToday } from "@crm/contracts";
+import {
+  type Receivable,
+  type ReceivableCounts,
+  saoPauloToday,
+} from "@crm/contracts";
 import { MoreHorizontal, Search } from "lucide-react";
 import { useAuthorization } from "../../authorization-context";
 import { ActionMenu } from "../../shared/components/ActionMenu";
 import { EmptyState } from "../../shared/components/EmptyState";
+import { ListPagination } from "../../shared/components/ListPagination";
+import { LoadingBlock } from "../../shared/components/LoadingBlock";
 import { currency, shortDate } from "../../shared/lib/formatting";
 import type { ActionMenuItem } from "../../shared/lib/types";
 import {
-  hasUnsignedReceipt,
-  normalizeSearch,
   receiptMomentLabel,
   receiptSignatureLabels,
   receiptSignatureSteps,
@@ -18,8 +22,18 @@ import {
 } from "./model";
 import type { ReceivableFilter } from "./types";
 
+/**
+ * Parcelas a receber (PG3): a página, o total e as contagens dos chips vêm do servidor
+ * (`/finance/receivables/page` e `/counts`); a tela só mostra e encaminha as ações.
+ */
 export function ReceivablesList({
-  receivables,
+  items,
+  counts,
+  loading,
+  total,
+  page,
+  pageSize,
+  onPageChange,
   canManage,
   filter,
   search,
@@ -38,29 +52,40 @@ export function ReceivablesList({
   onContact,
   proofIds,
 }: {
-  receivables: Receivable[];
+  /** Parcelas da página atual, já filtradas e ordenadas no servidor. */
+  items: Receivable[];
+  /** Contagens dos chips com os mesmos filtros (`null` enquanto carrega). */
+  counts: ReceivableCounts | null;
+  loading: boolean;
+  /** Total de parcelas com os filtros e a situação escolhida (paginação). */
+  total: number;
+  page: number;
+  pageSize: number;
+  onPageChange: (page: number) => void;
   canManage: boolean;
   filter: ReceivableFilter;
   search: string;
-  selected: string[];
+  /** Parcelas marcadas para renegociar (podem vir de outras páginas). */
+  selected: Receivable[];
   /** Recorte "Recibo não assinado" (RC4), somado ao filtro por situação. */
   unsignedOnly: boolean;
   onFilterChange: (filter: ReceivableFilter) => void;
   onUnsignedOnlyChange: (value: boolean) => void;
   onSearchChange: (value: string) => void;
-  onSelectedChange: (ids: string[]) => void;
+  onSelectedChange: (items: Receivable[]) => void;
   onRenegotiate: () => void;
   onSettle: (item: Receivable) => void;
-  onReverse: (id: string) => void;
+  onReverse: (item: Receivable) => void;
   onAdjust: (item: Receivable) => void;
-  onReceipt: (id: string) => void;
+  onReceipt: (item: Receivable) => void;
   onProofs: (item: Receivable) => void;
   onContact: (item: Receivable, overdue: boolean) => void;
   /** Parcelas com comprovante: os da baixa estornada seguem acessíveis. */
   proofIds?: ReadonlySet<string>;
 }) {
   const { can } = useAuthorization();
-  if (receivables.length === 0) {
+  if (!counts && loading) return <LoadingBlock />;
+  if (counts?.total === 0) {
     return (
       <EmptyState
         title="Nenhuma conta a receber"
@@ -69,44 +94,34 @@ export function ReceivablesList({
     );
   }
   const today = saoPauloToday();
-  const rows = receivables.map((item) => ({
+  const rows = items.map((item) => ({
     item,
     situation: receivableSituation(item, today),
   }));
-  const term = normalizeSearch(search);
-  // Contadores sobre a lista já buscada: a soma das abas é sempre igual a "Todas".
-  const matchingSearch = rows.filter(
-    (row) => !term || normalizeSearch(row.item.patientName).includes(term),
-  );
-  const unsignedCount = matchingSearch.filter((row) =>
-    hasUnsignedReceipt(row.item),
-  ).length;
-  const searched = unsignedOnly
-    ? matchingSearch.filter((row) => hasUnsignedReceipt(row.item))
-    : matchingSearch;
-  const count = (key: Exclude<ReceivableFilter, "all">) =>
-    searched.filter((row) => row.situation.key === key).length;
-  const counts: Record<ReceivableFilter, number> = {
-    all: searched.length,
-    open: count("open"),
-    overdue: count("overdue"),
-    paid: count("paid"),
-    cancelled: count("cancelled"),
-  };
-  const visible = searched.filter(
-    (row) => filter === "all" || row.situation.key === filter,
-  );
+  // Contadores do servidor sobre a lista já buscada: a soma das abas é sempre igual a "Todas".
+  const situationCounts = counts?.situations;
+  const unsignedCount = counts?.unsigned ?? 0;
+  const selectedIds = new Set(selected.map((item) => item.id));
   const selectable = canManage
-    ? visible.filter((row) => row.item.status === "open")
+    ? rows.filter((row) => row.item.status === "open")
     : [];
   const allSelected =
     selectable.length > 0 &&
-    selectable.every((row) => selected.includes(row.item.id));
-  function toggle(id: string) {
+    selectable.every((row) => selectedIds.has(row.item.id));
+  function toggle(item: Receivable) {
     onSelectedChange(
-      selected.includes(id)
-        ? selected.filter((current) => current !== id)
-        : [...selected, id],
+      selectedIds.has(item.id)
+        ? selected.filter((current) => current.id !== item.id)
+        : [...selected, item],
+    );
+  }
+  // "Selecionar todas" vale para a página: marcar junta as parcelas da página à seleção (sem
+  // repetir) e desmarcar tira só as da página; as marcadas em outras páginas continuam.
+  function toggleAll() {
+    const pageIds = new Set(selectable.map((row) => row.item.id));
+    const others = selected.filter((item) => !pageIds.has(item.id));
+    onSelectedChange(
+      allSelected ? others : [...others, ...selectable.map((row) => row.item)],
     );
   }
   return (
@@ -126,7 +141,8 @@ export function ReceivablesList({
                 aria-pressed={filter === key}
                 onClick={() => onFilterChange(key)}
               >
-                {receivableFilterLabels[key]} <small>{counts[key]}</small>
+                {receivableFilterLabels[key]}{" "}
+                <small>{situationCounts?.[key] ?? 0}</small>
               </button>
             ),
           )}
@@ -151,15 +167,7 @@ export function ReceivablesList({
         </div>
         {selectable.length > 0 && (
           <label className="select-all">
-            <input
-              type="checkbox"
-              checked={allSelected}
-              onChange={() =>
-                onSelectedChange(
-                  allSelected ? [] : selectable.map((row) => row.item.id),
-                )
-              }
-            />
+            <input type="checkbox" checked={allSelected} onChange={toggleAll} />
             Selecionar todas
           </label>
         )}
@@ -191,7 +199,9 @@ export function ReceivablesList({
           </div>
         </div>
       )}
-      {visible.length === 0 ? (
+      {rows.length === 0 && loading ? (
+        <LoadingBlock />
+      ) : rows.length === 0 ? (
         <div className="finance-filter-empty">
           <EmptyState
             title="Nenhuma parcela encontrada"
@@ -221,7 +231,7 @@ export function ReceivablesList({
             <span className="finance-col-center">Situação</span>
             <span className="finance-actions">Ações</span>
           </div>
-          {visible.map(({ item, situation }) => (
+          {rows.map(({ item, situation }) => (
             <div className="finance-row" key={item.id}>
               {canManage &&
                 (item.status === "open" ? (
@@ -229,8 +239,8 @@ export function ReceivablesList({
                     type="checkbox"
                     className="row-check"
                     aria-label={`Selecionar parcela de ${item.patientName}`}
-                    checked={selected.includes(item.id)}
-                    onChange={() => toggle(item.id)}
+                    checked={selectedIds.has(item.id)}
+                    onChange={() => toggle(item)}
                   />
                 ) : (
                   <span />
@@ -316,7 +326,7 @@ export function ReceivablesList({
                           {
                             label: "Estornar",
                             danger: true,
-                            onSelect: () => onReverse(item.id),
+                            onSelect: () => onReverse(item),
                           },
                         ]
                       : []),
@@ -325,7 +335,7 @@ export function ReceivablesList({
                 {item.status === "paid" && (
                   <button
                     className="secondary-button button-sm"
-                    onClick={() => onReceipt(item.id)}
+                    onClick={() => onReceipt(item)}
                   >
                     Recibo
                   </button>
@@ -345,6 +355,14 @@ export function ReceivablesList({
           ))}
         </div>
       )}
+      <ListPagination
+        page={page}
+        pageSize={pageSize}
+        total={total}
+        onPageChange={onPageChange}
+        label="Paginação das contas a receber"
+        itemLabel={["parcela", "parcelas"]}
+      />
     </>
   );
 }

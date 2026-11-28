@@ -13,6 +13,7 @@ import { FinanceClassificationPanel } from "./FinanceClassificationPanel";
 import type {
   FinancialWorkspace,
   Payable,
+  ReceivableCounts,
   PaymentTiming,
   PaymentMethod,
   PaymentPart,
@@ -66,6 +67,8 @@ import { PaymentProofsModal } from "./PaymentProofs";
 import { proofFailureMessage, uploadPaymentProofs } from "./payment-proofs";
 import { useToast } from "../../shared/feedback/toast-context";
 import { useDataVersion } from "../../shared/hooks/useDataVersion";
+import { usePagedList } from "../../shared/hooks/usePagedList";
+import type { ReceivablePageParams } from "../../shared/api/receivable-page";
 import {
   receivableSettledMessage,
   receivableSettleTarget,
@@ -128,7 +131,10 @@ export function FinancePage() {
     searchParams.get("parcelas") === "vencidas" ||
     searchParams.get("situacao") === "vencidas";
   const [professionals, setProfessionals] = useState<Professional[]>([]);
-  const [selectedReceivables, setSelectedReceivables] = useState<string[]>([]);
+  // Parcelas marcadas para renegociar (objetos: a seleção pode juntar páginas diferentes).
+  const [selectedReceivables, setSelectedReceivables] = useState<Receivable[]>(
+    [],
+  );
   const [receivableFilter, setReceivableFilter] = useState<ReceivableFilter>(
     () => (overdueRequested() ? "overdue" : "all"),
   );
@@ -212,7 +218,10 @@ export function FinancePage() {
         ...(can("finance.recurring_create") ? (["recurring"] as const) : []),
       ]
     : [];
+  // Recarrega a página e as contagens das contas a receber junto com o workspace.
+  const [receivablesVersion, setReceivablesVersion] = useState(0);
   async function reload() {
+    setReceivablesVersion((value) => value + 1);
     setData(await api.financialWorkspace());
   }
   useEffect(() => {
@@ -238,15 +247,62 @@ export function FinancePage() {
       active = false;
     };
   }, [financeVersion]);
+  // Contas a receber paginadas no servidor (PG3): filtros do modal, situação, recorte de
+  // recibo e cliente do contexto vão na consulta; a busca vai com o atraso de digitação.
+  const receivableFilterParams: ReceivablePageParams = {
+    dateField: entryFilters.dateField,
+    from: entryFilters.from,
+    to: entryFilters.to,
+    source: entryFilters.source,
+    planName: entryFilters.planName,
+    serviceId: entryFilters.serviceId,
+    costCenterId: entryFilters.costCenterId,
+    paymentMethod: entryFilters.paymentMethod,
+    installments: entryFilters.installments,
+    unsignedOnly: unsignedReceiptsOnly,
+    patientId: contextPatientId || undefined,
+  };
+  const receivableList = usePagedList<Receivable, ReceivablePageParams>({
+    fetchPage: ({ filter, search, offset, limit }) =>
+      api.receivablePage({ ...filter, search }, { offset, limit }),
+    filter: { ...receivableFilterParams, situation: receivableFilter },
+    search: receivableSearch,
+    version: [financeVersion, receivablesVersion],
+  });
+  // Contagens dos chips (a situação não muda as contagens), também do servidor.
+  const [receivableCounts, setReceivableCounts] =
+    useState<ReceivableCounts | null>(null);
+  const [receivableCountsError, setReceivableCountsError] = useState("");
+  const countsQuery = JSON.stringify({
+    ...receivableFilterParams,
+    search: receivableList.search.trim(),
+  });
+  useEffect(() => {
+    let active = true;
+    api
+      .receivableCounts(JSON.parse(countsQuery) as ReceivablePageParams)
+      .then((counts) => {
+        if (!active) return;
+        setReceivableCounts(counts);
+        setReceivableCountsError("");
+      })
+      .catch((cause: Error) => {
+        if (active) setReceivableCountsError(cause.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, [countsQuery, financeVersion, receivablesVersion]);
+  const receivablesError = receivableList.error || receivableCountsError;
   const toast = useToast();
   // Estorno só depois da confirmação (valor, forma e "não pode ser desfeita").
   const [reversing, setReversing] = useState<ReversePaymentTarget | null>(null);
-  function askReverse(kind: ReversePaymentTarget["kind"], id: string) {
-    const item =
-      kind === "receivable"
-        ? data?.summary.receivables.find((entry) => entry.id === id)
-        : data?.payables.find((entry) => entry.id === id);
+  function askReverse(
+    kind: ReversePaymentTarget["kind"],
+    item: Receivable | Payable | undefined,
+  ) {
     if (!item) return;
+    const id = item.id;
     setReversing({
       kind,
       id,
@@ -360,7 +416,7 @@ export function FinancePage() {
     reason: string;
   }) {
     await api.renegotiateReceivables({
-      receivableIds: selectedReceivables,
+      receivableIds: selectedReceivables.map((item) => item.id),
       ...input,
     });
     toast.success("Parcelas renegociadas.");
@@ -443,6 +499,9 @@ export function FinancePage() {
       />
       {!canManage && <ReadOnlyNotice module="finance" />}
       {error && <ErrorBanner error={error} />}
+      {!error && tab === "receivables" && receivablesError && (
+        <ErrorBanner error={receivablesError} />
+      )}
       {receiptToSend && (
         <section
           className="success-banner receipt-send-notice"
@@ -601,12 +660,13 @@ export function FinancePage() {
                 }}
               />
               <ReceivablesList
-                receivables={data.summary.receivables.filter(
-                  (item) =>
-                    (!contextPatientId ||
-                      item.patientId === contextPatientId) &&
-                    matchesFinancialEntry(item, entryFilters, timezone),
-                )}
+                items={receivableList.items}
+                counts={receivableCounts}
+                loading={receivableList.loading}
+                total={receivableList.total}
+                page={receivableList.page}
+                pageSize={receivableList.pageSize}
+                onPageChange={receivableList.setPage}
                 canManage={canManage}
                 filter={receivableFilter}
                 search={receivableSearch}
@@ -617,12 +677,8 @@ export function FinancePage() {
                 onSearchChange={changeReceivableSearch}
                 onSelectedChange={setSelectedReceivables}
                 onRenegotiate={() => setRenegotiating(true)}
-                onSettle={(item) =>
-                  setSettling(
-                    receivableSettleTarget(item, data.summary.receivables),
-                  )
-                }
-                onReverse={(id) => askReverse("receivable", id)}
+                onSettle={(item) => setSettling(receivableSettleTarget(item))}
+                onReverse={(item) => askReverse("receivable", item)}
                 onAdjust={(item) => setAdjusting(item)}
                 onContact={(item, overdue) =>
                   setContacting({ receivable: item, overdue })
@@ -638,7 +694,7 @@ export function FinancePage() {
                     settled: item.status === "paid",
                   })
                 }
-                onReceipt={(id) =>
+                onReceipt={({ id }) =>
                   void Promise.all([
                     api.paymentReceipt(id),
                     loadReceiptShare(id),
@@ -733,7 +789,12 @@ export function FinancePage() {
                     }
                     canManage={canManage}
                     onCreate={() => setPayableModal(true)}
-                    onReverse={(id) => askReverse("payable", id)}
+                    onReverse={(id) =>
+                      askReverse(
+                        "payable",
+                        data.payables.find((entry) => entry.id === id),
+                      )
+                    }
                     onProofs={(item) =>
                       setViewingProofs({
                         entity: "payable",
@@ -865,7 +926,7 @@ export function FinancePage() {
           receipt={receipt.receipt}
           share={receipt.share}
           tracking={
-            data?.summary.receivables.find(
+            receivableList.items.find(
               (item) => item.id === receipt.receivableId,
             )?.receiptSignature
           }
@@ -905,9 +966,7 @@ export function FinancePage() {
       )}
       {renegotiating && data && (
         <RenegotiateModal
-          receivables={data.summary.receivables.filter((item) =>
-            selectedReceivables.includes(item.id),
-          )}
+          receivables={selectedReceivables}
           onClose={() => setRenegotiating(false)}
           onConfirm={renegotiate}
         />

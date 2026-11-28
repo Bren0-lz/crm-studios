@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { nextTestCpf } from "../../../../api/src/test-support/cpf.js";
 import { actorId, clinicId, setupApi } from "../../test-support/api-server";
@@ -75,17 +75,28 @@ describe("controle do recibo enviado, visualizado e assinado", () => {
     fireEvent.click(filter);
     expect(filter).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByText("Mensalidade sem envio")).toBeInTheDocument();
-    expect(screen.queryByText("Mensalidade assinada")).not.toBeInTheDocument();
+    // A lista vem do servidor (PG3): espera a nova página.
+    await waitFor(() =>
+      expect(
+        screen.queryByText("Mensalidade assinada"),
+      ).not.toBeInTheDocument(),
+    );
     // Combina com a situação: entre as parcelas em aberto não há recibo.
     fireEvent.click(
       within(
         screen.getByRole("group", { name: "Filtrar parcelas por situação" }),
       ).getByRole("button", { name: /^Em aberto/ }),
     );
-    expect(screen.queryByText("Mensalidade sem envio")).not.toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "Limpar filtros" }));
+    await waitFor(() =>
+      expect(
+        screen.queryByText("Mensalidade sem envio"),
+      ).not.toBeInTheDocument(),
+    );
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Limpar filtros" }),
+    );
     expect(filter).toHaveAttribute("aria-pressed", "false");
-    expect(screen.getByText("Mensalidade assinada")).toBeInTheDocument();
+    expect(await screen.findByText("Mensalidade assinada")).toBeInTheDocument();
   });
 
   it("mostra enviado, visualizado e assinado no recibo da parcela", async () => {
