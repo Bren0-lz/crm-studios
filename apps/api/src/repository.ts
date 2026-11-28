@@ -177,6 +177,12 @@ import type {
   GuidedPatientInput,
   GuidedPatientResult,
   HistoryActor,
+  ListPage,
+  PatientFilterOptions,
+  PatientListContext,
+  PatientPageFilter,
+  PatientPageQuery,
+  PatientTagCounts,
   Holiday,
   HolidayInput,
   InventoryWorkspace,
@@ -1012,6 +1018,23 @@ export interface ClinicRepository {
     professionalIds?: readonly string[],
   ): Promise<DashboardSummary>;
   listPatients(clinicId: string, search?: string): Promise<Patient[]>;
+  /**
+   * Lista de clientes paginada (PG2): busca, filtros, segmento e ordenação no banco, com o
+   * `total` dos mesmos filtros. Itens com as etiquetas gravadas (a rota aplica as automáticas).
+   */
+  listPatientPage(
+    clinicId: string,
+    query: PatientPageQuery,
+    context: PatientListContext,
+  ): Promise<ListPage<Patient>>;
+  /** Quantos clientes com os filtros têm cada etiqueta (inclusive as automáticas) e o total. */
+  countPatientTags(
+    clinicId: string,
+    filter: PatientPageFilter,
+    context: PatientListContext,
+  ): Promise<PatientTagCounts>;
+  /** Valores distintos dos campos de perfil dos clientes da clínica (selects de filtro). */
+  listPatientFilterOptions(clinicId: string): Promise<PatientFilterOptions>;
   /**
    * O CPF só pode faltar em clientes vindos da importação (B6-05); `POST /patients` valida com
    * `patientInputSchema`, que o exige. Sem CPF, grava `NULL` (nunca `''`, por causa da chave única).

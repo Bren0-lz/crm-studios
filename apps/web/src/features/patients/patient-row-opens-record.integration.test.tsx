@@ -5,6 +5,10 @@ import { describe, expect, it, vi } from "vitest";
 import App from "../../App";
 import { storedUser } from "../../test-support/legacy-fixtures";
 import "../../test-support/legacy-setup";
+import {
+  isPatientListUrl,
+  patientListResponse,
+} from "../../test-support/patient-list";
 
 describe("patient list rows", () => {
   it("opens the client record on row click and edits only from the Edit action", async () => {
@@ -31,12 +35,12 @@ describe("patient list rows", () => {
     };
     vi.mocked(fetch).mockImplementation(async (input) => {
       const url = String(input);
-      const body = url.includes(`/patients/${patient.id}`)
-        ? url.endsWith(patient.id)
-          ? patient
-          : []
-        : url.includes("/patients?search=")
-          ? [patient]
+      const body = isPatientListUrl(url)
+        ? patientListResponse(url, [patient])
+        : url.includes(`/patients/${patient.id}`)
+          ? url.endsWith(patient.id)
+            ? patient
+            : []
           : [];
       return { ok: true, status: 200, json: async () => body } as Response;
     });

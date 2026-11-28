@@ -1,5 +1,6 @@
 import { automaticPatientTagger } from "./automatic-tags.js";
 import { clientSegments } from "./client-segments.js";
+import { clinicDateOf } from "../finance/daily-cash.js";
 import {
   guidedSales,
   guidedSubscriptions,
@@ -19,6 +20,9 @@ import {
   patientInputSchema,
   patientUpdateInputSchema,
   patientListQuerySchema,
+  patientPageFilterSchema,
+  patientPageQuerySchema,
+  type PatientListContext,
   patientTagInputSchema,
   patientTagUpdateSchema,
   samePatientDiscount,
@@ -185,6 +189,72 @@ export function registerPatientsRoutes(context: RouteContext) {
     );
     return patients.filter((patient) => ids.has(patient.id));
   });
+
+  /**
+   * Dados do momento da lista paginada (PG2): dia da clínica e horizonte de renovação (como
+   * `clientSegments`), mês dos aniversariantes e o corte de "Pagamento atrasado" (só para quem
+   * vê o Financeiro, como `automaticPatientTagger`).
+   */
+  async function patientListContext(
+    request: Parameters<typeof requestAccess.get>[0],
+  ): Promise<PatientListContext> {
+    const settings = await repository.getClinicSettings(request.user.clinicId),
+      timezone = settings?.timezone ?? "America/Sao_Paulo",
+      today = clinicDateOf(new Date(), timezone);
+    return {
+      today,
+      renewalHorizon: clinicDateOf(
+        new Date(Date.now() + 30 * 86400000),
+        timezone,
+      ),
+      birthMonth: Number(today.slice(5, 7)),
+      overdueToday: (requestAccess.get(request)?.modules ?? []).includes(
+        "finance",
+      )
+        ? saoPauloToday()
+        : null,
+    };
+  }
+
+  // Lista paginada no servidor (PG2): filtros, segmento e ordenação no banco.
+  app.get("/patients/page", { preHandler: authenticate }, async (request) => {
+    const query = patientPageQuerySchema.parse(request.query);
+    if (query.segment === "pending" || query.segment === "overdue")
+      assertPermissions(request, "finance.view");
+    const [page, tag] = await Promise.all([
+      repository.listPatientPage(
+        request.user.clinicId,
+        query,
+        await patientListContext(request),
+      ),
+      taggerFor(request),
+    ]);
+    return { ...page, items: page.items.map(tag) };
+  });
+
+  // Contagem das etiquetas (chips do filtro) e total com os mesmos filtros da lista paginada.
+  app.get(
+    "/patients/tag-counts",
+    { preHandler: authenticate },
+    async (request) => {
+      const filter = patientPageFilterSchema.parse(request.query);
+      if (filter.segment === "pending" || filter.segment === "overdue")
+        assertPermissions(request, "finance.view");
+      return repository.countPatientTags(
+        request.user.clinicId,
+        filter,
+        await patientListContext(request),
+      );
+    },
+  );
+
+  // Valores distintos dos campos de perfil para os selects de "Dados cadastrais e segmentos".
+  app.get(
+    "/patients/filter-options",
+    { preHandler: authenticate },
+    async (request) =>
+      repository.listPatientFilterOptions(request.user.clinicId),
+  );
 
   // Lista mínima de apoio (D11): só id, nome e etiquetas, para telas que escolhem o cliente.
   app.get(

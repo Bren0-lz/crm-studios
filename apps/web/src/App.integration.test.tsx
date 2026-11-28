@@ -38,6 +38,11 @@ import {
   fillRequiredContact,
 } from "./test-support/patient-actions";
 import { isLeadBoardUrl, leadBoardResponse } from "./test-support/lead-board";
+import {
+  isPatientListUrl,
+  patientListOr,
+  patientListResponse,
+} from "./test-support/patient-list";
 import { chooseService } from "./test-support/workflow-ui";
 
 /** CV1: a conversão abre no pedido de dados; "Preencher cadastro" segue ao formulário. */
@@ -1979,7 +1984,9 @@ describe("application shell", () => {
           ok: true,
           status: 200,
           json: async () =>
-            String(input).includes("/patient-tags") ? tags : patients,
+            String(input).includes("/patient-tags")
+              ? tags
+              : patientListOr(input, patients),
         }) as Response,
     );
     // O endereço antigo redireciona para /clientes.
@@ -1993,11 +2000,13 @@ describe("application shell", () => {
         .queryAllByRole("button", { name: /^Editar / })
         .map((row) => row.getAttribute("aria-label"));
     await screen.findByRole("button", { name: "Editar Ana Lima" });
-    expect(names()).toEqual([
-      "Editar Ana Lima",
-      "Editar Bruno Souza",
-      "Editar Carla Dias",
-    ]);
+    await waitFor(() =>
+      expect(names()).toEqual([
+        "Editar Ana Lima",
+        "Editar Bruno Souza",
+        "Editar Carla Dias",
+      ]),
+    );
     expect(
       within(
         screen
@@ -2014,20 +2023,24 @@ describe("application shell", () => {
     expect(toggle).toHaveAttribute("aria-expanded", "true");
 
     fireEvent.click(screen.getByRole("button", { name: "Inativos" }));
-    expect(names()).toEqual(["Editar Bruno Souza"]);
+    await waitFor(() => expect(names()).toEqual(["Editar Bruno Souza"]));
     expect(screen.getByText("de 3 clientes")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Todos" }));
     fireEvent.click(screen.getByRole("button", { name: /^Pilates/ }));
-    expect(names()).toEqual(["Editar Ana Lima", "Editar Carla Dias"]);
+    await waitFor(() =>
+      expect(names()).toEqual(["Editar Ana Lima", "Editar Carla Dias"]),
+    );
     fireEvent.change(screen.getByLabelText("Ordenar por"), {
       target: { value: "oldest" },
     });
-    expect(names()).toEqual(["Editar Carla Dias", "Editar Ana Lima"]);
+    await waitFor(() =>
+      expect(names()).toEqual(["Editar Carla Dias", "Editar Ana Lima"]),
+    );
     fireEvent.change(screen.getByLabelText("Cadastro"), {
       target: { value: "birthday_month" },
     });
-    expect(names()).toEqual(["Editar Ana Lima"]);
+    await waitFor(() => expect(names()).toEqual(["Editar Ana Lima"]));
     expect(screen.getByRole("button", { name: /Filtros/ })).toHaveTextContent(
       "2",
     );
@@ -2036,17 +2049,19 @@ describe("application shell", () => {
       target: { value: "without_email" },
     });
     expect(
-      screen.getByText("Nenhum cliente com esses filtros"),
+      await screen.findByText("Nenhum cliente com esses filtros"),
     ).toBeInTheDocument();
     fireEvent.click(
       screen.getAllByRole("button", { name: "Limpar filtros" })[0]!,
     );
     // Limpar mantém a ordenação escolhida (cadastro mais antigo primeiro).
-    expect(names()).toEqual([
-      "Editar Bruno Souza",
-      "Editar Carla Dias",
-      "Editar Ana Lima",
-    ]);
+    await waitFor(() =>
+      expect(names()).toEqual([
+        "Editar Bruno Souza",
+        "Editar Carla Dias",
+        "Editar Ana Lima",
+      ]),
+    );
 
     fireEvent.click(screen.getByRole("button", { name: "Editar Carla Dias" }));
     expect(
@@ -2073,11 +2088,13 @@ describe("application shell", () => {
       tags: ["Retorno"],
       status: "active",
     };
+    // A lista é pedida de novo ao servidor depois de salvar.
+    let current = patient;
     vi.mocked(fetch).mockImplementation(async (input, options) => {
       const body =
         options?.method === "PUT"
-          ? { ...patient, fullName: "Helena Pereira" }
-          : [patient];
+          ? (current = { ...patient, fullName: "Helena Pereira" })
+          : patientListOr(input, [current]);
       return { ok: true, status: 200, json: async () => body } as Response;
     });
     render(
@@ -2171,7 +2188,9 @@ describe("application shell", () => {
       },
     ];
     vi.mocked(fetch).mockImplementation(async (input) => {
-      const body = String(input).includes("/timeline") ? timeline : [patient];
+      const body = String(input).includes("/timeline")
+        ? timeline
+        : patientListOr(input, [patient]);
       return { ok: true, status: 200, json: async () => body } as Response;
     });
     render(
@@ -2239,8 +2258,12 @@ describe("application shell", () => {
       status: "active",
     };
     vi.mocked(fetch).mockImplementation(
-      async () =>
-        ({ ok: true, status: 200, json: async () => [patient] }) as Response,
+      async (input) =>
+        ({
+          ok: true,
+          status: 200,
+          json: async () => patientListOr(input, [patient]),
+        }) as Response,
     );
     render(
       <MemoryRouter initialEntries={["/clientes"]}>
@@ -4429,7 +4452,7 @@ describe("application shell", () => {
         : url.endsWith("/patients/import")
           ? ((patients = [existing, imported]),
             { created: 1, skipped: 2, errors: 1 })
-          : patients;
+          : patientListOr(input, patients);
       return { ok: true, status: 200, json: async () => body } as Response;
     });
     render(
@@ -4511,7 +4534,7 @@ describe("application shell", () => {
     expect(
       vi
         .mocked(fetch)
-        .mock.calls.filter(([url]) => String(url).includes("/patients?search="))
+        .mock.calls.filter(([url]) => String(url).includes("/patients/page?"))
         .length,
     ).toBe(2);
   });
@@ -4590,8 +4613,12 @@ describe("application shell", () => {
       status: "active",
     };
     vi.mocked(fetch).mockImplementation(
-      async () =>
-        ({ ok: true, status: 200, json: async () => [patient] }) as Response,
+      async (input) =>
+        ({
+          ok: true,
+          status: 200,
+          json: async () => patientListOr(input, [patient]),
+        }) as Response,
     );
     render(
       <MemoryRouter initialEntries={["/clientes"]}>
@@ -4646,7 +4673,11 @@ describe("application shell", () => {
           json: async () => [patientTag("pilates", "#2f855a", 1)],
         } as Response;
       }
-      return { ok: true, status: 200, json: async () => [patient] } as Response;
+      return {
+        ok: true,
+        status: 200,
+        json: async () => patientListOr(input, [patient]),
+      } as Response;
     });
     const createObjectURL = vi.fn(() => "blob:clientes");
     const revokeObjectURL = vi.fn();
@@ -4677,7 +4708,7 @@ describe("application shell", () => {
           vi
             .mocked(fetch)
             .mock.calls.some(([url]) =>
-              String(url).includes("/patients?search=Hel"),
+              String(url).includes("/patients/page?search=Hel"),
             ),
         ).toBe(true),
       );
@@ -4767,7 +4798,11 @@ describe("application shell", () => {
           }),
         } as Response;
       }
-      return { ok: true, status: 200, json: async () => [patient] } as Response;
+      return {
+        ok: true,
+        status: 200,
+        json: async () => patientListOr(input, [patient]),
+      } as Response;
     });
     render(
       <MemoryRouter initialEntries={["/clientes"]}>
@@ -4847,8 +4882,12 @@ describe("application shell", () => {
         status: "active",
       };
       vi.mocked(fetch).mockImplementation(
-        async () =>
-          ({ ok: true, status: 200, json: async () => [patient] }) as Response,
+        async (input) =>
+          ({
+            ok: true,
+            status: 200,
+            json: async () => patientListOr(input, [patient]),
+          }) as Response,
       );
       render(
         <MemoryRouter initialEntries={["/clientes"]}>
@@ -4863,7 +4902,7 @@ describe("application shell", () => {
     },
   );
 
-  it("paginates the patient list 20 at a time and resets to page 1 on search and filters", async () => {
+  it("paginates the patient list 25 at a time and resets to page 1 on search and filters", async () => {
     localStorage.setItem("crm.auth.token", "test-token");
     localStorage.setItem(
       "crm.auth.user",
@@ -4874,7 +4913,7 @@ describe("application shell", () => {
         role: "owner",
       }),
     );
-    const patients = Array.from({ length: 45 }, (_, index) => {
+    const patients = Array.from({ length: 55 }, (_, index) => {
       const number = String(index + 1).padStart(2, "0");
       return {
         id: `99999999-9999-4999-8999-9999999999${number}`,
@@ -4901,7 +4940,11 @@ describe("application shell", () => {
           json: async () => [patientTag("pilates", "#2f855a", 10)],
         } as Response;
       }
-      return { ok: true, status: 200, json: async () => patients } as Response;
+      return {
+        ok: true,
+        status: 200,
+        json: async () => patientListOr(input, patients),
+      } as Response;
     });
     const createObjectURL = vi.fn(() => "blob:clientes");
     const originalCreate = URL.createObjectURL;
@@ -4923,26 +4966,26 @@ describe("application shell", () => {
       const pagination = screen.getByRole("navigation", {
         name: "Paginação de clientes",
       });
-      expect(rows()).toHaveLength(20);
+      await waitFor(() => expect(rows()).toHaveLength(25));
       expect(
-        within(pagination).getByText("Página 1 de 3 · 45 clientes"),
+        within(pagination).getByText("Página 1 de 3 · 55 clientes"),
       ).toBeInTheDocument();
       expect(
         within(pagination).getByRole("button", { name: /Anterior/ }),
       ).toBeDisabled();
       expect(
-        screen.queryByRole("button", { name: "Editar Cliente 21" }),
+        screen.queryByRole("button", { name: "Editar Cliente 26" }),
       ).not.toBeInTheDocument();
 
       fireEvent.click(
         within(pagination).getByRole("button", { name: /Próxima/ }),
       );
       expect(
-        screen.getByText("Página 2 de 3 · 45 clientes"),
+        await screen.findByText("Página 2 de 3 · 55 clientes"),
       ).toBeInTheDocument();
-      expect(rows()).toHaveLength(20);
+      await waitFor(() => expect(rows()).toHaveLength(25));
       expect(
-        screen.getByRole("button", { name: "Editar Cliente 21" }),
+        await screen.findByRole("button", { name: "Editar Cliente 26" }),
       ).toBeInTheDocument();
       expect(
         screen.queryByRole("button", { name: "Editar Cliente 01" }),
@@ -4950,13 +4993,13 @@ describe("application shell", () => {
 
       fireEvent.click(screen.getByRole("button", { name: /Próxima/ }));
       expect(
-        screen.getByText("Página 3 de 3 · 45 clientes"),
+        await screen.findByText("Página 3 de 3 · 55 clientes"),
       ).toBeInTheDocument();
-      expect(rows()).toHaveLength(5);
+      await waitFor(() => expect(rows()).toHaveLength(5));
       expect(screen.getByRole("button", { name: /Próxima/ })).toBeDisabled();
       fireEvent.click(screen.getByRole("button", { name: /Anterior/ }));
       expect(
-        screen.getByText("Página 2 de 3 · 45 clientes"),
+        await screen.findByText("Página 2 de 3 · 55 clientes"),
       ).toBeInTheDocument();
 
       // A exportação ignora a página: segue só com os filtros da tela.
@@ -4985,7 +5028,7 @@ describe("application shell", () => {
         ).not.toBeInTheDocument(),
       );
       expect(
-        screen.getByText("Página 2 de 3 · 45 clientes"),
+        await screen.findByText("Página 2 de 3 · 55 clientes"),
       ).toBeInTheDocument();
 
       // Busca volta para a página 1.
@@ -4995,43 +5038,44 @@ describe("application shell", () => {
       );
       fireEvent.click(screen.getByRole("button", { name: "Buscar" }));
       expect(
-        await screen.findByText("Página 1 de 3 · 45 clientes"),
+        await screen.findByText("Página 1 de 3 · 55 clientes"),
       ).toBeInTheDocument();
 
       // Filtro de situação volta para a página 1.
       fireEvent.click(screen.getByRole("button", { name: /Próxima/ }));
-      fireEvent.click(screen.getByRole("button", { name: /Próxima/ }));
+      await screen.findByText("Página 2 de 3 · 55 clientes");
+      fireEvent.click(await screen.findByRole("button", { name: /Próxima/ }));
       expect(
-        screen.getByText("Página 3 de 3 · 45 clientes"),
+        await screen.findByText("Página 3 de 3 · 55 clientes"),
       ).toBeInTheDocument();
       fireEvent.click(screen.getByRole("button", { name: /Filtros/ }));
       fireEvent.click(screen.getByRole("button", { name: "Inativos" }));
       expect(
-        screen.getByText("Página 1 de 2 · 22 clientes"),
+        await screen.findByText("Página 1 de 2 · 27 clientes"),
       ).toBeInTheDocument();
-      expect(rows()).toHaveLength(20);
+      await waitFor(() => expect(rows()).toHaveLength(25));
       expect(
-        screen.getByRole("button", { name: "Editar Cliente 02" }),
+        await screen.findByRole("button", { name: "Editar Cliente 02" }),
       ).toBeInTheDocument();
 
       // Ordenação também volta para a página 1.
       fireEvent.click(screen.getByRole("button", { name: /Próxima/ }));
       expect(
-        screen.getByText("Página 2 de 2 · 22 clientes"),
+        await screen.findByText("Página 2 de 2 · 27 clientes"),
       ).toBeInTheDocument();
       fireEvent.change(screen.getByLabelText("Ordenar por"), {
         target: { value: "name_desc" },
       });
       expect(
-        screen.getByText("Página 1 de 2 · 22 clientes"),
+        await screen.findByText("Página 1 de 2 · 27 clientes"),
       ).toBeInTheDocument();
       expect(
-        screen.getByRole("button", { name: "Editar Cliente 44" }),
+        await screen.findByRole("button", { name: "Editar Cliente 54" }),
       ).toBeInTheDocument();
 
       // Tudo numa página: os controles somem.
       fireEvent.click(screen.getByRole("button", { name: /^pilates/ }));
-      expect(rows()).toHaveLength(5);
+      await waitFor(() => expect(rows()).toHaveLength(5));
       expect(
         screen.queryByRole("navigation", { name: "Paginação de clientes" }),
       ).not.toBeInTheDocument();
@@ -5065,8 +5109,12 @@ describe("application shell", () => {
       status: "active",
     }));
     vi.mocked(fetch).mockImplementation(
-      async () =>
-        ({ ok: true, status: 200, json: async () => patients }) as Response,
+      async (input) =>
+        ({
+          ok: true,
+          status: 200,
+          json: async () => patientListOr(input, patients),
+        }) as Response,
     );
     render(
       <MemoryRouter initialEntries={["/clientes"]}>
@@ -5618,7 +5666,9 @@ describe("application shell", () => {
       status: "active",
     };
     vi.mocked(fetch).mockImplementation(async (input) => {
-      const body = String(input).includes("/timeline") ? [] : [patient];
+      const body = String(input).includes("/timeline")
+        ? []
+        : patientListOr(input, [patient]);
       return { ok: true, status: 200, json: async () => body } as Response;
     });
     render(
@@ -9773,7 +9823,7 @@ describe("users and permissions", () => {
             noShowsThisMonth: 0,
             nextAppointments: [],
           }
-        : [patient];
+        : patientListOr(input, [patient]);
       return { ok: true, status: 200, json: async () => body } as Response;
     });
     render(
@@ -9809,9 +9859,7 @@ describe("users and permissions", () => {
     expect(screen.getByRole("note")).toHaveTextContent(
       "Seu acesso a Clientes é só de consulta",
     );
-    fireEvent.click(
-      screen.getByRole("button", { name: "Ver Helena Almeida" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Ver Helena Almeida" }));
     const dialog = screen.getByRole("dialog", { name: "Consultar cliente" });
     expect(
       within(dialog).queryByRole("button", { name: "Salvar alterações" }),
@@ -10592,7 +10640,6 @@ describe("settings tabs", () => {
         ).not.toBeInTheDocument(),
       );
     });
-
   });
 });
 
@@ -12283,6 +12330,8 @@ describe("configured patient tags", () => {
         ]);
       if (init?.method === "PUT")
         return jsonResponse({ ...patient, ...JSON.parse(String(init.body)) });
+      if (isPatientListUrl(url))
+        return jsonResponse(patientListResponse(url, [patient]));
       return jsonResponse([patient]);
     });
     render(
@@ -12658,17 +12707,24 @@ describe("guided client registration", () => {
   /** Cadastros simples e guiados, com os planos do catálogo vigente. */
   function mockApi(guided: (body: Record<string, unknown>) => Response) {
     const posts: Array<Record<string, unknown>> = [];
+    // Clientes gravados: a lista (paginada no servidor) é pedida de novo depois de salvar.
+    const saved: unknown[] = [];
     vi.mocked(fetch).mockImplementation(async (input, init) => {
       const url = String(input);
       if (init?.method === "POST" && url.includes("/patients/guided")) {
         const body = JSON.parse(String(init.body)) as Record<string, unknown>;
         posts.push(body);
-        return guided(body);
+        const response = guided(body);
+        if (response.ok) saved.push(created);
+        return response;
       }
       if (init?.method === "POST" && url.endsWith("/patients")) {
         posts.push({ patient: JSON.parse(String(init.body)) });
+        saved.push(created);
         return jsonResponse(created, 201);
       }
+      if (isPatientListUrl(url))
+        return jsonResponse(patientListResponse(url, saved));
       if (url.includes("/plan-templates"))
         return jsonResponse([pilatesTemplate, physioTemplate, singleTemplate]);
       if (url.includes("/patient-tags")) return jsonResponse([]);
@@ -13154,11 +13210,14 @@ describe("guided client registration", () => {
           { id: subscriber.id, fullName: subscriber.fullName, tags: [] },
           { id: other.id, fullName: other.fullName, tags: [] },
         ]);
-      if (url.includes("/patients?"))
+      if (isPatientListUrl(url))
         return jsonResponse(
-          url.includes("withoutGroup=true")
-            ? [subscriber]
-            : [other, subscriber],
+          patientListResponse(
+            url,
+            url.includes("withoutGroup=true")
+              ? [subscriber]
+              : [other, subscriber],
+          ),
         );
       return jsonResponse([]);
     });
@@ -13179,7 +13238,7 @@ describe("guided client registration", () => {
         .mocked(fetch)
         .mock.calls.some(
           ([url]) =>
-            String(url).includes("/patients?") &&
+            String(url).includes("/patients/page?") &&
             String(url).includes("withoutGroup=true"),
         ),
     ).toBe(true);
@@ -13216,7 +13275,12 @@ describe("guided client registration", () => {
       const url = String(input);
       if (url.includes("/patient-tags")) return jsonResponse([]);
       return jsonResponse(
-        url.includes("withoutGroup=true") ? [subscriber] : [other, subscriber],
+        patientListResponse(
+          url,
+          url.includes("withoutGroup=true")
+            ? [subscriber]
+            : [other, subscriber],
+        ) ?? [],
       );
     });
     renderAs(customUser(["patients"]));

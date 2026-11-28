@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import App from "../../App";
 import { storedUser } from "../../test-support/legacy-fixtures";
 import "../../test-support/legacy-setup";
+import { patientListOr } from "../../test-support/patient-list";
 
 /** Abre o menu "Mais ações" de uma despesa fixa e devolve a opção pedida. */
 async function recurringAction(
@@ -49,8 +50,12 @@ describe("application shell", () => {
         status: "active",
       };
       vi.mocked(fetch).mockImplementation(
-        async () =>
-          ({ ok: true, status: 200, json: async () => [patient] }) as Response,
+        async (input) =>
+          ({
+            ok: true,
+            status: 200,
+            json: async () => patientListOr(input, [patient]),
+          }) as Response,
       );
       render(
         <MemoryRouter initialEntries={["/clientes"]}>

@@ -17,6 +17,10 @@ import App from "../../App";
 import { storedUser } from "../../test-support/legacy-fixtures";
 import "../../test-support/legacy-setup";
 import { fillRequiredContact } from "../../test-support/patient-actions";
+import {
+  isPatientListUrl,
+  patientListResponse,
+} from "../../test-support/patient-list";
 
 describe("guided client registration", () => {
   const admin = {
@@ -111,17 +115,24 @@ describe("guided client registration", () => {
   /** Cadastros simples e guiados, com os planos do catálogo vigente. */
   function mockApi(guided: (body: Record<string, unknown>) => Response) {
     const posts: Array<Record<string, unknown>> = [];
+    // Clientes gravados: a lista (paginada no servidor) é pedida de novo depois de salvar.
+    const saved: unknown[] = [];
     vi.mocked(fetch).mockImplementation(async (input, init) => {
       const url = String(input);
       if (init?.method === "POST" && url.includes("/patients/guided")) {
         const body = JSON.parse(String(init.body)) as Record<string, unknown>;
         posts.push(body);
-        return guided(body);
+        const response = guided(body);
+        if (response.ok) saved.push(created);
+        return response;
       }
       if (init?.method === "POST" && url.endsWith("/patients")) {
         posts.push({ patient: JSON.parse(String(init.body)) });
+        saved.push(created);
         return jsonResponse(created, 201);
       }
+      if (isPatientListUrl(url))
+        return jsonResponse(patientListResponse(url, saved));
       if (url.includes("/plan-templates"))
         return jsonResponse([pilatesTemplate, physioTemplate, singleTemplate]);
       if (url.includes("/patient-tags")) return jsonResponse([]);
@@ -740,7 +751,11 @@ describe("guided client registration", () => {
       if (url.includes("/plan-templates"))
         return jsonResponse([pilatesTemplate, packageTemplate]);
       if (url.includes("/groups/workspace?"))
-        return jsonResponse({ groups: [groups[3]], enrollments: [], sessions: [] });
+        return jsonResponse({
+          groups: [groups[3]],
+          enrollments: [],
+          sessions: [],
+        });
       return base(input, init);
     });
     renderAs(storedUser(admin));
@@ -768,9 +783,7 @@ describe("guided client registration", () => {
     expect(bag).toHaveTextContent("Plano pacote · 3 parcelas");
     // Modelo sem tipo: continua "Plano".
     fireEvent.change(catalog, { target: { value: pilatesTemplate.id } });
-    await waitFor(() =>
-      expect(bag).toHaveTextContent("Plano · 3 parcelas"),
-    );
+    await waitFor(() => expect(bag).toHaveTextContent("Plano · 3 parcelas"));
     expect(bag).not.toHaveTextContent("Plano pacote");
     fireEvent.change(catalog, { target: { value: packageTemplate.id } });
     await waitFor(() =>
@@ -1739,11 +1752,14 @@ describe("guided client registration", () => {
           { id: subscriber.id, fullName: subscriber.fullName, tags: [] },
           { id: other.id, fullName: other.fullName, tags: [] },
         ]);
-      if (url.includes("/patients?"))
+      if (isPatientListUrl(url))
         return jsonResponse(
-          url.includes("withoutGroup=true")
-            ? [subscriber]
-            : [other, subscriber],
+          patientListResponse(
+            url,
+            url.includes("withoutGroup=true")
+              ? [subscriber]
+              : [other, subscriber],
+          ),
         );
       return jsonResponse([]);
     });
@@ -1764,7 +1780,7 @@ describe("guided client registration", () => {
         .mocked(fetch)
         .mock.calls.some(
           ([url]) =>
-            String(url).includes("/patients?") &&
+            String(url).includes("/patients/page?") &&
             String(url).includes("withoutGroup=true"),
         ),
     ).toBe(true);
@@ -1801,7 +1817,12 @@ describe("guided client registration", () => {
       const url = String(input);
       if (url.includes("/patient-tags")) return jsonResponse([]);
       return jsonResponse(
-        url.includes("withoutGroup=true") ? [subscriber] : [other, subscriber],
+        patientListResponse(
+          url,
+          url.includes("withoutGroup=true")
+            ? [subscriber]
+            : [other, subscriber],
+        ) ?? [],
       );
     });
     renderAs(customUser(["patients"]));

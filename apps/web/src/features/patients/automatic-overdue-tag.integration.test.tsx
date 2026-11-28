@@ -4,6 +4,10 @@ import { describe, expect, it, vi } from "vitest";
 import App from "../../App";
 import { patientTag, storedUser } from "../../test-support/legacy-fixtures";
 import "../../test-support/legacy-setup";
+import {
+  isPatientListUrl,
+  patientListResponse,
+} from "../../test-support/patient-list";
 
 function jsonResponse(body: unknown, status = 200) {
   return { ok: status < 400, status, json: async () => body } as Response;
@@ -41,6 +45,8 @@ describe("etiqueta automática 'Pagamento atrasado' (QC7)", () => {
       const url = String(input);
       if (url.includes("/patient-tags"))
         return jsonResponse([patientTag("Pilates", "#276749", 2)]);
+      if (isPatientListUrl(url))
+        return jsonResponse(patientListResponse(url, [late, onTime]));
       if (url.includes("/patients?") || url.endsWith("/patients"))
         return jsonResponse([late, onTime]);
       return jsonResponse([]);
@@ -69,8 +75,11 @@ describe("etiqueta automática 'Pagamento atrasado' (QC7)", () => {
       "Etiqueta automática: cliente com parcela vencida e em aberto.",
     );
     fireEvent.click(automatic);
+    // O filtro vai ao servidor (PG2): a lista chega depois.
     expect(
-      screen.getByRole("button", { name: "Abrir ficha de Lara Atrasada" }),
+      await screen.findByRole("button", {
+        name: "Abrir ficha de Lara Atrasada",
+      }),
     ).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Abrir ficha de Otávio Em Dia" }),

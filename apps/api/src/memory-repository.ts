@@ -37,6 +37,7 @@ import { createContractsRepository } from "./storage/memory/contracts.js";
 import { createFinanceRepository } from "./storage/memory/finance.js";
 import { createProductSalesRepository } from "./storage/memory/product-sales.js";
 import { createPatientsRepository } from "./storage/memory/patients.js";
+import { createPatientPageRepository } from "./storage/memory/patient-page.js";
 import { createPlansRepository } from "./storage/memory/plans.js";
 import { createRelationshipRepository } from "./storage/memory/relationship.js";
 import { createReportsRepository } from "./storage/memory/reports.js";
@@ -510,6 +511,10 @@ export class MemoryClinicRepository implements ClinicRepository {
     this.getManagementReport = this.reports.getManagementReport;
     this.listTeamProduction = this.reports.listTeamProduction;
     this.listPatients = this.patients.listPatients;
+    const patientPage = createPatientPageRepository(this.context);
+    this.listPatientPage = patientPage.listPatientPage;
+    this.countPatientTags = patientPage.countPatientTags;
+    this.listPatientFilterOptions = patientPage.listPatientFilterOptions;
     this.createPatient = this.patients.createPatient;
     this.createPatientWithNextStep = this.patients.createPatientWithNextStep;
     this.importPatients = this.patients.importPatients;
@@ -1066,6 +1071,9 @@ export class MemoryClinicRepository implements ClinicRepository {
     typeof createReportsRepository
   >["listTeamProduction"];
 
+  readonly listPatientPage: ClinicRepository["listPatientPage"];
+  readonly countPatientTags: ClinicRepository["countPatientTags"];
+  readonly listPatientFilterOptions: ClinicRepository["listPatientFilterOptions"];
   readonly listPatients: ReturnType<
     typeof createPatientsRepository
   >["listPatients"];

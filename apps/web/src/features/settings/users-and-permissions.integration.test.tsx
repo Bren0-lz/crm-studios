@@ -28,6 +28,7 @@ import {
 } from "../../test-support/legacy-fixtures";
 import "../../test-support/legacy-setup";
 import { moreActionNames } from "../../test-support/patient-actions";
+import { patientListOr } from "../../test-support/patient-list";
 
 describe("users and permissions", () => {
   const ownerSession = {
@@ -1656,7 +1657,7 @@ describe("users and permissions", () => {
             noShowsThisMonth: 0,
             nextAppointments: [],
           }
-        : [patient];
+        : patientListOr(input, [patient]);
       return { ok: true, status: 200, json: async () => body } as Response;
     });
     render(
@@ -1692,9 +1693,7 @@ describe("users and permissions", () => {
     expect(screen.getByRole("note")).toHaveTextContent(
       "Seu acesso a Clientes é só de consulta",
     );
-    fireEvent.click(
-      screen.getByRole("button", { name: "Ver Helena Almeida" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Ver Helena Almeida" }));
     const dialog = screen.getByRole("dialog", { name: "Consultar cliente" });
     expect(
       within(dialog).queryByRole("button", { name: "Salvar alterações" }),

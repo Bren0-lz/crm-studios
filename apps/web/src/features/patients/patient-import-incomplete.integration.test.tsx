@@ -10,6 +10,10 @@ import App from "../../App";
 import { storedUser } from "../../test-support/legacy-fixtures";
 import "../../test-support/legacy-setup";
 import { clickMoreAction } from "../../test-support/patient-actions";
+import {
+  isPatientListUrl,
+  patientListResponse,
+} from "../../test-support/patient-list";
 
 const basePatient = {
   clinicId: "11111111-1111-4111-8111-111111111111",
@@ -67,7 +71,11 @@ describe("cliente importado sem WhatsApp, contato de emergência ou e-mail (CD3)
   it("lista 'Cadastro incompleto' e 'Sem e-mail' entre as etiquetas automáticas do filtro", async () => {
     login();
     vi.mocked(fetch).mockImplementation(async (input) => {
-      const body = /\/patients(\?|$)/.test(String(input)) ? [helena, igor] : [];
+      const body = isPatientListUrl(String(input))
+        ? patientListResponse(String(input), [helena, igor])
+        : /\/patients(\?|$)/.test(String(input))
+          ? [helena, igor]
+          : [];
       return { ok: true, status: 200, json: async () => body } as Response;
     });
     renderPatients();
@@ -151,9 +159,11 @@ describe("cliente importado sem WhatsApp, contato de emergência ou e-mail (CD3)
             errors: [],
             totals: { valid: 4, error: 0, duplicate: 0 },
           }
-        : /\/patients(\?|$)/.test(url)
-          ? [igor]
-          : [];
+        : isPatientListUrl(url)
+          ? patientListResponse(url, [igor])
+          : /\/patients(\?|$)/.test(url)
+            ? [igor]
+            : [];
       return { ok: true, status: 200, json: async () => body } as Response;
     });
     renderPatients();

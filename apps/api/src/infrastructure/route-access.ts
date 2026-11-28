@@ -243,6 +243,9 @@ export const ROUTE_ACCESS: Record<string, RouteAccess> = {
   "POST /patients/merge": "admin",
   "GET /patients/segments": view("patients"),
   "GET /patients": view("patients"),
+  "GET /patients/page": view("patients"),
+  "GET /patients/tag-counts": view("patients"),
+  "GET /patients/filter-options": view("patients"),
   "GET /patients/options": viewAny(
     "patients",
     "agenda",

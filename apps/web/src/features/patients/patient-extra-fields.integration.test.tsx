@@ -11,6 +11,10 @@ import App from "../../App";
 import { storedUser } from "../../test-support/legacy-fixtures";
 import "../../test-support/legacy-setup";
 import { clickMoreAction } from "../../test-support/patient-actions";
+import {
+  isPatientListUrl,
+  patientListResponse,
+} from "../../test-support/patient-list";
 
 const patient = {
   id: "99999999-9999-4999-8999-999999999999",
@@ -110,9 +114,11 @@ describe('"Outros" da importação (entrega 10)', () => {
           }
         : path.endsWith("/patients/import")
           ? { created: 0, skipped: 0, errors: 0, updated: 1 }
-          : /\/patients(\?|$)/.test(path)
-            ? [patient]
-            : [];
+          : isPatientListUrl(path)
+            ? patientListResponse(path, [patient])
+            : /\/patients(\?|$)/.test(path)
+              ? [patient]
+              : [];
       return { ok: true, status: 200, json: async () => body } as Response;
     });
     renderAt("/clientes");

@@ -1,14 +1,11 @@
 import {
   type PatientProfileFilter,
-  type PatientSegmentSummary,
   INCOMPLETE_REGISTRATION_TAG,
   INVALID_CPF_TAG,
   lacksEmail,
   lacksRequiredContact,
   MISSING_CPF_TAG,
   MISSING_EMAIL_TAG,
-  matchesPatientProfile,
-  matchesPatientSegment,
   patientDiscountDescription,
   patientImportFieldLabels,
   patientImportFields,
@@ -22,7 +19,6 @@ import type {
   GuidedPatientNext,
   GuidedPatientResult,
   Lead,
-  Patient,
   PatientExportColumn,
   PatientInput,
   PatientImportColumn,
@@ -181,51 +177,6 @@ export function importRowNotes(
       ? [`sem e-mail (etiqueta “${tagLabel(MISSING_EMAIL_TAG)}”)`]
       : []),
   ];
-}
-
-export function filterPatients(
-  patients: Patient[],
-  filters: typeof defaultPatientFilters,
-  segments: PatientSegmentSummary[] = [],
-) {
-  const currentMonth = new Date().getMonth() + 1;
-  return patients
-    .filter(
-      (patient) =>
-        matchesPatientProfile(patient, filters.profile) &&
-        matchesPatientSegment(
-          segments.find((item) => item.patientId === patient.id),
-          filters.profile.segment,
-        ),
-    )
-    .filter(
-      (patient) =>
-        filters.status === "all" || patient.status === filters.status,
-    )
-    .filter((patient) => {
-      if (filters.record === "with_email") return Boolean(patient.email);
-      if (filters.record === "without_email") return !patient.email;
-      if (filters.record === "birthday_month")
-        return (
-          Boolean(patient.birthDate) &&
-          Number(patient.birthDate!.slice(5, 7)) === currentMonth
-        );
-      return true;
-    })
-    .filter(
-      (patient) =>
-        filters.tags.length === 0 ||
-        filters.tags.some((tag) => patient.tags.includes(tag)),
-    )
-    .sort((a, b) => {
-      if (filters.sort === "name_desc")
-        return b.fullName.localeCompare(a.fullName, "pt-BR");
-      if (filters.sort === "newest")
-        return b.createdAt.localeCompare(a.createdAt);
-      if (filters.sort === "oldest")
-        return a.createdAt.localeCompare(b.createdAt);
-      return a.fullName.localeCompare(b.fullName, "pt-BR");
-    });
 }
 
 export { groupVacancyLabel } from "../../shared/lib/formatting";
@@ -527,7 +478,6 @@ export const patientRecordFilterLabels: Record<PatientRecordFilter, string> = {
   birthday_month: "Aniversariantes do mês",
 };
 
-export const patientsPerPage = 20;
 
 export { readFileAsBase64 } from "../../shared/lib/import-file";
 

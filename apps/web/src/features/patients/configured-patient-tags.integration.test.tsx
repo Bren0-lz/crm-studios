@@ -9,6 +9,10 @@ import {
   storedUser,
 } from "../../test-support/legacy-fixtures";
 import "../../test-support/legacy-setup";
+import {
+  isPatientListUrl,
+  patientListResponse,
+} from "../../test-support/patient-list";
 
 describe("configured patient tags", () => {
   it("offers editing independently from creating and deleting tags", async () => {
@@ -342,6 +346,8 @@ describe("configured patient tags", () => {
         ]);
       if (init?.method === "PUT")
         return jsonResponse({ ...patient, ...JSON.parse(String(init.body)) });
+      if (isPatientListUrl(url))
+        return jsonResponse(patientListResponse(url, [patient]));
       return jsonResponse([patient]);
     });
     render(
@@ -501,6 +507,8 @@ describe("configured patient tags", () => {
           return jsonResponse(relationshipSettingsFixture());
         if (url.includes("/admin/clinic-settings")) return jsonResponse(null);
         if (url.includes("/appointments?")) return jsonResponse([appointment]);
+        if (isPatientListUrl(url))
+          return jsonResponse(patientListResponse(url, [patient]));
         if (url.includes("/patients")) return jsonResponse([patient]);
         return jsonResponse([]);
       });
