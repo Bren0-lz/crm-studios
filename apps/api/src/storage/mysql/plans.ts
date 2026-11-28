@@ -359,6 +359,10 @@ export function createPlansRepository(
     },
 
     async listPatientPlans(clinicId: string, patientId?: string) {
+      // Parcela do resumo: o saldo de baixa parcial conta junto da parcela de origem; as
+      // parcelas de uma renegociação têm numeração própria e contam à parte.
+      const installmentKey = `CONCAT(coalesce(r.renegotiation_id, ''), ':',
+        coalesce(r.balance_of_installment, r.installment_number))`;
       await repositoryContext.pool.query(
         `UPDATE patient_plans SET status = 'expired', updated_at = NOW(6)
        WHERE clinic_id = $1 AND status = 'active' AND valid_until < ${localToday()}`,
@@ -369,16 +373,15 @@ export function createPlansRepository(
       >(
         `SELECT ${patientPlanColumns},
          (SELECT CASE WHEN count(*) = 0 THEN NULL ELSE JSON_OBJECT(
-             -- O saldo de baixa parcial conta junto da parcela de origem.
-             'installmentCount', count(DISTINCT coalesce(r.balance_of_installment, r.installment_number)),
-             'paidCount', count(DISTINCT coalesce(r.balance_of_installment, r.installment_number))
+             'installmentCount', count(DISTINCT ${installmentKey}),
+             'paidCount', count(DISTINCT ${installmentKey})
                - count(DISTINCT CASE WHEN r.status = 'open'
-                   THEN coalesce(r.balance_of_installment, r.installment_number) END),
+                   THEN ${installmentKey} END),
              'openCount', count(DISTINCT CASE WHEN r.status = 'open'
-               THEN coalesce(r.balance_of_installment, r.installment_number) END),
+               THEN ${installmentKey} END),
              'overdueCount', count(DISTINCT CASE WHEN r.status = 'open'
                AND r.due_date < ${localToday()}
-               THEN coalesce(r.balance_of_installment, r.installment_number) END),
+               THEN ${installmentKey} END),
              'paidInCents', CAST(coalesce(SUM(CASE WHEN r.status = 'paid' THEN r.amount_in_cents END), 0) AS SIGNED),
              'openInCents', CAST(coalesce(SUM(CASE WHEN r.status = 'open' THEN r.amount_in_cents END), 0) AS SIGNED)
            ) END

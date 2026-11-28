@@ -983,7 +983,8 @@ export function receivableDisplayInstallment(item: {
 /**
  * Resume as parcelas do plano (canceladas ficam fora); null quando não há cobrança. O saldo
  * de baixa parcial conta junto da parcela de origem: ela só está paga quando o saldo também
- * está (sem número, cada recebível conta como uma parcela).
+ * está (sem número, cada recebível conta como uma parcela). As parcelas de uma renegociação
+ * têm numeração própria (1 de N) e contam à parte das do plano.
  */
 export function planPaymentSummary(
   receivables: readonly {
@@ -992,6 +993,7 @@ export function planPaymentSummary(
     overdue: boolean;
     installmentNumber?: number;
     balanceOfInstallment?: number | null | undefined;
+    renegotiationId?: string | null | undefined;
   }[],
 ): PlanPaymentSummary | null {
   const active = receivables.filter((item) => item.status !== "cancelled");
@@ -1001,12 +1003,10 @@ export function planPaymentSummary(
   const key = (item: (typeof active)[number], index: number) =>
     item.installmentNumber === undefined
       ? `#${index}`
-      : String(
-          receivableDisplayInstallment({
-            installmentNumber: item.installmentNumber,
-            balanceOfInstallment: item.balanceOfInstallment,
-          }),
-        );
+      : `${item.renegotiationId ?? ""}:${receivableDisplayInstallment({
+          installmentNumber: item.installmentNumber,
+          balanceOfInstallment: item.balanceOfInstallment,
+        })}`;
   const keys = new Set(active.map(key));
   const openKeys = new Set(
     active.map(key).filter((_, index) => active[index]!.status === "open"),

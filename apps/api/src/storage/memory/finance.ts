@@ -1,3 +1,4 @@
+import { renegotiationPlanId } from "../../modules/finance/receivable-renegotiation.js";
 import {
   assertSalePrice,
   assertStockSize,
@@ -1744,6 +1745,7 @@ export function createFinanceRepository(
       const base = Math.floor(input.totalAmountInCents / input.installments);
       const remainder = input.totalAmountInCents % input.installments;
       const patientName = originals[0]!.patientName;
+      const planId = renegotiationPlanId(originals);
       const renegotiationId = uuid();
       const newReceivables = Array.from(
         { length: input.installments },
@@ -1752,6 +1754,8 @@ export function createFinanceRepository(
           clinicId,
           branchId,
           patientId,
+          ...(planId ? { planId } : {}),
+          renegotiationId,
           patientName,
           description: `Renegociação · ${input.reason}`,
           installmentNumber: index + 1,
