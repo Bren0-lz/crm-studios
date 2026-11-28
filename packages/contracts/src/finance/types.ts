@@ -420,6 +420,11 @@ export interface Receivable {
    * assinado). Ausente = parcela sem recibo em vigor.
    */
   receiptSignature?: ReceiptSignatureSummary;
+  /**
+   * Só na lista paginada (PG3), nas cobranças de plano: quantas parcelas o plano tem e quantas
+   * já foram pagas (`planPaymentSummary`), para o resumo do plano na baixa.
+   */
+  planInstallments?: { installmentCount: number; paidCount: number };
 }
 
 export interface FinancialSummary {

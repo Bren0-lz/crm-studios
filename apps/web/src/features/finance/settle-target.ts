@@ -16,13 +16,15 @@ import type { SettleTarget } from "./types";
  */
 export function receivableSettleTarget(
   item: Receivable,
-  receivables: readonly Receivable[],
+  receivables: readonly Receivable[] = [item],
 ): SettleTarget {
   const method = item.planPaymentMethod ?? item.paymentMethod;
+  // Lista paginada (PG3): o servidor manda o resumo das parcelas do plano em cada linha.
   const summary = item.planId
-    ? planPaymentSummary(
+    ? (item.planInstallments ??
+      planPaymentSummary(
         receivables.filter((entry) => entry.planId === item.planId),
-      )
+      ))
     : null;
   return {
     kind: "receivable",

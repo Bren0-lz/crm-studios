@@ -83,6 +83,9 @@ import type {
   DreGroup,
   DreReport,
   Receivable,
+  ReceivableCounts,
+  ReceivablePageFilter,
+  ReceivablePageQuery,
 } from "@crm/contracts";
 import type { ClinicalSource } from "@crm/contracts";
 import type { ClinicalResource, ClinicalResourceInput } from "@crm/contracts";
@@ -1574,6 +1577,20 @@ export interface ClinicRepository {
     planId: string,
   ): Promise<SessionMovement[]>;
   getFinancialSummary(clinicId: string): Promise<FinancialSummary>;
+  /**
+   * Contas a receber paginadas (PG3): situação, período, origem, busca, cliente e plano no
+   * banco, nas filiais da leitura e sem clientes na lixeira, ordenadas por vencimento. Itens
+   * como em `getFinancialSummary` (origem e recibo em vigor), com o `total` dos mesmos filtros.
+   */
+  listReceivablePage(
+    clinicId: string,
+    query: ReceivablePageQuery,
+  ): Promise<ListPage<Receivable>>;
+  /** Contagens dos chips da lista de contas a receber, com os mesmos filtros (sem a situação). */
+  countReceivables(
+    clinicId: string,
+    filter: ReceivablePageFilter,
+  ): Promise<ReceivableCounts>;
   settleReceivable(
     clinicId: string,
     actorUserId: string,

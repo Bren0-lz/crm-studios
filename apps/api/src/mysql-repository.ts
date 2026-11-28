@@ -37,6 +37,7 @@ import { createContractsRepository } from "./storage/mysql/contracts.js";
 import { createFinanceRepository } from "./storage/mysql/finance.js";
 import { createPatientsRepository } from "./storage/mysql/patients.js";
 import { createPatientPageRepository } from "./storage/mysql/patient-page.js";
+import { createReceivablePageRepository } from "./storage/mysql/receivable-page.js";
 import { createPlansRepository } from "./storage/mysql/plans.js";
 import { createRelationshipRepository } from "./storage/mysql/relationship.js";
 import { createReportsRepository } from "./storage/mysql/reports.js";
@@ -418,6 +419,9 @@ export class MysqlClinicRepository implements ClinicRepository {
     this.patientTabPayment = this.finance.patientTabPayment;
     this.createProductSale = this.finance.createProductSale;
     this.getFinancialSummary = this.finance.getFinancialSummary;
+    const receivablePage = createReceivablePageRepository(this.context);
+    this.listReceivablePage = receivablePage.listReceivablePage;
+    this.countReceivables = receivablePage.countReceivables;
     this.settleReceivable = this.finance.settleReceivable;
     this.reverseReceivablePayment = this.finance.reverseReceivablePayment;
     this.adjustReceivable = this.finance.adjustReceivable;
@@ -764,6 +768,8 @@ export class MysqlClinicRepository implements ClinicRepository {
     typeof createFinanceRepository
   >["patientTabPayment"];
 
+  readonly listReceivablePage: ClinicRepository["listReceivablePage"];
+  readonly countReceivables: ClinicRepository["countReceivables"];
   readonly getFinancialSummary: ReturnType<
     typeof createFinanceRepository
   >["getFinancialSummary"];

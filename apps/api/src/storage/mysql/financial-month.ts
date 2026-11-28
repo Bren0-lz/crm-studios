@@ -13,6 +13,7 @@ import {
 } from "./helpers.js";
 import { loadReceiptSignatureSummaries } from "./receipt-signatures.js";
 import {
+  inJsonArray,
   latestDateCorrection,
   localMonth,
   patientNotTrashed,
@@ -93,12 +94,17 @@ export async function loadFinancialSummary(
   };
 }
 
-/** Plano vendido e serviços (do plano ou da comanda) de cada conta a receber. */
-async function loadReceivableOrigins(
+/**
+ * Plano vendido e serviços (do plano ou da comanda) de cada conta a receber; com
+ * `receivableIds`, só dessas parcelas (página da lista paginada).
+ */
+export async function loadReceivableOrigins(
   client: Pool | PoolClient,
   clinicId: string,
   branchIds: string[] | null,
+  receivableIds?: readonly string[],
 ) {
+  const only = receivableIds ? ` AND ${inJsonArray("r.id", "$3")}` : "";
   const rows = await client.query<{
     receivableId: string;
     planName: string | null;
@@ -113,14 +119,16 @@ async function loadReceivableOrigins(
      JOIN patient_plans pp ON pp.clinic_id=r.clinic_id AND pp.id=r.plan_id
      LEFT JOIN patient_plan_services pps ON pps.clinic_id=pp.clinic_id AND pps.plan_id=pp.id
      LEFT JOIN services s ON s.id=pp.service_id
-     WHERE r.clinic_id=$1 AND ${branchClause("r.branch_id", 2)}
+     WHERE r.clinic_id=$1 AND ${branchClause("r.branch_id", 2)}${only}
      UNION ALL
      SELECT t.receivable_id,NULL,NULL,NULL,NULL,ts.service_id,ts.service_name
      FROM patient_tabs t
      JOIN patient_tab_services ts ON ts.clinic_id=t.clinic_id AND ts.tab_id=t.id
      JOIN receivables r ON r.clinic_id=t.clinic_id AND r.id=t.receivable_id
-     WHERE t.clinic_id=$1 AND r.plan_id IS NULL AND ${branchClause("r.branch_id", 2)}`,
-    [clinicId, branchIds],
+     WHERE t.clinic_id=$1 AND r.plan_id IS NULL AND ${branchClause("r.branch_id", 2)}${only}`,
+    receivableIds
+      ? [clinicId, branchIds, receivableIds]
+      : [clinicId, branchIds],
   );
   const origins = new Map<
     string,

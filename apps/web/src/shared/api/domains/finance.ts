@@ -84,6 +84,11 @@ import type {
   PaymentProofEntity,
   PaymentProofInput,
 } from "@crm/contracts";
+import type { ListPage, ReceivableCounts } from "@crm/contracts";
+import {
+  receivablePageQuery,
+  type ReceivablePageParams,
+} from "../receivable-page";
 import { request, requestBlob } from "../transport";
 
 const proofPath: Record<PaymentProofEntity, string> = {
@@ -278,6 +283,19 @@ export const financeApi = {
   /** `options`: `allBranches` na ficha do cliente (cobranças de todas as filiais). */
   financialSummary: (options?: RequestInit) =>
     request<FinancialSummary>("/finance/summary", options),
+  /** Uma página das contas a receber (filtros, situação e ordem no servidor). */
+  receivablePage: (
+    filter: ReceivablePageParams,
+    page: { offset: number; limit: number },
+  ) =>
+    request<ListPage<Receivable>>(
+      `/finance/receivables/page${receivablePageQuery(filter, page)}`,
+    ),
+  /** Contagens dos chips das contas a receber, com os mesmos filtros da lista. */
+  receivableCounts: (filter: ReceivablePageParams) =>
+    request<ReceivableCounts>(
+      `/finance/receivables/counts${receivablePageQuery(filter)}`,
+    ),
   settleReceivable: (
     id: string,
     paymentMethod: PaymentMethod = "pix",

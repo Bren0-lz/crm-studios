@@ -2340,7 +2340,7 @@ o pior é `/notifications`, chamado em toda página.
   contagem por situação no SQL; `ReceivablesList` migra. Ações (baixar, estornar) deixam de
   depender do array completo do workspace.
 - **Gate:** gate completo + `npm run test:mysql`
-- **Status:** TODO
+- **Status:** DONE
 
 ### PG4 — Financeiro: contas a pagar e comissões paginadas
 

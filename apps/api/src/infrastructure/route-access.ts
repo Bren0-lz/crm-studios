@@ -568,6 +568,8 @@ export const ROUTE_ACCESS: Record<string, RouteAccess> = {
   "PUT /finance/entries/:kind/:id/dates": operation("finance.dates_manage"),
   "GET /finance/dre": view("finance"),
   "GET /finance/summary": view("finance"),
+  "GET /finance/receivables/page": view("finance"),
+  "GET /finance/receivables/counts": view("finance"),
   "GET /finance/receivables/:id/receipt": view("finance"),
   "GET /finance/receivables/:id/receipt-signature": view("finance"),
   "POST /finance/receivables/:id/receipt-signature/sent":
