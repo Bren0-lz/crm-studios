@@ -9,6 +9,10 @@ import {
   storedUser,
 } from "../../test-support/legacy-fixtures";
 import "../../test-support/legacy-setup";
+import {
+  isPatientListUrl,
+  patientListResponse,
+} from "../../test-support/patient-list";
 
 function jsonResponse(body: unknown, status = 200) {
   return { ok: status < 400, status, json: async () => body } as Response;
@@ -71,6 +75,8 @@ describe("etiquetas automáticas com nome e cor da clínica (AT1)", () => {
         return jsonResponse(automatic);
       if (url.includes("/patient-tags"))
         return jsonResponse([patientTag("Pilates", "#276749", 1)]);
+      if (isPatientListUrl(url))
+        return jsonResponse(patientListResponse(url, [late]));
       if (url.includes("/patients?") || url.endsWith("/patients"))
         return jsonResponse([late]);
       return jsonResponse([]);
@@ -92,8 +98,11 @@ describe("etiquetas automáticas com nome e cor da clínica (AT1)", () => {
     const chip = within(filter).getByRole("button", { name: /^Em atraso/ });
     expect(chip.style.getPropertyValue("--tag-color")).toBe("#123456");
     fireEvent.click(chip);
+    // O filtro vai ao servidor (PG2): a lista chega depois.
     expect(
-      screen.getByRole("button", { name: "Abrir ficha de Lara Atrasada" }),
+      await screen.findByRole("button", {
+        name: "Abrir ficha de Lara Atrasada",
+      }),
     ).toBeInTheDocument();
   });
 

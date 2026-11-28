@@ -4,6 +4,10 @@ import { describe, expect, it, vi } from "vitest";
 import App from "../../App";
 import { storedUser } from "../../test-support/legacy-fixtures";
 import "../../test-support/legacy-setup";
+import {
+  isPatientListUrl,
+  patientListResponse,
+} from "../../test-support/patient-list";
 
 const admin = {
   id: "22222222-2222-4222-8222-222222222222",
@@ -26,10 +30,12 @@ function jsonResponse(body: unknown) {
 }
 
 function mockApi() {
-  vi.mocked(fetch).mockImplementation(async (_input, init) =>
+  vi.mocked(fetch).mockImplementation(async (input, init) =>
     init?.method === "PUT"
       ? jsonResponse({ ...patient, ...JSON.parse(String(init.body)) })
-      : jsonResponse([patient]),
+      : isPatientListUrl(input)
+        ? jsonResponse(patientListResponse(input, [patient]))
+        : jsonResponse([patient]),
   );
 }
 

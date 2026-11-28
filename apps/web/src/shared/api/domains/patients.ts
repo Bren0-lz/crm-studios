@@ -16,10 +16,15 @@ import type {
   PatientTagInput,
   PatientTagUpdate,
   PatientTimelineEntry,
+  ListPage,
+  PatientFilterOptions,
+  PatientTagCounts,
 } from "@crm/contracts";
 import {
   type PatientExportParams,
+  type PatientPageParams,
   patientExportQuery,
+  patientPageQuery,
 } from "../patient-export";
 import { request, requestBlob } from "../transport";
 import { withChangeReason } from "../change-reason";
@@ -61,6 +66,22 @@ export const patientsApi = {
     request<Patient[]>(
       `/patients?search=${encodeURIComponent(search)}${options.withoutGroup ? "&withoutGroup=true" : ""}`,
     ),
+  /** Uma página da lista de clientes (filtros, segmento e ordenação no servidor). */
+  patientPage: (
+    filter: PatientPageParams,
+    page: { offset: number; limit: number },
+  ) =>
+    request<ListPage<Patient>>(
+      `/patients/page${patientPageQuery(filter, page)}`,
+    ),
+  /** Quantos clientes têm cada etiqueta, com os mesmos filtros, e o total. */
+  patientTagCounts: (filter: PatientPageParams) =>
+    request<PatientTagCounts>(
+      `/patients/tag-counts${patientPageQuery(filter)}`,
+    ),
+  /** Valores distintos dos campos de perfil (cidade, bairro, interesse…). */
+  patientFilterOptions: () =>
+    request<PatientFilterOptions>("/patients/filter-options"),
   /** Lista mínima (id, nome, etiquetas) para telas que só escolhem o cliente. */
   patientOptions: (search = "") =>
     request<PatientOption[]>(

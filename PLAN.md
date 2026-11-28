@@ -2332,7 +2332,7 @@ o pior é `/notifications`, chamado em toda página.
   como `buildLeadFilterOptions`). `PatientsPage` e `PatientProfileFilters` migram. `/patients` e a
   exportação continuam completos.
 - **Gate:** gate completo + `npm run test:mysql`
-- **Status:** TODO
+- **Status:** DONE
 
 ### PG3 — Financeiro: contas a receber paginadas
 

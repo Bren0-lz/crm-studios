@@ -10,6 +10,10 @@ import { describe, expect, it, vi } from "vitest";
 import App from "../../App";
 import { storedUser } from "../../test-support/legacy-fixtures";
 import "../../test-support/legacy-setup";
+import {
+  isPatientListUrl,
+  patientListResponse,
+} from "../../test-support/patient-list";
 
 const basePatient = {
   clinicId: "11111111-1111-4111-8111-111111111111",
@@ -61,9 +65,11 @@ function mockApi() {
     const body =
       init?.method === "PUT"
         ? { ...legacy, ...JSON.parse(String(init.body)) }
-        : /\/patients(\?|$)/.test(url)
-          ? [legacy, complete]
-          : [];
+        : isPatientListUrl(url)
+          ? patientListResponse(url, [legacy, complete])
+          : /\/patients(\?|$)/.test(url)
+            ? [legacy, complete]
+            : [];
     return { ok: true, status: 200, json: async () => body } as Response;
   });
 }

@@ -10,8 +10,9 @@ import {
 import { PatientProfileFilters } from "./PatientProfileFilters";
 import {
   type Patient,
-  type PatientSegmentSummary,
+  type PatientTagCounts,
   formatPhone,
+  patientTagKey,
 } from "@crm/contracts";
 import {
   Eye,
@@ -27,6 +28,8 @@ import {
 import { ActionMenu } from "../../shared/components/ActionMenu";
 import type { ActionMenuItem } from "../../shared/lib/types";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { usePagedList } from "../../shared/hooks/usePagedList";
+import type { PatientPageParams } from "../../shared/api/patient-export";
 import { Link, useNavigate } from "react-router-dom";
 import { api } from "../../api";
 import { useAuthorization } from "../../authorization-context";
@@ -45,13 +48,8 @@ import {
   plural,
   tagColorLookup,
   tagLabelLookup,
-  tagCounts,
 } from "../../shared/lib/formatting";
-import {
-  defaultPatientFilters,
-  filterPatients,
-  patientsPerPage,
-} from "./model";
+import { defaultPatientFilters } from "./model";
 import { PatientExportModal } from "./PatientExportModal";
 import { PatientInactivationModal } from "./PatientInactivationModal";
 import { PatientImportModal } from "./PatientImportModal";
@@ -75,13 +73,13 @@ export function PatientsPage() {
   const { user, can, canEdit, canView } = useAuthorization();
   const isAdmin = user?.role === "admin";
   const navigate = useNavigate();
-  const [segments, setSegments] = useState<PatientSegmentSummary[]>([]);
-  const [patients, setPatients] = useState<Patient[]>([]);
   const [filters, setFilters] = useState(defaultPatientFilters);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  // Muda depois de gravar/importar/inativar: a página e as contagens são pedidas de novo.
+  const [version, setVersion] = useState(0);
+  const [counts, setCounts] = useState<PatientTagCounts | null>(null);
+  const [countsError, setCountsError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [editingPatient, setEditingPatient] = useState<Patient | null>(null);
   const [importOpen, setImportOpen] = useState(false);
@@ -89,7 +87,6 @@ export function PatientsPage() {
   const [inactivationOpen, setInactivationOpen] = useState(false);
   // Busca efetivamente aplicada na lista (a do campo só vale depois de "Buscar").
   const [appliedSearch, setAppliedSearch] = useState("");
-  const [page, setPage] = useState(1);
   const [notice, setNotice] = useState("");
   const canManage = canEdit("patients");
   // Sem permissão de editar, a ficha abre só para consulta (QA-R2-02).
@@ -104,66 +101,71 @@ export function PatientsPage() {
   // Nome que a clínica deu às etiquetas automáticas (AT1); o filtro segue pelo nome padrão.
   const tagLabel = tagLabelLookup(configuredTags.automatic);
 
-  // Só a busca mais recente vale: uma resposta atrasada não sobrescreve a lista.
-  const latestRequest = useRef(0);
   const searchTimer = useRef<number | undefined>(undefined);
-  async function load(query = search, withoutGroup = filters.withoutGroup) {
+  function refresh() {
+    setVersion((value) => value + 1);
+  }
+  // "Buscar"/Enter aplica a busca na hora (e volta à página 1).
+  function applySearch(query = search) {
     window.clearTimeout(searchTimer.current);
-    const request = ++latestRequest.current;
-    setLoading(true);
-    setError("");
-    try {
-      const data = await api.patients(query, { withoutGroup });
-      if (request !== latestRequest.current) return;
-      setPatients(data);
-      setAppliedSearch(query);
-      setPage(1);
-    } catch (cause) {
-      if (request === latestRequest.current) setError((cause as Error).message);
-    } finally {
-      if (request === latestRequest.current) setLoading(false);
-    }
+    setAppliedSearch(query.trim());
   }
   // Busca enquanto digita (U12): 350 ms depois da última tecla; Enter/Buscar continua.
   const searchTyped = useEffectEvent((value: string) => {
     if (value.trim() === appliedSearch.trim()) return;
-    searchTimer.current = window.setTimeout(() => void load(value), 350);
+    searchTimer.current = window.setTimeout(() => applySearch(value), 350);
   });
   useEffect(() => {
     searchTyped(search);
     return () => window.clearTimeout(searchTimer.current);
   }, [search]);
+
+  // Filtros, segmento e ordenação vão ao servidor (PG2): a tela recebe só a página.
+  const pageFilter: PatientPageParams = {
+    ...filters.profile,
+    search: appliedSearch,
+    ...(filters.status !== "all" ? { status: filters.status } : {}),
+    ...(filters.record !== "all" ? { record: filters.record } : {}),
+    tags: filters.tags,
+    withoutGroup: filters.withoutGroup,
+    sort: filters.sort,
+  };
+  const list = usePagedList<Patient, PatientPageParams>({
+    fetchPage: ({ filter, offset, limit }) =>
+      api.patientPage(filter, { offset, limit }),
+    filter: pageFilter,
+    version,
+  });
+  // Contagem dos chips e total sem os filtros da tela (só a busca e "sem turma"), como antes.
   useEffect(() => {
     let active = true;
     api
-      .patients("")
+      .patientTagCounts({
+        search: appliedSearch,
+        withoutGroup: filters.withoutGroup,
+      })
       .then((data) => {
-        if (active) setPatients(data);
+        if (!active) return;
+        setCounts(data);
+        setCountsError("");
       })
       .catch((cause: Error) => {
-        if (active) setError(cause.message);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
+        if (active) setCountsError(cause.message);
       });
     return () => {
       active = false;
     };
-  }, []);
-
-  const visiblePatients = filterPatients(patients, filters, segments);
-  const pageCount = Math.max(
-    1,
-    Math.ceil(visiblePatients.length / patientsPerPage),
+  }, [appliedSearch, filters.withoutGroup, version]);
+  const error = list.error || countsError;
+  const tagCountByKey = new Map(
+    Object.entries(counts?.tags ?? {}).map(([name, count]) => [
+      patientTagKey(name),
+      count,
+    ]),
   );
-  // A página guardada pode ficar além do total (ex.: depois de remover cadastros): limita no cálculo.
-  const currentPage = Math.min(page, pageCount);
-  const pagePatients = visiblePatients.slice(
-    (currentPage - 1) * patientsPerPage,
-    currentPage * patientsPerPage,
-  );
-  // Filtro mostra as etiquetas configuradas (com a cor), com quantos clientes da lista têm cada uma.
-  const countTag = tagCounts(patients);
+  const countTag = (name: string) =>
+    tagCountByKey.get(patientTagKey(name)) ?? 0;
+  const baseTotal = counts?.total ?? null;
   const tagOptions = configuredTags.tags ?? [];
   // Etiquetas automáticas: "Pagamento atrasado" só para quem vê o Financeiro (a API só calcula
   // para esse perfil); "Falta CPF" (B6-05), "Cadastro incompleto" e "Sem e-mail" (CD3) para todos.
@@ -180,10 +182,9 @@ export function PatientsPage() {
     (filters.withoutGroup ? 1 : 0) +
     filters.tags.length +
     Object.values(filters.profile).filter(Boolean).length;
-  // Toda mudança de filtro ou ordenação volta para a primeira página.
+  // Toda mudança de filtro ou ordenação volta para a primeira página (usePagedList).
   function updateFilters(update: (current: typeof filters) => typeof filters) {
     setFilters(update);
-    setPage(1);
   }
   function toggleTag(tag: string) {
     updateFilters((current) => ({
@@ -198,12 +199,9 @@ export function PatientsPage() {
       ...defaultPatientFilters,
       sort: current.sort,
     }));
-    if (filters.withoutGroup) void load(appliedSearch, false);
   }
-  // O filtro de assinantes sem turma é da API: recarrega a lista com a busca já aplicada.
   function toggleWithoutGroup(withoutGroup: boolean) {
     updateFilters((current) => ({ ...current, withoutGroup }));
-    void load(appliedSearch, withoutGroup);
   }
 
   const moreActions: ActionMenuItem[] = [
@@ -248,7 +246,7 @@ export function PatientsPage() {
           <div className="page-actions patients-actions">
             {/* V2: ações secundárias no menu "Mais"; só "Novo cliente" fica à vista. */}
             {/* LX3: a lixeira fica exposta (só o ícone), para quem tem a permissão. */}
-            <TrashButton kind="patients" onChanged={() => void load()} />
+            <TrashButton kind="patients" onChanged={refresh} />
             {moreActions.length > 0 && (
               <ActionMenu label="Mais" align="end" items={moreActions} />
             )}
@@ -280,7 +278,7 @@ export function PatientsPage() {
             className="search-box"
             onSubmit={(event) => {
               event.preventDefault();
-              void load(search);
+              applySearch();
             }}
           >
             <Search size={18} />
@@ -305,11 +303,11 @@ export function PatientsPage() {
             )}
           </button>
           <div className="list-count" aria-live="polite">
-            <strong>{visiblePatients.length}</strong>
+            <strong>{list.total}</strong>
             <span>
-              {visiblePatients.length === patients.length
+              {baseTotal === null || list.total === baseTotal
                 ? "clientes encontrados"
-                : `de ${patients.length} clientes`}
+                : `de ${baseTotal} clientes`}
             </span>
           </div>
         </div>
@@ -453,23 +451,23 @@ export function PatientsPage() {
               )
             )}
             <PatientProfileFilters
-              patients={patients}
               value={filters.profile}
-              onSegments={setSegments}
               onChange={(profile) =>
                 updateFilters((current) => ({ ...current, profile }))
               }
             />
           </div>
         )}
-        {loading ? (
+        {list.loading ? (
           <LoadingBlock />
-        ) : patients.length === 0 ? (
+        ) : list.error ? null : list.total === 0 &&
+          (baseTotal === 0 ||
+            (baseTotal === null && activeFilterCount === 0)) ? (
           <EmptyState
             title="Nenhum cliente encontrado"
             copy="Tente uma busca diferente ou crie um novo cadastro."
           />
-        ) : visiblePatients.length === 0 ? (
+        ) : list.total === 0 ? (
           <div className="empty-state">
             <Search size={30} />
             <strong>Nenhum cliente com esses filtros</strong>
@@ -492,7 +490,7 @@ export function PatientsPage() {
                 <span>Situação</span>
                 <span className="table-actions-head">Ações</span>
               </div>
-              {pagePatients.map((patient) => (
+              {list.items.map((patient) => (
                 <div
                   className="table-row patient-row"
                   key={patient.id}
@@ -602,10 +600,10 @@ export function PatientsPage() {
               ))}
             </div>
             <ListPagination
-              page={currentPage}
-              pageSize={patientsPerPage}
-              total={visiblePatients.length}
-              onPageChange={setPage}
+              page={list.page}
+              pageSize={list.pageSize}
+              total={list.total}
+              onPageChange={list.setPage}
               label="Paginação de clientes"
               itemLabel={["cliente", "clientes"]}
             />
@@ -620,13 +618,8 @@ export function PatientsPage() {
             setModalOpen(false);
             setEditingPatient(null);
           }}
-          onSaved={(patient, savedNotice) => {
-            setPatients((current) =>
-              [
-                ...current.filter((item) => item.id !== patient.id),
-                patient,
-              ].sort((a, b) => a.fullName.localeCompare(b.fullName)),
-            );
+          onSaved={(_patient, savedNotice) => {
+            refresh();
             setNotice(savedNotice ?? "");
             setModalOpen(false);
             setEditingPatient(null);
@@ -637,7 +630,7 @@ export function PatientsPage() {
         <PatientImportModal
           tagLabel={tagLabel}
           onClose={() => setImportOpen(false)}
-          onImported={() => void load()}
+          onImported={refresh}
         />
       )}
       {isAdmin && inactivationOpen && (
@@ -651,7 +644,7 @@ export function PatientsPage() {
                 plural(skipped, "cliente ignorado", "clientes ignorados"),
               ].join(" · "),
             );
-            void load(appliedSearch);
+            refresh();
           }}
         />
       )}

@@ -32,7 +32,7 @@ describe("patient search while typing", () => {
       vi
         .mocked(fetch)
         .mock.calls.filter(([url]) =>
-          String(url).includes("/patients?search=an"),
+          String(url).includes("/patients/page?search=an&"),
         );
     fireEvent.change(input, { target: { value: "a" } });
     fireEvent.change(input, { target: { value: "an" } });
@@ -43,7 +43,9 @@ describe("patient search while typing", () => {
     expect(
       vi
         .mocked(fetch)
-        .mock.calls.some(([url]) => String(url).endsWith("/patients?search=a")),
+        .mock.calls.some(([url]) =>
+          String(url).includes("/patients/page?search=a&"),
+        ),
     ).toBe(false);
   });
 });

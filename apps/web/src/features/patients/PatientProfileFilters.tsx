@@ -1,38 +1,34 @@
 import type {
-  Patient,
+  PatientFilterOptions,
   PatientProfileFilter,
-  PatientSegmentSummary,
 } from "@crm/contracts";
 import { IdCard } from "lucide-react";
 import { useState } from "react";
 import { api } from "../../api";
 import { useAuthorization } from "../../authorization-context";
 import { ErrorBanner } from "../../shared/components/ErrorBanner";
+/**
+ * Filtros de perfil e segmento da lista de clientes. As opções dos selects vêm do servidor
+ * (`GET /patients/filter-options`, ao abrir) e o segmento é resolvido na API (PG2).
+ */
 export function PatientProfileFilters({
-  patients,
   value,
   onChange,
-  onSegments,
 }: {
-  patients: Patient[];
   value: PatientProfileFilter;
   onChange: (value: PatientProfileFilter) => void;
-  onSegments: (items: PatientSegmentSummary[]) => void;
 }) {
   const { can } = useAuthorization();
   const activeCount = Object.values(value).filter(Boolean).length;
   const [opened, setOpened] = useState(false),
-    [busy, setBusy] = useState(false),
+    [options, setOptions] = useState<PatientFilterOptions | null>(null),
     [error, setError] = useState("");
   async function load() {
-    setBusy(true);
     setError("");
     try {
-      onSegments(await api.patientSegments());
+      setOptions(await api.patientFilterOptions());
     } catch (cause) {
       setError((cause as Error).message);
-    } finally {
-      setBusy(false);
     }
   }
   return (
@@ -71,13 +67,11 @@ export function PatientProfileFilters({
               }
             >
               <option value="">Todos</option>
-              {[...new Set(patients.map((item) => item[key]).filter(Boolean))]
-                .sort()
-                .map((name) => (
-                  <option key={name} value={name}>
-                    {name}
-                  </option>
-                ))}
+              {(options?.[key] ?? []).map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
             </select>
           </label>
         ))}
@@ -90,13 +84,11 @@ export function PatientProfileFilters({
             }
           >
             <option value="">Todos</option>
-            {[...new Set(patients.flatMap((item) => item.interests ?? []))]
-              .sort()
-              .map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
+            {(options?.interest ?? []).map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
           </select>
         </label>
         <label>
@@ -121,7 +113,6 @@ export function PatientProfileFilters({
         <label>
           Segmento operacional
           <select
-            disabled={busy || Boolean(error)}
             value={value.segment ?? ""}
             onChange={(event) =>
               onChange({

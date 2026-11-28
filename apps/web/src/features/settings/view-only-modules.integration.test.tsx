@@ -7,6 +7,7 @@ import {
   isLeadBoardUrl,
   leadBoardResponse,
 } from "../../test-support/lead-board";
+import { patientListOr } from "../../test-support/patient-list";
 
 describe("view-only modules", () => {
   // QA-R2-02: quem só consulta Clientes vê a ficha, sem campos editáveis.
@@ -32,8 +33,12 @@ describe("view-only modules", () => {
       status: "active",
     };
     vi.mocked(fetch).mockImplementation(
-      async () =>
-        ({ ok: true, status: 200, json: async () => [patient] }) as Response,
+      async (input) =>
+        ({
+          ok: true,
+          status: 200,
+          json: async () => patientListOr(input, [patient]),
+        }) as Response,
     );
     render(
       <MemoryRouter initialEntries={["/clientes"]}>

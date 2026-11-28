@@ -36,6 +36,7 @@ import { MysqlRepositoryContext } from "./storage/mysql/context.js";
 import { createContractsRepository } from "./storage/mysql/contracts.js";
 import { createFinanceRepository } from "./storage/mysql/finance.js";
 import { createPatientsRepository } from "./storage/mysql/patients.js";
+import { createPatientPageRepository } from "./storage/mysql/patient-page.js";
 import { createPlansRepository } from "./storage/mysql/plans.js";
 import { createRelationshipRepository } from "./storage/mysql/relationship.js";
 import { createReportsRepository } from "./storage/mysql/reports.js";
@@ -499,6 +500,10 @@ export class MysqlClinicRepository implements ClinicRepository {
     this.updateAppointmentStatus = this.agenda.updateAppointmentStatus;
     this.getPatientTimeline = this.patients.getPatientTimeline;
     this.listPatients = this.patients.listPatients;
+    const patientPage = createPatientPageRepository(this.context);
+    this.listPatientPage = patientPage.listPatientPage;
+    this.countPatientTags = patientPage.countPatientTags;
+    this.listPatientFilterOptions = patientPage.listPatientFilterOptions;
     this.createPatient = this.patients.createPatient;
     this.createPatientWithNextStep = this.patients.createPatientWithNextStep;
     this.importPatients = this.patients.importPatients;
@@ -1028,6 +1033,9 @@ export class MysqlClinicRepository implements ClinicRepository {
     typeof createPatientsRepository
   >["getPatientTimeline"];
 
+  readonly listPatientPage: ClinicRepository["listPatientPage"];
+  readonly countPatientTags: ClinicRepository["countPatientTags"];
+  readonly listPatientFilterOptions: ClinicRepository["listPatientFilterOptions"];
   readonly listPatients: ReturnType<
     typeof createPatientsRepository
   >["listPatients"];
