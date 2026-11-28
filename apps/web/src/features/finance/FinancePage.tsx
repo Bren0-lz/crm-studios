@@ -1,6 +1,5 @@
 import { CommissionReconciliationModal } from "./CommissionReconciliationModal";
 import {
-  matchesFinancialEntry,
   saoPauloToday,
   type SettlementAdjustments,
   type FinancialEntryFilter,
@@ -22,7 +21,7 @@ import type {
   ReceiptSignatureShare,
   Receivable,
 } from "@crm/contracts";
-import { Building2, Plus, Search, Tags } from "lucide-react";
+import { Building2, Plus, Tags } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import { api } from "../../api";
@@ -44,13 +43,8 @@ import { FinanceRegistryModal } from "./FinanceRegistryModal";
 import { PayableAmountModal } from "./PayableAmountModal";
 import { NewExpenseModal } from "./NewExpenseModal";
 import type { ExpenseKind } from "./expense-kind";
-import { PayablesList } from "./PayablesList";
-import { PayablesSummary } from "./PayablesSummary";
-import {
-  hasEntryFilter,
-  isReceiptSignatureShare,
-  matchesPayableSearch,
-} from "./model";
+import { PayablesBills } from "./PayablesBills";
+import { isReceiptSignatureShare } from "./model";
 import { ReceiptModal } from "./ReceiptModal";
 import { ReceiptSignatureWhatsapp } from "./ReceiptSignatureWhatsapp";
 import { ReceivableAdjustModal } from "./ReceivableAdjustModal";
@@ -84,19 +78,6 @@ export function FinancePage() {
   const [expenseFilters, setExpenseFilters] = useState<FinancialEntryFilter>({
     dateField: "dueDate",
   });
-  const [timezone, setTimezone] = useState("America/Sao_Paulo");
-  useEffect(() => {
-    let active = true;
-    api
-      .clinicBranding()
-      .then((branding) => {
-        if (active && branding.timezone) setTimezone(branding.timezone);
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, []);
   const [data, setData] = useState<FinancialWorkspace | null>(null);
   // O sino abre direto as contas a pagar (`?aba=contas-a-pagar`).
   const [searchParams] = useSearchParams();
@@ -218,10 +199,11 @@ export function FinancePage() {
         ...(can("finance.recurring_create") ? (["recurring"] as const) : []),
       ]
     : [];
-  // Recarrega a página e as contagens das contas a receber junto com o workspace.
-  const [receivablesVersion, setReceivablesVersion] = useState(0);
+  // Recarrega as páginas e os resumos das listas (a receber, a pagar, comissões) junto com o
+  // workspace.
+  const [listsVersion, setListsVersion] = useState(0);
   async function reload() {
-    setReceivablesVersion((value) => value + 1);
+    setListsVersion((value) => value + 1);
     setData(await api.financialWorkspace());
   }
   useEffect(() => {
@@ -267,7 +249,7 @@ export function FinancePage() {
       api.receivablePage({ ...filter, search }, { offset, limit }),
     filter: { ...receivableFilterParams, situation: receivableFilter },
     search: receivableSearch,
-    version: [financeVersion, receivablesVersion],
+    version: [financeVersion, listsVersion],
   });
   // Contagens dos chips (a situação não muda as contagens), também do servidor.
   const [receivableCounts, setReceivableCounts] =
@@ -292,7 +274,7 @@ export function FinancePage() {
     return () => {
       active = false;
     };
-  }, [countsQuery, financeVersion, receivablesVersion]);
+  }, [countsQuery, financeVersion, listsVersion]);
   const receivablesError = receivableList.error || receivableCountsError;
   const toast = useToast();
   // Estorno só depois da confirmação (valor, forma e "não pode ser desfeita").
@@ -748,81 +730,41 @@ export function FinancePage() {
                   onGenerated={reload}
                 />
               ) : (
-                <>
-                  {data.payables.length > 0 && (
-                    <>
-                      <PayablesSummary
-                        payables={data.payables}
-                        today={saoPauloToday()}
-                      />
-                      <div className="payables-toolbar">
-                        <div className="search-box">
-                          <Search size={18} />
-                          <input
-                            type="search"
-                            aria-label="Buscar conta a pagar"
-                            placeholder="Buscar por descrição ou fornecedor"
-                            value={payableSearch}
-                            onChange={(event) =>
-                              setPayableSearch(event.target.value)
-                            }
-                          />
-                        </div>
-                        <FinanceEntryFilters
-                          workspace={data}
-                          value={expenseFilters}
-                          onChange={setExpenseFilters}
-                          payables
-                        />
-                      </div>
-                    </>
-                  )}
-                  <PayablesList
-                    payables={data.payables.filter(
-                      (item) =>
-                        matchesFinancialEntry(item, expenseFilters, timezone) &&
-                        matchesPayableSearch(item, payableSearch),
-                    )}
-                    filtered={
-                      payableSearch.trim() !== "" ||
-                      hasEntryFilter(expenseFilters)
-                    }
-                    canManage={canManage}
-                    onCreate={() => setPayableModal(true)}
-                    onReverse={(id) =>
-                      askReverse(
-                        "payable",
-                        data.payables.find((entry) => entry.id === id),
-                      )
-                    }
-                    onProofs={(item) =>
-                      setViewingProofs({
-                        entity: "payable",
-                        id: item.id,
-                        subtitle: [
-                          item.description,
-                          item.supplier || item.categoryName,
-                        ]
-                          .filter(Boolean)
-                          .join(" · "),
-                        settled: item.status === "paid",
-                      })
-                    }
-                    proofIds={
-                      new Set(data.paymentProofEntityIds?.payables ?? [])
-                    }
-                    onSetAmount={setInformingPayable}
-                    onSettle={(item) =>
-                      setSettling({
-                        kind: "payable",
-                        id: item.id,
-                        title: item.description,
-                        description: item.supplier || item.categoryName,
-                        amountInCents: item.amountInCents,
-                      })
-                    }
-                  />
-                </>
+                <PayablesBills
+                  workspace={data}
+                  search={payableSearch}
+                  onSearchChange={setPayableSearch}
+                  filters={expenseFilters}
+                  onFiltersChange={setExpenseFilters}
+                  version={[financeVersion, listsVersion]}
+                  canManage={canManage}
+                  onCreate={() => setPayableModal(true)}
+                  onReverse={(item) => askReverse("payable", item)}
+                  onProofs={(item) =>
+                    setViewingProofs({
+                      entity: "payable",
+                      id: item.id,
+                      subtitle: [
+                        item.description,
+                        item.supplier || item.categoryName,
+                      ]
+                        .filter(Boolean)
+                        .join(" · "),
+                      settled: item.status === "paid",
+                    })
+                  }
+                  proofIds={new Set(data.paymentProofEntityIds?.payables ?? [])}
+                  onSetAmount={setInformingPayable}
+                  onSettle={(item) =>
+                    setSettling({
+                      kind: "payable",
+                      id: item.id,
+                      title: item.description,
+                      description: item.supplier || item.categoryName,
+                      amountInCents: item.amountInCents,
+                    })
+                  }
+                />
               )}
             </section>
           ) : (
@@ -867,15 +809,13 @@ export function FinancePage() {
                 )}
               </div>
               <CommissionsList
-                payables={data.payables}
-                adjustments={data.commissionAdjustments ?? []}
+                version={[financeVersion, listsVersion]}
                 onReconcile={setReconcilingCommission}
                 onCreateRule={
                   canManage && can("finance.commission_rules")
                     ? () => setCommissionRuleOpen(true)
                     : undefined
                 }
-                commissions={data.commissions}
               />
             </section>
           )}

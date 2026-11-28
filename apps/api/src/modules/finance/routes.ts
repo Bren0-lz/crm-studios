@@ -21,6 +21,9 @@ import {
   receivableAdjustmentInputSchema,
   receivablePageFilterSchema,
   receivablePageQuerySchema,
+  payablePageFilterSchema,
+  payablePageQuerySchema,
+  commissionPageQuerySchema,
   receivableRenegotiationInputSchema,
   recurringPayableInputSchema,
   saoPauloToday,
@@ -245,6 +248,39 @@ export function registerFinanceRoutes(context: RouteContext) {
       repository.countReceivables(
         request.user.clinicId,
         receivablePageFilterSchema.parse(request.query),
+      ),
+  );
+
+  // Contas a pagar paginadas (PG4): filtros, grupos e página no banco.
+  app.get(
+    "/finance/payables/page",
+    { preHandler: authenticate },
+    async (request) =>
+      repository.listPayablePage(
+        request.user.clinicId,
+        payablePageQuerySchema.parse(request.query),
+      ),
+  );
+
+  // Resumo do topo e totais dos grupos das contas a pagar, com os filtros da lista.
+  app.get(
+    "/finance/payables/summary",
+    { preHandler: authenticate },
+    async (request) =>
+      repository.summarizePayables(
+        request.user.clinicId,
+        payablePageFilterSchema.parse(request.query),
+      ),
+  );
+
+  // Comissões paginadas (PG4), com a despesa vinculada e os acertos de cada uma.
+  app.get(
+    "/finance/commissions/page",
+    { preHandler: authenticate },
+    async (request) =>
+      repository.listCommissionPage(
+        request.user.clinicId,
+        commissionPageQuerySchema.parse(request.query),
       ),
   );
 

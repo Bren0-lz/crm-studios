@@ -1,13 +1,15 @@
 import {
   type Payable,
+  type PayableListSummary,
   paymentMethodWithInstallments,
   paymentPartsLabel,
   saoPauloToday,
 } from "@crm/contracts";
 import { Plus } from "lucide-react";
-import { useState } from "react";
 import { useAuthorization } from "../../authorization-context";
 import { EmptyState } from "../../shared/components/EmptyState";
+import { ListPagination } from "../../shared/components/ListPagination";
+import { LoadingBlock } from "../../shared/components/LoadingBlock";
 import { currency, shortDate } from "../../shared/lib/formatting";
 import {
   formatCompetence,
@@ -16,8 +18,18 @@ import {
   signedCurrency,
 } from "./model";
 
+/**
+ * Contas a pagar por grupo (PG4): a página, o total e os totais de cada grupo vêm do servidor
+ * (`/finance/payables/page` e `/summary`); a tela agrupa só as contas da página.
+ */
 export function PayablesList({
-  payables,
+  items,
+  summary,
+  loading,
+  total,
+  page,
+  pageSize,
+  onPageChange,
   canManage,
   onCreate,
   onSettle,
@@ -25,24 +37,37 @@ export function PayablesList({
   onProofs,
   onSetAmount,
   filtered = false,
+  onShowAllPaid,
   proofIds,
 }: {
-  payables: Payable[];
+  /** Contas da página atual, já filtradas e ordenadas por grupo no servidor. */
+  items: Payable[];
+  /** Totais dos grupos e pagas escondidas com os mesmos filtros (`null` enquanto carrega). */
+  summary: PayableListSummary | null;
+  loading: boolean;
+  /** Total de contas com os filtros (paginação). */
+  total: number;
+  page: number;
+  pageSize: number;
+  onPageChange: (page: number) => void;
   canManage: boolean;
   onCreate: () => void;
   onSettle: (item: Payable) => void;
-  onReverse: (id: string) => void;
+  onReverse: (item: Payable) => void;
   onProofs: (item: Payable) => void;
   /** Despesa fixa variável: informar o valor do mês antes de pagar. */
   onSetAmount: (item: Payable) => void;
   /** Filtro ou busca ativos: mostra todas as pagas que batem, de qualquer mês. */
   filtered?: boolean;
+  /** "Ver pagas de meses anteriores": a lista passa a trazer todas as pagas. */
+  onShowAllPaid: () => void;
   /** Despesas com comprovante: os da baixa estornada seguem acessíveis. */
-  proofIds?: ReadonlySet<string>;
+  proofIds?: ReadonlySet<string> | undefined;
 }) {
   const { can } = useAuthorization();
-  const [showAllPaid, setShowAllPaid] = useState(false);
-  if (payables.length === 0 && filtered) {
+  if (!summary || (loading && items.length === 0 && total === 0))
+    return <LoadingBlock />;
+  if (total === 0 && filtered) {
     return (
       <EmptyState
         title="Nenhuma conta encontrada"
@@ -50,7 +75,7 @@ export function PayablesList({
       />
     );
   }
-  if (payables.length === 0) {
+  if (summary.total === 0) {
     return (
       <div className="finance-filter-empty">
         <EmptyState
@@ -72,14 +97,12 @@ export function PayablesList({
     );
   }
   const today = saoPauloToday();
-  const { groups, hiddenPaid } = payableGroups(
-    payables,
-    today,
-    filtered || showAllPaid,
-  );
+  // A página já vem sem as pagas escondidas e na ordem dos grupos; os totais são do servidor.
+  const { groups } = payableGroups(items, today, true);
+  const hiddenPaid = summary.hiddenPaid;
   return (
     <div className="payables-groups">
-      {groups.length === 0 && (
+      {total === 0 && (
         <EmptyState
           title="Tudo em dia"
           copy="Nenhuma conta em aberto e nada pago neste mês."
@@ -94,10 +117,12 @@ export function PayablesList({
           <header className="payables-group-head">
             <h3 id={`payables-group-${group.key}`}>
               {group.label}
-              <span className="tab-count">{group.items.length}</span>
+              <span className="tab-count">
+                {summary.groups[group.key].count}
+              </span>
             </h3>
             <span className="payables-group-total">
-              {currency.format(group.totalInCents / 100)}
+              {currency.format(summary.groups[group.key].totalInCents / 100)}
             </span>
           </header>
           <PayablesTable
@@ -112,12 +137,20 @@ export function PayablesList({
           />
         </section>
       ))}
+      <ListPagination
+        page={page}
+        pageSize={pageSize}
+        total={total}
+        onPageChange={onPageChange}
+        label="Paginação das contas a pagar"
+        itemLabel={["conta", "contas"]}
+      />
       {hiddenPaid > 0 && (
         <div className="payables-more">
           <button
             type="button"
             className="secondary-button button-sm"
-            onClick={() => setShowAllPaid(true)}
+            onClick={onShowAllPaid}
           >
             Ver pagas de meses anteriores ({hiddenPaid})
           </button>
@@ -141,7 +174,7 @@ function PayablesTable({
   today: string;
   canManage: boolean;
   onSettle: (item: Payable) => void;
-  onReverse: (id: string) => void;
+  onReverse: (item: Payable) => void;
   onProofs: (item: Payable) => void;
   onSetAmount: (item: Payable) => void;
   proofIds?: ReadonlySet<string> | undefined;
@@ -243,7 +276,7 @@ function PayablesTable({
                   <button
                     className="danger-button button-sm"
                     aria-label={`Estornar ${item.description}`}
-                    onClick={() => onReverse(item.id)}
+                    onClick={() => onReverse(item)}
                   >
                     Estornar
                   </button>

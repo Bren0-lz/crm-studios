@@ -84,7 +84,18 @@ import type {
   PaymentProofEntity,
   PaymentProofInput,
 } from "@crm/contracts";
-import type { ListPage, ReceivableCounts } from "@crm/contracts";
+import type {
+  CommissionListItem,
+  ListPage,
+  PayableListSummary,
+  ReceivableCounts,
+} from "@crm/contracts";
+import {
+  commissionPageQuery,
+  payablePageQuery,
+  type CommissionPageParams,
+  type PayablePageParams,
+} from "../payable-page";
 import {
   receivablePageQuery,
   type ReceivablePageParams,
@@ -295,6 +306,27 @@ export const financeApi = {
   receivableCounts: (filter: ReceivablePageParams) =>
     request<ReceivableCounts>(
       `/finance/receivables/counts${receivablePageQuery(filter)}`,
+    ),
+  /** Uma página das contas a pagar (filtros, grupos e ordem no servidor). */
+  payablePage: (
+    filter: PayablePageParams,
+    page: { offset: number; limit: number },
+  ) =>
+    request<ListPage<Payable>>(
+      `/finance/payables/page${payablePageQuery(filter, page)}`,
+    ),
+  /** Resumo do topo e totais dos grupos das contas a pagar, com os filtros da lista. */
+  payableSummary: (filter: PayablePageParams) =>
+    request<PayableListSummary>(
+      `/finance/payables/summary${payablePageQuery(filter)}`,
+    ),
+  /** Uma página das comissões (com despesa vinculada e acertos de cada uma). */
+  commissionPage: (
+    filter: CommissionPageParams,
+    page: { offset: number; limit: number },
+  ) =>
+    request<ListPage<CommissionListItem>>(
+      `/finance/commissions/page${commissionPageQuery(filter, page)}`,
     ),
   settleReceivable: (
     id: string,

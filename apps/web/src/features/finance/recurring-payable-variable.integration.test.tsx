@@ -4,6 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../../App";
 import { storedUser } from "../../test-support/legacy-fixtures";
+import { receivableListFromWorkspace } from "../../test-support/receivable-list";
 import "../../test-support/legacy-setup";
 
 const clinicId = "11111111-1111-4111-8111-111111111111";
@@ -136,6 +137,12 @@ describe("variable fixed expenses", () => {
         return json(updated);
       }
       if (url.includes("/finance/recurring-payables")) return json(recurring);
+      // Lista e resumo paginados das contas a pagar (PG4), a partir do mesmo workspace.
+      const listed = receivableListFromWorkspace(
+        input,
+        workspaceWith([payable]),
+      );
+      if (listed) return listed;
       if (url.includes("/finance/workspace"))
         return json(workspaceWith([payable]));
       return json([]);

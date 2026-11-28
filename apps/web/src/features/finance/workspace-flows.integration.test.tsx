@@ -1,6 +1,6 @@
 import { nextTestCpf } from "../../../../api/src/test-support/cpf.js";
 import { sellSessionForAppointment } from "../../../../api/src/test-support/commission-billing.js";
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { api } from "../../api";
 import { actorId, clinicId, setupApi } from "../../test-support/api-server";
@@ -53,7 +53,7 @@ describe("finance workflows through real HTTP handlers", () => {
     fireEvent.click(screen.getByRole("button", { name: /^Contas a pagar \(/ }));
     const openFilters = async () => {
       fireEvent.click(
-        screen.getByRole("button", { name: /^Filtrar lançamentos/ }),
+        await screen.findByRole("button", { name: /^Filtrar lançamentos/ }),
       );
       return screen.findByRole("dialog", { name: "Filtrar lançamentos" });
     };
@@ -77,7 +77,7 @@ describe("finance workflows through real HTTP handlers", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.getByText("8 filtros aplicados")).toBeInTheDocument();
     expect(
-      screen.getByText("Compra de faixas", { exact: true }),
+      await screen.findByText("Compra de faixas", { exact: true }),
     ).toBeInTheDocument();
     filters = await openFilters();
     expect(within(filters).getByLabelText("Pesquisar lançamento")).toHaveValue(
@@ -91,16 +91,20 @@ describe("finance workflows through real HTTP handlers", () => {
     fireEvent.click(
       within(filters).getByRole("button", { name: "Salvar filtros" }),
     );
-    expect(
-      screen.queryByText("Compra de faixas", { exact: true }),
-    ).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        screen.queryByText("Compra de faixas", { exact: true }),
+      ).not.toBeInTheDocument(),
+    );
     fireEvent.click(
-      screen.getByRole("button", { name: "Limpar filtros de lançamentos" }),
+      await screen.findByRole("button", {
+        name: "Limpar filtros de lançamentos",
+      }),
     );
     expect(screen.getByText("Nenhum filtro aplicado")).toBeInTheDocument();
-    const row = screen
-      .getByText("Compra de faixas", { exact: true })
-      .closest<HTMLElement>(".finance-row")!;
+    const row = (
+      await screen.findByText("Compra de faixas", { exact: true })
+    ).closest<HTMLElement>(".finance-row")!;
     fireEvent.click(within(row).getByRole("button", { name: /^Pagar / }));
     dialog = screen.getByRole("dialog", { name: "Pagar despesa" });
     change("Forma de pagamento usada", "card", dialog);
@@ -133,9 +137,9 @@ describe("finance workflows through real HTTP handlers", () => {
         name: "Ver pagas de meses anteriores (1)",
       }),
     );
-    const paidGroup = screen.getByRole("region", { name: /^Pagas/ });
+    const paidGroup = await screen.findByRole("region", { name: /^Pagas/ });
     expect(
-      within(paidGroup).getByText("Compra de faixas", { exact: true }),
+      await within(paidGroup).findByText("Compra de faixas", { exact: true }),
     ).toBeInTheDocument();
   });
   it("reconciles a paid commission and records a recovery while preserving its original payment", async () => {
