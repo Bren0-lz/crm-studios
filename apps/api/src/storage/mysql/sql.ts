@@ -1,3 +1,4 @@
+import type { ListPage } from "@crm/contracts";
 import { DEFAULT_CLINIC_TIMEZONE } from "../../modules/finance/daily-cash.js";
 import type {
   QueryResult,
@@ -166,6 +167,38 @@ export async function writeAndRead<T>(
   const written = await client.query(write, params);
   if (!written.rowCount) return { rows: [], rowCount: 0 };
   return client.query<T>(read, readParams);
+}
+
+/**
+ * Uma página de consulta (`ListPage`): `countSql` conta as linhas com os mesmos filtros (coluna
+ * `total`) e `rowsSql` (com `ORDER BY ..., id` estável e sem `LIMIT`) ganha `LIMIT/OFFSET`
+ * como parâmetros `$n` depois de `params`. Sem linhas na página pedida (total zero ou
+ * `offset` além do fim), a segunda consulta não roda. As linhas voltam cruas (mapeie depois).
+ */
+export async function readPage<T>(
+  client: Queryable,
+  {
+    countSql,
+    rowsSql,
+    params,
+    page,
+  }: {
+    countSql: string;
+    rowsSql: string;
+    params: readonly unknown[];
+    page: { offset: number; limit: number };
+  },
+): Promise<ListPage<T>> {
+  const offset = Math.max(0, Math.trunc(page.offset)),
+    limit = Math.max(1, Math.trunc(page.limit));
+  const count = await client.query<{ total: unknown }>(countSql, params);
+  const total = Number(count.rows[0]?.total ?? 0);
+  if (!total || offset >= total) return { items: [], total, offset, limit };
+  const rows = await client.query<T>(
+    `${rowsSql} LIMIT $${params.length + 1} OFFSET $${params.length + 2}`,
+    [...params, limit, offset],
+  );
+  return { items: rows.rows, total, offset, limit };
 }
 
 /**
