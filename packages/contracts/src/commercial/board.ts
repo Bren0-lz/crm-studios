@@ -1,20 +1,20 @@
 import { z } from "zod";
+import {
+  LIST_MAX_PAGE_SIZE,
+  listPageLimitSchema,
+  listPageSchema,
+} from "../common/pagination.js";
 import { leadStageSchema } from "../patients/model.js";
 import { leadFilterSchema } from "./insights.js";
 import type { Lead } from "./types.js";
 
 /** Cartões carregados por coluna do funil a cada página ("Carregar mais"). */
 export const LEAD_BOARD_PAGE_SIZE = 30;
-export const LEAD_BOARD_MAX_PAGE_SIZE = 100;
+export const LEAD_BOARD_MAX_PAGE_SIZE = LIST_MAX_PAGE_SIZE;
 
-export const leadPageSchema = z.object({
-  offset: z.coerce.number().int().min(0).max(100_000).default(0),
-  limit: z.coerce
-    .number()
-    .int()
-    .min(1)
-    .max(LEAD_BOARD_MAX_PAGE_SIZE)
-    .default(LEAD_BOARD_PAGE_SIZE),
+/** Paginação das listas (`listPageSchema`) com o padrão de 30 cartões do funil. */
+export const leadPageSchema = listPageSchema.extend({
+  limit: listPageLimitSchema.default(LEAD_BOARD_PAGE_SIZE),
 });
 export type LeadPage = z.infer<typeof leadPageSchema>;
 

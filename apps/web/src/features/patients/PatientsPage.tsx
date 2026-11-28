@@ -14,8 +14,6 @@ import {
   formatPhone,
 } from "@crm/contracts";
 import {
-  ChevronLeft,
-  ChevronRight,
   Eye,
   FileDown,
   FileUp,
@@ -34,6 +32,7 @@ import { api } from "../../api";
 import { useAuthorization } from "../../authorization-context";
 import { EmptyState } from "../../shared/components/EmptyState";
 import { ErrorBanner } from "../../shared/components/ErrorBanner";
+import { ListPagination } from "../../shared/components/ListPagination";
 import { LoadingBlock } from "../../shared/components/LoadingBlock";
 import { PageHeader } from "../../shared/components/PageHeader";
 import { PatientTagBadge } from "../../shared/components/PatientTagBadge";
@@ -602,36 +601,14 @@ export function PatientsPage() {
                 </div>
               ))}
             </div>
-            {pageCount > 1 && (
-              <nav
-                className="list-pagination"
-                aria-label="Paginação de clientes"
-              >
-                <button
-                  type="button"
-                  className="secondary-button"
-                  disabled={currentPage === 1}
-                  onClick={() => setPage(currentPage - 1)}
-                >
-                  <ChevronLeft size={16} aria-hidden="true" />
-                  Anterior
-                </button>
-                <span className="list-pagination-status" aria-live="polite">
-                  {`Página ${currentPage} de ${pageCount} · ${visiblePatients.length} ${
-                    visiblePatients.length === 1 ? "cliente" : "clientes"
-                  }`}
-                </span>
-                <button
-                  type="button"
-                  className="secondary-button"
-                  disabled={currentPage === pageCount}
-                  onClick={() => setPage(currentPage + 1)}
-                >
-                  Próxima
-                  <ChevronRight size={16} aria-hidden="true" />
-                </button>
-              </nav>
-            )}
+            <ListPagination
+              page={currentPage}
+              pageSize={patientsPerPage}
+              total={visiblePatients.length}
+              onPageChange={setPage}
+              label="Paginação de clientes"
+              itemLabel={["cliente", "clientes"]}
+            />
           </>
         )}
       </section>

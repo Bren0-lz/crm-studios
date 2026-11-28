@@ -2322,7 +2322,7 @@ o pior é `/notifications`, chamado em toda página.
   descarta resposta velha, carregando/vazio/erro). `test-support/paged-list.ts` com
   `pagedResponse(input, items)`. Testes unitários do helper, componente e hook.
 - **Gate:** gate completo
-- **Status:** TODO
+- **Status:** DONE
 
 ### PG2 — Clientes paginados no servidor
 
