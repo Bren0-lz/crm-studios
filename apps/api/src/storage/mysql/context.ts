@@ -1659,10 +1659,11 @@ export class MysqlRepositoryContext {
           balanceReceivableId = randomUUID();
           await client.query(
             `INSERT INTO receivables
-               (id, clinic_id, patient_id, plan_id, description, installment_number,
+               (id, clinic_id, patient_id, plan_id, renegotiation_id, description, installment_number,
                 installment_count, balance_of_installment, due_date, amount_in_cents, competence,
                 category_id, cost_center_id, posted_on, branch_id)
-             SELECT $5, r.clinic_id, r.patient_id, r.plan_id, r.description || ' · saldo',
+             SELECT $5, r.clinic_id, r.patient_id, r.plan_id, r.renegotiation_id,
+                    r.description || ' · saldo',
                     CASE WHEN r.plan_id IS NULL THEN r.installment_number
                          ELSE (SELECT max(x.installment_number) + 1 FROM receivables x
                                WHERE x.plan_id = r.plan_id) END,

@@ -376,6 +376,8 @@ export interface Receivable {
   clinicId: string;
   patientId: string;
   planId?: string;
+  /** Parcela criada por renegociação (o saldo de baixa parcial herda a mesma). */
+  renegotiationId?: string;
   patientName: string;
   description: string;
   installmentNumber: number;

@@ -154,6 +154,44 @@ describe("payment method installments", () => {
     });
   });
 
+  it("counts renegotiated installments apart from the plan numbering", () => {
+    // Parcela 1/1 do plano paga e a 1/1 cancelada pela renegociação em 2 parcelas.
+    const summary = planPaymentSummary([
+      {
+        status: "paid",
+        amountInCents: 10000,
+        overdue: false,
+        installmentNumber: 1,
+      },
+      {
+        status: "cancelled",
+        amountInCents: 10000,
+        overdue: false,
+        installmentNumber: 2,
+      },
+      {
+        status: "open",
+        amountInCents: 22000,
+        overdue: false,
+        installmentNumber: 1,
+        renegotiationId: "reneg",
+      },
+      {
+        status: "open",
+        amountInCents: 22000,
+        overdue: false,
+        installmentNumber: 2,
+        renegotiationId: "reneg",
+      },
+    ]);
+    expect(summary).toMatchObject({
+      installmentCount: 3,
+      paidCount: 1,
+      openCount: 2,
+      openInCents: 44000,
+    });
+  });
+
   it("filters entries that belong to an installment plan or were paid in installments", () => {
     const base = {
       description: "Parcela",

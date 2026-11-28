@@ -1,3 +1,4 @@
+import { renegotiationPlanId } from "../../modules/finance/receivable-renegotiation.js";
 import {
   receiptInstallments,
   receiptWithClinic,
@@ -2020,9 +2021,10 @@ export function createFinanceRepository(
           amountInCents: number;
           status: ReceivableStatus;
           branchId: string;
+          planId: string | null;
         }>(
           `SELECT id, patient_id AS "patientId", amount_in_cents AS "amountInCents", status,
-                branch_id AS "branchId"
+                branch_id AS "branchId", plan_id AS "planId"
          FROM receivables WHERE clinic_id = $1 AND JSON_CONTAINS($2, JSON_QUOTE(id)) FOR UPDATE`,
           [clinicId, ids],
         );
@@ -2048,6 +2050,7 @@ export function createFinanceRepository(
             "As parcelas devem ser da mesma filial.",
             409,
           );
+        const planId = renegotiationPlanId(current.rows) ?? null;
         const originalAmount = current.rows.reduce(
           (sum, item) => sum + item.amountInCents,
           0,
@@ -2093,11 +2096,11 @@ export function createFinanceRepository(
           await client.query(
             `INSERT INTO receivables
             (id, clinic_id, patient_id, renegotiation_id, description, installment_number,
-             installment_count, due_date, amount_in_cents, branch_id)
+             installment_count, due_date, amount_in_cents, branch_id, plan_id)
            VALUES ($9,$1,$2,$3,'Renegociação · ' || $4,$10,$5,
                   DATE_ADD($6, INTERVAL $10 - 1 MONTH),
                   $7 DIV $5 + CASE WHEN $10 <= $7 % $5 THEN 1 ELSE 0 END,
-                  $8)`,
+                  $8,$11)`,
             [
               clinicId,
               patientId,
@@ -2109,6 +2112,7 @@ export function createFinanceRepository(
               branchId,
               id,
               n,
+              planId,
             ],
           );
           inserted.push({ id });

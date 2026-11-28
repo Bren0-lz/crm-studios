@@ -109,6 +109,7 @@ export interface ReceivableRow {
   clinicId: string;
   patientId: string;
   planId: string | null;
+  renegotiationId?: string | null;
   patientName: string;
   description: string;
   installmentNumber: number;
@@ -270,7 +271,8 @@ export const receivableColumns = `
   r.branch_id AS "branchId",r.posted_on AS "postedOn",r.cash_available_at AS "cashAvailableAt",
   r.competence,r.category_id AS "categoryId",r.cost_center_id AS "costCenterId",CASE WHEN r.plan_id IS NOT NULL THEN 'plan' WHEN EXISTS(SELECT 1 FROM patient_tabs t WHERE t.clinic_id=r.clinic_id AND t.receivable_id=r.id) THEN 'tab' ELSE 'manual' END AS source,
   r.id, r.clinic_id AS "clinicId", r.patient_id AS "patientId",
-  r.plan_id AS "planId", p.full_name AS "patientName", r.description,
+  r.plan_id AS "planId", r.renegotiation_id AS "renegotiationId",
+  p.full_name AS "patientName", r.description,
   r.installment_number AS "installmentNumber",
   r.installment_count AS "installmentCount",
   r.balance_of_installment AS "balanceOfInstallment", r.due_date AS "dueDate",
@@ -456,6 +458,7 @@ export function mapReceivable(row: ReceivableRow): Receivable {
     clinicId: row.clinicId,
     patientId: row.patientId,
     ...(row.planId ? { planId: row.planId } : {}),
+    ...(row.renegotiationId ? { renegotiationId: row.renegotiationId } : {}),
     patientName: row.patientName,
     description: row.description,
     installmentNumber: row.installmentNumber,
