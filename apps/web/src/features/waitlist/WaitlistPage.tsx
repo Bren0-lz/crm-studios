@@ -1,15 +1,12 @@
 import {
   formatPhone,
-  groupWaitlistItemKey,
-  waitlistDemand,
-  waitlistItemKey,
   waitlistKindLabels,
-  waitlistPosition,
   waitlistStatusLabels,
   withPrefix,
-  type GroupWaitlistItem,
-  type WaitlistEntry,
   type WaitlistOptions,
+  type WaitlistPageRow,
+  type WaitlistStatusFilter,
+  type WaitlistSummary,
 } from "@crm/contracts";
 import { Hourglass, Plus, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -19,20 +16,19 @@ import { WaitlistContactModal } from "../groups";
 import { ActionModal } from "../../shared/components/ActionModal";
 import { EmptyState } from "../../shared/components/EmptyState";
 import { ErrorBanner } from "../../shared/components/ErrorBanner";
+import { ListPagination } from "../../shared/components/ListPagination";
 import { LoadingBlock } from "../../shared/components/LoadingBlock";
 import { PageHeader } from "../../shared/components/PageHeader";
 import { useToast } from "../../shared/feedback/toast-context";
 import { useDataVersion } from "../../shared/hooks/useDataVersion";
+import { usePagedList } from "../../shared/hooks/usePagedList";
 import { shortDate } from "../../shared/lib/formatting";
 import {
   daysWaiting,
-  filterGroupWaitlist,
-  filterWaitlist,
   groupOfferOpen,
   statusFilterLabels,
   statusPillClass,
   waitingLabel,
-  type WaitlistStatusFilter,
 } from "./model";
 import { WaitlistEntryModal } from "./WaitlistEntryModal";
 import { WaitlistManageModal } from "./WaitlistManageModal";
@@ -55,10 +51,7 @@ export function WaitlistPage() {
   const canOffer = canManage && canView("groups") && canView("patients");
   const canRemoveFromGroup =
     canManage && canEdit("groups") && can("groups.cancel_enrollment");
-  const [entries, setEntries] = useState<WaitlistEntry[] | null>(null);
-  const [groupItems, setGroupItems] = useState<GroupWaitlistItem[] | null>(
-    null,
-  );
+  const [summary, setSummary] = useState<WaitlistSummary | null>(null);
   const [offering, setOffering] = useState<string | null>(null);
   const [removing, setRemoving] = useState<string | null>(null);
   const [options, setOptions] = useState<WaitlistOptions | null>(null);
@@ -66,16 +59,19 @@ export function WaitlistPage() {
   const [adding, setAdding] = useState(false);
   const [managing, setManaging] = useState<string | null>(null);
   const [filters, setFilters] = useState(initialFilters);
+  const [reloads, setReloads] = useState(0);
   const listRef = useRef<HTMLElement>(null);
-  const version = useDataVersion("waitlist");
+  const dataVersion = useDataVersion("waitlist");
+  // Chave estável: muda quando os dados mudam em outra tela ou depois de uma ação aqui.
+  const version = `${String(dataVersion)}:${reloads}`;
   useEffect(() => {
     let alive = true;
-    Promise.all([api.waitlist(), api.groupWaitlist(), api.waitlistOptions()])
-      .then(([entryData, groupData, optionData]) => {
+    Promise.all([api.waitlistSummary(), api.waitlistOptions()])
+      .then(([summaryData, optionData]) => {
         if (!alive) return;
-        setEntries(entryData);
-        setGroupItems(groupData);
+        setSummary(summaryData);
         setOptions(optionData);
+        setError("");
       })
       .catch((cause: Error) => {
         if (alive) setError(cause.message);
@@ -84,23 +80,28 @@ export function WaitlistPage() {
       alive = false;
     };
   }, [version]);
-  async function reload(message: string) {
-    const [entryData, groupData] = await Promise.all([
-      api.waitlist(),
-      api.groupWaitlist(),
-    ]);
-    setEntries(entryData);
-    setGroupItems(groupData);
+  const { search, ...filter } = filters;
+  const list = usePagedList<
+    WaitlistPageRow,
+    { item: string; status: WaitlistStatusFilter }
+  >({
+    fetchPage: ({ filter: current, search: term, offset, limit }) =>
+      api.waitlistPage({ ...current, search: term }, { offset, limit }),
+    filter,
+    search,
+    version,
+  });
+  function reload(message: string) {
     setAdding(false);
     setManaging(null);
     setOffering(null);
     setRemoving(null);
+    setReloads((value) => value + 1);
     toast.success(message);
+    return Promise.resolve();
   }
 
-  const all = entries ?? [];
-  const groupAll = groupItems ?? [];
-  const demand = waitlistDemand(all, groupAll);
+  const demand = summary?.demand ?? [];
   const maxTotal = demand[0]?.total ?? 0;
   const inQueue = demand.reduce((sum, item) => sum + item.total, 0);
   const waiting = demand.reduce((sum, item) => sum + item.waiting, 0);
@@ -109,28 +110,18 @@ export function WaitlistPage() {
     (min, item) => (!min || item.oldestSince < min ? item.oldestSince : min),
     null,
   );
-  const visible = filterWaitlist(all, filters);
-  const visibleGroups = filterGroupWaitlist(groupAll, filters);
-  const visibleCount = visible.length + visibleGroups.length;
-  const itemOptions = [
-    ...new Map([
-      ...all.map((entry): [string, string] => [
-        waitlistItemKey(entry),
-        `${entry.itemName} (${waitlistKindLabels[entry.kind].toLowerCase()})`,
-      ]),
-      ...groupAll.map((item): [string, string] => [
-        groupWaitlistItemKey(item),
-        `${item.group.serviceName} (${waitlistKindLabels.service.toLowerCase()})`,
-      ]),
-    ]),
-  ].sort((left, right) => left[1].localeCompare(right[1], "pt-BR"));
+  const rows = list.items;
+  const entryRows = rows.flatMap((row) => (row.type === "entry" ? [row] : []));
+  const groupRows = rows.flatMap((row) =>
+    row.type === "group" ? [row.item] : [],
+  );
   const filtered =
     filters.search !== initialFilters.search ||
     filters.item !== initialFilters.item ||
     filters.status !== initialFilters.status;
-  const managed = all.find((entry) => entry.id === managing);
-  const offered = groupAll.find((item) => item.enrollment.id === offering);
-  const removed = groupAll.find((item) => item.enrollment.id === removing);
+  const managed = entryRows.find((row) => row.entry.id === managing);
+  const offered = groupRows.find((item) => item.enrollment.id === offering);
+  const removed = groupRows.find((item) => item.enrollment.id === removing);
 
   function showQueue(key: string) {
     setFilters({ ...initialFilters, item: key });
@@ -156,7 +147,7 @@ export function WaitlistPage() {
         }
       />
       {error && <ErrorBanner error={error} />}
-      {!entries || !groupItems ? (
+      {!summary ? (
         !error && <LoadingBlock />
       ) : (
         <>
@@ -281,10 +272,8 @@ export function WaitlistPage() {
               <div>
                 <h2>Clientes na lista</h2>
                 <p className="panel-context">
-                  {visibleCount === 1
-                    ? "1 entrada"
-                    : `${visibleCount} entradas`}{" "}
-                  · {statusFilterLabels[filters.status].toLowerCase()}
+                  {list.total === 1 ? "1 entrada" : `${list.total} entradas`} ·{" "}
+                  {statusFilterLabels[filters.status].toLowerCase()}
                 </p>
               </div>
             </div>
@@ -312,7 +301,7 @@ export function WaitlistPage() {
                   }
                 >
                   <option value="">Todos os itens</option>
-                  {itemOptions.map(([key, label]) => (
+                  {summary.items.map(({ key, label }) => (
                     <option key={key} value={key}>
                       {label}
                     </option>
@@ -349,15 +338,17 @@ export function WaitlistPage() {
                 </button>
               )}
             </div>
-            {!visibleCount ? (
+            {list.error ? (
+              <ErrorBanner error={list.error} />
+            ) : list.loading && rows.length === 0 ? (
+              <LoadingBlock />
+            ) : list.empty ? (
               <EmptyState
                 title={
-                  all.length || groupAll.length
-                    ? "Nenhuma entrada encontrada"
-                    : "Lista vazia"
+                  summary.total ? "Nenhuma entrada encontrada" : "Lista vazia"
                 }
                 copy={
-                  all.length || groupAll.length
+                  summary.total
                     ? "Ajuste a busca ou os filtros para ver outras entradas."
                     : 'Use "Adicionar à lista" para registrar quem aguarda uma turma ou um produto.'
                 }
@@ -386,8 +377,7 @@ export function WaitlistPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {visible.map((entry) => {
-                      const position = waitlistPosition(entry, all);
+                    {entryRows.map(({ entry, position }) => {
                       return (
                         <tr key={entry.id}>
                           <th scope="row">
@@ -441,7 +431,7 @@ export function WaitlistPage() {
                         </tr>
                       );
                     })}
-                    {visibleGroups.map((item) => {
+                    {groupRows.map((item) => {
                       const { enrollment, group } = item;
                       const offerOpen = groupOfferOpen(item);
                       const offer = canOffer && offerOpen;
@@ -521,6 +511,14 @@ export function WaitlistPage() {
                 </table>
               </div>
             )}
+            <ListPagination
+              page={list.page}
+              pageSize={list.pageSize}
+              total={list.total}
+              onPageChange={list.setPage}
+              label="Paginação da lista de espera"
+              itemLabel={["entrada", "entradas"]}
+            />
           </section>
         </>
       )}
@@ -537,8 +535,8 @@ export function WaitlistPage() {
       )}
       {managed && (
         <WaitlistManageModal
-          entry={managed}
-          position={waitlistPosition(managed, all)}
+          entry={managed.entry}
+          position={managed.position}
           canManage={canManage}
           onClose={() => setManaging(null)}
           onChanged={reload}

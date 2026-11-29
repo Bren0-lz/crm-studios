@@ -1,3 +1,4 @@
+import type { ContactSuggestion } from "@crm/contracts";
 import {
   fireEvent,
   render,
@@ -13,6 +14,10 @@ import {
   storedUser,
 } from "../../test-support/legacy-fixtures";
 import "../../test-support/legacy-setup";
+import {
+  recordSuggestionContact,
+  suggestionListResponse,
+} from "../../test-support/suggestion-list";
 
 describe("grouped suggested contacts", () => {
   it("shows a client in two categories once and records the contact for every reason", async () => {
@@ -31,7 +36,7 @@ describe("grouped suggested contacts", () => {
       patientName: "Helena Almeida",
       phone: "11987654321",
     };
-    const suggestions = [
+    const suggestions: ContactSuggestion[] = [
       {
         ...helena,
         reason: "plan_expiring",
@@ -60,6 +65,7 @@ describe("grouped suggested contacts", () => {
     vi.mocked(fetch).mockImplementation(async (input, init) => {
       const url = String(input);
       if (url.includes("/relationship/activities") && init?.method === "POST") {
+        recordSuggestionContact(suggestions, init.body);
         const body = JSON.parse(String(init.body));
         activities.push(body);
         return {
@@ -69,7 +75,7 @@ describe("grouped suggested contacts", () => {
         } as Response;
       }
       const body = url.includes("/relationship/suggestions")
-        ? suggestions
+        ? (suggestionListResponse(url, suggestions) ?? suggestions)
         : url.includes("/relationship/settings")
           ? relationshipSettingsFixture()
           : [];

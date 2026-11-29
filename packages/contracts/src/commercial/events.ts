@@ -2,7 +2,8 @@ import { z } from "zod";
 import { LEAD_LOST_STAGE } from "./stages.js";
 import type { Lead } from "./types.js";
 import { leadInputSchema } from "./model.js";
-import { splitPhone } from "../common/model.js";
+import { emptyQueryToUndefined, splitPhone } from "../common/model.js";
+import { listPageSchema } from "../common/pagination.js";
 import {
   EXTRA_FIELDS_LABEL,
   type ExtraFields,
@@ -174,6 +175,13 @@ export const eventListQuerySchema = z.object({
   serviceId: z.uuid().optional(),
 });
 export type EventListQuery = z.infer<typeof eventListQuerySchema>;
+
+/** `GET /events/page`: filtro da lista + `offset`/`limit` (padrão 25), mais recentes primeiro. */
+export const eventPageQuerySchema = z.object({
+  serviceId: z.preprocess(emptyQueryToUndefined, z.uuid().optional()),
+  ...listPageSchema.shape,
+});
+export type EventPageQuery = z.infer<typeof eventPageQuerySchema>;
 
 /** Indicadores do evento, só estes quatro. */
 export interface EventIndicators {

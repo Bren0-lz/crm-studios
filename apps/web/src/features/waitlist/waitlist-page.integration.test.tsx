@@ -132,12 +132,16 @@ describe("página Lista de espera", () => {
     const list = screen.getByRole("region", {
       name: "Clientes na lista de espera",
     });
-    expect(within(list).getAllByRole("row").slice(1)).toHaveLength(1);
+    await waitFor(() =>
+      expect(within(list).getAllByRole("row").slice(1)).toHaveLength(1),
+    );
     expect(within(list).getByText(carla.fullName)).toBeInTheDocument();
     fireEvent.click(
       within(list).getByRole("button", { name: "Limpar filtros" }),
     );
-    expect(within(list).getAllByRole("row").slice(1)).toHaveLength(3);
+    await waitFor(() =>
+      expect(within(list).getAllByRole("row").slice(1)).toHaveLength(3),
+    );
 
     fireEvent.click(
       within(list).getByRole("button", {
@@ -169,7 +173,7 @@ describe("página Lista de espera", () => {
     fireEvent.change(within(list).getByLabelText("Situação"), {
       target: { value: "served" },
     });
-    expect(within(list).getByText(ana.fullName)).toBeInTheDocument();
+    expect(await within(list).findByText(ana.fullName)).toBeInTheDocument();
     expect(
       (await repository.listWaitlist(clinicId)).find(
         (item) => item.patientId === ana.id,

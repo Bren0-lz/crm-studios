@@ -1,5 +1,7 @@
 import { createAgendaNotesRepository } from "./storage/mysql/agenda-notes.js";
 import { createWaitlistRepository } from "./storage/mysql/waitlist.js";
+import { createWaitlistPageRepository } from "./storage/mysql/waitlist-page.js";
+import { createPendingFinalizationPageRepository } from "./storage/mysql/pending-finalization-page.js";
 import { createTrashRepository } from "./storage/mysql/trash.js";
 import { createEventsRepository } from "./storage/mysql/events.js";
 import { createBranchesRepository } from "./storage/mysql/branches.js";
@@ -52,10 +54,13 @@ export class MysqlClinicRepository implements ClinicRepository {
   readonly trashImpact: ClinicRepository["trashImpact"];
   readonly purgeFromTrash: ClinicRepository["purgeFromTrash"];
   readonly listWaitlist: ClinicRepository["listWaitlist"];
+  readonly listWaitlistPage: ClinicRepository["listWaitlistPage"];
+  readonly getWaitlistSummary: ClinicRepository["getWaitlistSummary"];
   readonly createWaitlistEntry: ClinicRepository["createWaitlistEntry"];
   readonly updateWaitlistEntry: ClinicRepository["updateWaitlistEntry"];
   readonly deleteWaitlistEntry: ClinicRepository["deleteWaitlistEntry"];
   readonly listEvents: ClinicRepository["listEvents"];
+  readonly listEventPage: ClinicRepository["listEventPage"];
   readonly getEvent: ClinicRepository["getEvent"];
   readonly createEvent: ClinicRepository["createEvent"];
   readonly updateEvent: ClinicRepository["updateEvent"];
@@ -294,11 +299,15 @@ export class MysqlClinicRepository implements ClinicRepository {
     this.purgeFromTrash = trash.purgeFromTrash;
     const waitlist = createWaitlistRepository(this.context);
     this.listWaitlist = waitlist.listWaitlist;
+    const waitlistPage = createWaitlistPageRepository(this.context);
+    this.listWaitlistPage = waitlistPage.listWaitlistPage;
+    this.getWaitlistSummary = waitlistPage.getWaitlistSummary;
     this.createWaitlistEntry = waitlist.createWaitlistEntry;
     this.updateWaitlistEntry = waitlist.updateWaitlistEntry;
     this.deleteWaitlistEntry = waitlist.deleteWaitlistEntry;
     const events = createEventsRepository(this.context);
     this.listEvents = events.listEvents;
+    this.listEventPage = events.listEventPage;
     this.getEvent = events.getEvent;
     this.createEvent = events.createEvent;
     this.updateEvent = events.updateEvent;
@@ -378,6 +387,7 @@ export class MysqlClinicRepository implements ClinicRepository {
     this.getOwnProfile = this.administration.getOwnProfile;
     this.updateOwnProfile = this.administration.updateOwnProfile;
     this.getClinicSettings = this.administration.getClinicSettings;
+    this.getPublicBranding = this.administration.getPublicBranding;
     this.updateClinicSettings = this.administration.updateClinicSettings;
     this.getAutoFinalizationSettings =
       this.administration.getAutoFinalizationSettings;
@@ -484,6 +494,10 @@ export class MysqlClinicRepository implements ClinicRepository {
     this.listTrialAppointments = this.agenda.listTrialAppointments;
     this.listPendingFinalizationAppointments =
       this.agenda.listPendingFinalizationAppointments;
+    const pendingPage = createPendingFinalizationPageRepository(this.context);
+    this.listPendingFinalizationPage = pendingPage.listPendingFinalizationPage;
+    this.getPendingFinalizationOptions =
+      pendingPage.getPendingFinalizationOptions;
     this.autoFinalizeAppointments = this.agenda.autoFinalizeAppointments;
     this.createAppointment = this.agenda.createAppointment;
     this.createLeadAppointment = this.agenda.createLeadAppointment;
@@ -672,6 +686,10 @@ export class MysqlClinicRepository implements ClinicRepository {
   readonly getClinicSettings: ReturnType<
     typeof createAdministrationRepository
   >["getClinicSettings"];
+
+  readonly getPublicBranding: ReturnType<
+    typeof createAdministrationRepository
+  >["getPublicBranding"];
 
   readonly updateClinicSettings: ReturnType<
     typeof createAdministrationRepository
@@ -950,6 +968,8 @@ export class MysqlClinicRepository implements ClinicRepository {
     typeof createAgendaRepository
   >["listTrialAppointments"];
 
+  readonly listPendingFinalizationPage: ClinicRepository["listPendingFinalizationPage"];
+  readonly getPendingFinalizationOptions: ClinicRepository["getPendingFinalizationOptions"];
   readonly listPendingFinalizationAppointments: ReturnType<
     typeof createAgendaRepository
   >["listPendingFinalizationAppointments"];

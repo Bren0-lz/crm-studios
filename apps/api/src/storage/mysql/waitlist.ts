@@ -9,19 +9,19 @@ import { randomUUID } from "node:crypto";
 import { branchClause } from "./helpers.js";
 import { branchOrDefault } from "./sql.js";
 
-type EntryRow = Omit<
+export type EntryRow = Omit<
   WaitlistEntry,
   "createdAt" | "updatedAt" | "resolvedAt"
 > & { createdAt: Date; updatedAt: Date; resolvedAt: Date | null };
 
-const columns = `w.id, w.clinic_id AS "clinicId", w.branch_id AS "branchId", w.patient_id AS "patientId",
+export const waitlistColumns = `w.id, w.clinic_id AS "clinicId", w.branch_id AS "branchId", w.patient_id AS "patientId",
  p.full_name AS "patientName", p.phone AS "patientPhone", w.kind, w.service_id AS "serviceId",
  w.product_id AS "productId", COALESCE(s.name, pr.name) AS "itemName", w.status, w.notes,
  w.created_at AS "createdAt", w.updated_at AS "updatedAt", w.resolved_at AS "resolvedAt"`;
-const from = `waitlist_entries w JOIN patients p ON p.id = w.patient_id
+export const waitlistFrom = `waitlist_entries w JOIN patients p ON p.id = w.patient_id
  LEFT JOIN services s ON s.id = w.service_id LEFT JOIN products pr ON pr.id = w.product_id`;
 
-function mapEntry(row: EntryRow): WaitlistEntry {
+export function mapWaitlistEntry(row: EntryRow): WaitlistEntry {
   return {
     ...row,
     createdAt: row.createdAt.toISOString(),
@@ -76,7 +76,7 @@ export async function insertWaitlistEntry(
   )
     throw new DomainError("PRODUCT_NOT_FOUND", "Produto não encontrado.", 404);
   const duplicate = await client.query<{ itemName: string }>(
-    `SELECT COALESCE(s.name, pr.name) AS "itemName" FROM ${from}
+    `SELECT COALESCE(s.name, pr.name) AS "itemName" FROM ${waitlistFrom}
        WHERE w.clinic_id=$1 AND w.patient_id=$2 AND w.service_id <=> $3
          AND w.product_id <=> $4 AND w.status IN ('waiting','contacted')
          AND ${branchClause("w.branch_id", 5)}`,
@@ -119,28 +119,28 @@ export async function readWaitlistEntry(
   id: string,
 ) {
   const result = await client.query<EntryRow>(
-    `SELECT ${columns} FROM ${from} WHERE w.clinic_id=$1 AND w.id=$2`,
+    `SELECT ${waitlistColumns} FROM ${waitlistFrom} WHERE w.clinic_id=$1 AND w.id=$2`,
     [clinicId, id],
   );
-  return mapEntry(result.rows[0]!);
+  return mapWaitlistEntry(result.rows[0]!);
 }
 
 export function createWaitlistRepository(context: MysqlRepositoryContext) {
   async function findEntry(clinicId: string, id: string) {
     const result = await context.pool.query<EntryRow>(
-      `SELECT ${columns} FROM ${from} WHERE w.clinic_id=$1 AND w.id=$2`,
+      `SELECT ${waitlistColumns} FROM ${waitlistFrom} WHERE w.clinic_id=$1 AND w.id=$2`,
       [clinicId, id],
     );
-    return result.rows[0] ? mapEntry(result.rows[0]) : null;
+    return result.rows[0] ? mapWaitlistEntry(result.rows[0]) : null;
   }
   return {
     async listWaitlist(clinicId: string) {
       return (
         await context.pool.query<EntryRow>(
-          `SELECT ${columns} FROM ${from} WHERE w.clinic_id=$1 AND ${branchClause("w.branch_id", 2)} ORDER BY w.created_at, w.id`,
+          `SELECT ${waitlistColumns} FROM ${waitlistFrom} WHERE w.clinic_id=$1 AND ${branchClause("w.branch_id", 2)} ORDER BY w.created_at, w.id`,
           [clinicId, context.branchReadIds()],
         )
-      ).rows.map(mapEntry);
+      ).rows.map(mapWaitlistEntry);
     },
     async createWaitlistEntry(
       clinicId: string,

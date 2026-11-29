@@ -1,3 +1,5 @@
+import type { ListPage } from "@crm/contracts";
+import { pageQuery } from "../page-query";
 import type {
   CommercialEvent,
   CommercialEventDetail,
@@ -49,6 +51,12 @@ export const commercialApi = {
         ? `/events?serviceId=${encodeURIComponent(query.serviceId)}`
         : "/events",
     ),
+  /** Página da lista de eventos (PG9), mais recentes primeiro. */
+  eventPage: (
+    filter: { serviceId?: string },
+    page: { offset: number; limit: number },
+  ) =>
+    request<ListPage<CommercialEvent>>(`/events/page${pageQuery(filter, page)}`),
   event: (id: string) => request<CommercialEventDetail>(`/events/${id}`),
   /** Planilha dos participantes visíveis na filial ativa. */
   eventParticipantsXlsx: (id: string) =>

@@ -4,6 +4,7 @@ import {
   type CommercialEventDetail,
   type EventInput,
   type EventListQuery,
+  type EventPageQuery,
   type EventParticipant,
   type PatientLeadOrigin,
 } from "@crm/contracts";
@@ -11,6 +12,7 @@ import { randomUUID } from "node:crypto";
 import { DomainError } from "../../repository.js";
 import type { Pool, PoolClient } from "../../infrastructure/mysql-client.js";
 import type { MysqlRepositoryContext } from "./context.js";
+import { readPage } from "./sql.js";
 import { branchClause, leadColumns, mapLead, type LeadRow } from "./helpers.js";
 
 interface EventRow {
@@ -157,6 +159,20 @@ export function createEventsRepository(context: MysqlRepositoryContext) {
         [clinicId, context.branchReadIds(), query.serviceId ?? null],
       );
       return result.rows.map(mapEvent);
+    },
+
+    async listEventPage(clinicId: string, query: EventPageQuery) {
+      const { offset, limit, serviceId } = query;
+      const where = `e.clinic_id = $1 AND ${visibleEvent}
+        AND ($3 IS NULL OR e.service_id = $3)`;
+      const page = await readPage<EventRow>(context.pool, {
+        countSql: `SELECT COUNT(*) AS total FROM ${eventFrom} WHERE ${where}`,
+        rowsSql: `SELECT ${eventColumns} FROM ${eventFrom} WHERE ${where}
+          ORDER BY e.starts_at DESC, e.id`,
+        params: [clinicId, context.branchReadIds(), serviceId ?? null],
+        page: { offset, limit },
+      });
+      return { ...page, items: page.items.map(mapEvent) };
     },
 
     async getEvent(

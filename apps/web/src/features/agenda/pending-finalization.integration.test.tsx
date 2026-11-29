@@ -15,6 +15,7 @@ import { MemoryRouter } from "react-router-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import App from "../../App";
 import "../../test-support/legacy-setup";
+import { pendingFinalizationResponse } from "../../test-support/pending-list";
 
 afterEach(() => {
   vi.useRealTimers();
@@ -117,9 +118,8 @@ describe("appointments pending finalization", () => {
       }
       const body = url.includes("/dashboard")
         ? { ...dashboard, pendingFinalization: pending.length }
-        : url.includes("/appointments/pending-finalization")
-          ? pending
-          : [];
+        : (pendingFinalizationResponse(url, pending) ??
+          (url.includes("/appointments/pending-finalization") ? pending : []));
       return { ok: true, status: 200, json: async () => body } as Response;
     });
     render(
@@ -203,9 +203,9 @@ describe("appointments pending finalization", () => {
           json: async () => ({ ...updated, status: body.status }),
         } as Response;
       }
-      const body = url.includes("/appointments/pending-finalization")
-        ? pending
-        : [];
+      const body =
+        pendingFinalizationResponse(url, pending) ??
+        (url.includes("/appointments/pending-finalization") ? pending : []);
       return { ok: true, status: 200, json: async () => body } as Response;
     });
     render(
@@ -265,9 +265,9 @@ describe("appointments pending finalization", () => {
           json: async () => ({ ...updated, status: "completed" }),
         } as Response;
       }
-      const body = url.includes("/appointments/pending-finalization")
-        ? pending
-        : [];
+      const body =
+        pendingFinalizationResponse(url, pending) ??
+        (url.includes("/appointments/pending-finalization") ? pending : []);
       return { ok: true, status: 200, json: async () => body } as Response;
     });
     render(
@@ -294,7 +294,7 @@ describe("appointments pending finalization", () => {
     expect(screen.getByText("Otávio Remarcado")).toBeInTheDocument();
   });
 
-  it("filters by client, professional, status and period and acts only on the visible ones", async () => {
+  it("filters by client, professional, status and period and acts only on the selected ones", async () => {
     signIn(["agenda"], ["agenda"]);
     let pending = [
       appointment(
@@ -334,9 +334,9 @@ describe("appointments pending finalization", () => {
           json: async () => ({ ...updated, status: "completed" }),
         } as Response;
       }
-      const body = url.includes("/appointments/pending-finalization")
-        ? pending
-        : [];
+      const body =
+        pendingFinalizationResponse(url, pending) ??
+        (url.includes("/appointments/pending-finalization") ? pending : []);
       return { ok: true, status: 200, json: async () => body } as Response;
     });
     render(
@@ -351,25 +351,26 @@ describe("appointments pending finalization", () => {
     const rows = () => within(list).queryAllByRole("listitem");
     expect(rows()).toHaveLength(3);
 
-    // Busca sem acento.
+    // Busca sem acento (no servidor, depois da digitação).
     fireEvent.change(within(filters).getByLabelText("Cliente"), {
       target: { value: "pa" },
     });
-    expect(rows()).toHaveLength(2);
+    await waitFor(() => expect(rows()).toHaveLength(2));
     expect(screen.getByText("2 exibidos com os filtros")).toBeInTheDocument();
     fireEvent.change(within(filters).getByLabelText("Situação"), {
       target: { value: "scheduled" },
     });
-    expect(rows()).toHaveLength(1);
+    await waitFor(() => expect(rows()).toHaveLength(1));
     expect(within(list).getByText("Pâmela Prado")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Limpar filtros" }));
-    expect(rows()).toHaveLength(3);
+    await waitFor(() => expect(rows()).toHaveLength(3));
 
     fireEvent.change(within(filters).getByLabelText("Profissional"), {
       target: { value: "p2" },
     });
-    expect(rows()).toHaveLength(1);
+    await waitFor(() => expect(rows()).toHaveLength(1));
     fireEvent.click(screen.getByRole("button", { name: "Limpar filtros" }));
+    await waitFor(() => expect(rows()).toHaveLength(3));
 
     fireEvent.change(within(filters).getByLabelText("De"), {
       target: { value: "2026-10-05" },
@@ -377,22 +378,31 @@ describe("appointments pending finalization", () => {
     fireEvent.change(within(filters).getByLabelText("Até"), {
       target: { value: "2026-10-11" },
     });
-    expect(rows()).toHaveLength(1);
+    await waitFor(() => expect(rows()).toHaveLength(1));
     expect(within(list).getByText("Otávio Esquecido")).toBeInTheDocument();
     fireEvent.change(within(filters).getByLabelText("Até"), {
       target: { value: "2026-10-06" },
     });
     expect(
-      screen.getByText("Nenhum atendimento encontrado"),
+      await screen.findByText("Nenhum atendimento encontrado"),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Limpar filtros" }));
 
-    // Seleciona tudo, filtra e marca: só o visível é alterado.
-    fireEvent.click(screen.getByLabelText("Selecionar todos"));
+    // Filtro novo limpa a seleção; a ação vale só para o que foi selecionado.
+    fireEvent.click(await screen.findByLabelText("Selecionar todos"));
     expect(screen.getByText("3 selecionados")).toBeInTheDocument();
     fireEvent.change(within(filters).getByLabelText("Profissional"), {
       target: { value: "p2" },
     });
+    await waitFor(() =>
+      expect(
+        within(
+          screen.getByRole("list", { name: "Atendimentos a finalizar" }),
+        ).queryAllByRole("listitem"),
+      ).toHaveLength(1),
+    );
+    expect(screen.getByText("0 selecionados")).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("Selecionar todos"));
     expect(screen.getByText("1 selecionado")).toBeInTheDocument();
     fireEvent.click(
       screen.getByRole("button", { name: "Marcar como realizados" }),
@@ -410,19 +420,74 @@ describe("appointments pending finalization", () => {
     expect(patches).toEqual(["a2"]);
   });
 
+  it("paginates on the server: page 1 of 2, next asks offset 25 and a new filter goes back to page 1", async () => {
+    signIn(["agenda"], ["agenda"]);
+    const pending = Array.from({ length: 30 }, (_, index) =>
+      appointment(
+        `a${String(index).padStart(2, "0")}`,
+        `Cliente ${String(index).padStart(2, "0")}`,
+        index % 2 ? "scheduled" : "confirmed",
+        new Date(Date.UTC(2026, 8, 1 + index, 13)),
+      ),
+    );
+    const urls: string[] = [];
+    vi.mocked(fetch).mockImplementation(async (input) => {
+      const url = String(input);
+      urls.push(url);
+      const body = pendingFinalizationResponse(url, pending) ?? [];
+      return { ok: true, status: 200, json: async () => body } as Response;
+    });
+    render(
+      <MemoryRouter initialEntries={["/agenda/a-finalizar"]}>
+        <App />
+      </MemoryRouter>,
+    );
+    const rows = async (count: number) =>
+      waitFor(() =>
+        expect(
+          within(
+            screen.getByRole("list", { name: "Atendimentos a finalizar" }),
+          ).getAllByRole("listitem"),
+        ).toHaveLength(count),
+      );
+    await rows(25);
+    expect(
+      screen.getByRole("heading", { name: "30 atendimentos" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Página 1 de 2/)).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText("Selecionar todos desta página"));
+    expect(screen.getByText("25 selecionados")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Próxima/ }));
+    await rows(5);
+    expect(urls.some((url) => url.includes("offset=25"))).toBe(true);
+    expect(screen.getByText(/Página 2 de 2/)).toBeInTheDocument();
+    // A seleção da página anterior continua.
+    expect(screen.getByText("25 selecionados")).toBeInTheDocument();
+
+    fireEvent.change(
+      within(screen.getByRole("group", { name: "Filtros" })).getByLabelText(
+        "Situação",
+      ),
+      { target: { value: "scheduled" } },
+    );
+    await rows(15);
+    expect(screen.queryByText(/Página/)).not.toBeInTheDocument();
+    expect(urls.at(-1)).toContain("status=scheduled");
+    expect(urls.at(-1)).toContain("offset=0");
+  });
+
   it("lists without batch actions for read-only agenda access", async () => {
     signIn(["agenda"], []);
+    const pending = [
+      appointment(
+        "a1",
+        "Paula Pendente",
+        "confirmed",
+        new Date("2026-10-01T13:00:00Z"),
+      ),
+    ];
     vi.mocked(fetch).mockImplementation(async (input) => {
-      const body = String(input).includes("/appointments/pending-finalization")
-        ? [
-            appointment(
-              "a1",
-              "Paula Pendente",
-              "confirmed",
-              new Date("2026-10-01T13:00:00Z"),
-            ),
-          ]
-        : [];
+      const body = pendingFinalizationResponse(input, pending) ?? [];
       return { ok: true, status: 200, json: async () => body } as Response;
     });
     render(

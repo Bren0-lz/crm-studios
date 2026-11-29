@@ -1,3 +1,4 @@
+import type { ContactSuggestion } from "@crm/contracts";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
@@ -8,12 +9,13 @@ import {
 } from "../../test-support/legacy-fixtures";
 import "../../test-support/legacy-setup";
 import { receivableListResponse } from "../../test-support/receivable-list";
+import { suggestionListResponse } from "../../test-support/suggestion-list";
 
 const patientId = "99999999-9999-4999-8999-999999999999";
 const otherId = "88888888-8888-4888-8888-888888888888";
 
 function mockApi() {
-  const suggestions = [
+  const suggestions: ContactSuggestion[] = [
     {
       patientId,
       patientName: "Helena Almeida",
@@ -100,7 +102,7 @@ function mockApi() {
   vi.mocked(fetch).mockImplementation(async (input) => {
     const url = String(input);
     const body = url.includes("/relationship/suggestions")
-      ? suggestions
+      ? (suggestionListResponse(url, suggestions) ?? suggestions)
       : url.includes("/relationship/settings")
         ? relationshipSettingsFixture()
         : url.includes("/finance/receivables/")

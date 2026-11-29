@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import App from "../../App";
 import { storedUser } from "../../test-support/legacy-fixtures";
 import "../../test-support/legacy-setup";
+import { patientOptionsPageResponse } from "../../test-support/patient-options";
 
 describe("assessment without templates", () => {
   it("creates a template from the new assessment and selects it on return", async () => {
@@ -53,7 +54,7 @@ describe("assessment without templates", () => {
             addenda: [],
           }
         : url.includes("/patients")
-          ? [patient]
+          ? (patientOptionsPageResponse(url, [patient]) ?? [patient])
           : [];
       return { ok: true, status: 200, json: async () => body } as Response;
     });

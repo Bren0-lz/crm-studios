@@ -10,6 +10,7 @@ import { describe, expect, it, vi } from "vitest";
 import App from "../../App";
 import { relationshipSettingsFixture } from "../../test-support/legacy-fixtures";
 import "../../test-support/legacy-setup";
+import { suggestionListResponse } from "../../test-support/suggestion-list";
 
 describe("view-only relationship", () => {
   it("keeps the congratulations link but hides 'Marcar como enviado' on the dashboard and month birthdays", async () => {
@@ -52,6 +53,13 @@ describe("view-only relationship", () => {
     };
     vi.mocked(fetch).mockImplementation(async (input) => {
       const url = String(input);
+      const suggestionPage = suggestionListResponse(url, []);
+      if (suggestionPage)
+        return {
+          ok: true,
+          status: 200,
+          json: async () => suggestionPage,
+        } as Response;
       const body = url.includes("/relationship/birthdays/upcoming")
         ? [upcoming]
         : url.includes("/relationship/birthdays")
