@@ -4,7 +4,9 @@ import {
   paymentMethodLabels,
   planDisplayStatus,
   planHasSessionBalance,
+  planRenewalInfo,
   planUsedSessions,
+  type PlanRenewalInfo,
 } from "@crm/contracts";
 import type { ReactNode } from "react";
 import { currency, plural, shortDate } from "../../shared/lib/formatting";
@@ -24,6 +26,7 @@ import { PlanProgress } from "./PlanProgress";
 export function PlanCard({
   plan,
   plans,
+  renewal,
   planType,
   title,
   subtitle,
@@ -31,8 +34,10 @@ export function PlanCard({
   actions,
 }: {
   plan: PatientPlan;
-  /** Planos do mesmo contexto, para achar a renovação seguinte. */
-  plans: PatientPlan[];
+  /** Planos do mesmo contexto, para achar a renovação seguinte (sem `renewal`). */
+  plans?: PatientPlan[];
+  /** Renovação já resolvida no servidor (`GET /plans/page`). */
+  renewal?: PlanRenewalInfo;
   /** Tipo do modelo do catálogo (`usePlanTemplateTypes`); sem ele, vale o `kind`. */
   planType?: PlanType | undefined;
   title: string;
@@ -141,7 +146,16 @@ export function PlanCard({
       {!plan.sourceTabId && plan.status !== "cancelled" && (
         <div className="plan-meta plan-renewal">
           <span>Renovação</span>
-          <strong>{planRenewalLabel(plan, plans)}</strong>
+          <strong>
+            {planRenewalLabel(
+              renewal ??
+                planRenewalInfo(
+                  plan,
+                  plans?.find((item) => item.id === plan.renewedByPlanId)
+                    ?.validFrom,
+                ),
+            )}
+          </strong>
           {autoRenewControl}
         </div>
       )}

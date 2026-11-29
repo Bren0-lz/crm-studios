@@ -6,6 +6,7 @@ import App from "../../App";
 import { storedUser } from "../../test-support/legacy-fixtures";
 import "../../test-support/legacy-setup";
 import { PlanCard } from "./PlanCard";
+import { planListOr } from "../../test-support/plan-list";
 
 const templateId = "dddddddd-dddd-4ddd-8ddd-dddddddddddd";
 
@@ -95,7 +96,7 @@ describe("plan card type", () => {
           url.includes("/plan-templates")
             ? [template]
             : url.includes("/plans")
-              ? [plan]
+              ? planListOr(url, [plan])
               : [],
       } as Response;
     });

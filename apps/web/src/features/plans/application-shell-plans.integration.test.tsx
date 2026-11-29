@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import App from "../../App";
 import { storedUser } from "../../test-support/legacy-fixtures";
 import "../../test-support/legacy-setup";
+import { planListOr } from "../../test-support/plan-list";
 
 describe("application shell", () => {
   it("shows monthly sales and patients without return directly on the manager dashboard", async () => {
@@ -99,7 +100,7 @@ describe("application shell", () => {
                 name: "Fisioterapia individual",
               },
             ]
-          : [];
+          : planListOr(url, [], []);
       return { ok: true, status: 200, json: async () => body } as Response;
     });
     render(
@@ -167,6 +168,8 @@ describe("application shell", () => {
       updatedAt: "2026-09-01T12:00:00.000Z",
     };
     let renewalBody: Record<string, unknown> | undefined;
+    // Lista do servidor: depois da renovação, o plano novo e o atual já renovado.
+    let plans: unknown[] = [plan];
     vi.mocked(fetch).mockImplementation(async (input, init) => {
       const url = String(input);
       if (url.includes(`/plans/${plan.id}/renew`)) {
@@ -178,9 +181,10 @@ describe("application shell", () => {
           remainingSessions: 8,
           renewedFromPlanId: plan.id,
         };
+        plans = [renewed, { ...plan, renewedByPlanId: renewed.id }];
         return { ok: true, status: 201, json: async () => renewed } as Response;
       }
-      const body = url.includes("/plans") ? [plan] : [];
+      const body = url.includes("/plans") ? planListOr(url, plans) : [];
       return { ok: true, status: 200, json: async () => body } as Response;
     });
     render(

@@ -41,6 +41,7 @@ import { createPatientPageRepository } from "./storage/memory/patient-page.js";
 import { createReceivablePageRepository } from "./storage/memory/receivable-page.js";
 import { createPayablePageRepository } from "./storage/memory/payable-page.js";
 import { createPlansRepository } from "./storage/memory/plans.js";
+import { createPlanPageRepository } from "./storage/memory/plan-page.js";
 import { createRelationshipRepository } from "./storage/memory/relationship.js";
 import { createReportsRepository } from "./storage/memory/reports.js";
 
@@ -547,6 +548,9 @@ export class MemoryClinicRepository implements ClinicRepository {
     this.updatePlanCatalogEntry = this.plans.updatePlanCatalogEntry;
     this.deletePlanCatalogEntry = this.plans.deletePlanCatalogEntry;
     this.listPatientPlans = this.plans.listPatientPlans;
+    const planPage = createPlanPageRepository(this.context);
+    this.listPatientPlanPage = planPage.listPatientPlanPage;
+    this.getPlanMetrics = planPage.getPlanMetrics;
     this.createPatientPlan = this.plans.createPatientPlan;
     this.renewPatientPlan = this.plans.renewPatientPlan;
     this.updatePatientPlanAutoRenew = this.plans.updatePatientPlanAutoRenew;
@@ -1177,6 +1181,8 @@ export class MemoryClinicRepository implements ClinicRepository {
   readonly listPatientPlans: ReturnType<
     typeof createPlansRepository
   >["listPatientPlans"];
+  readonly listPatientPlanPage: ClinicRepository["listPatientPlanPage"];
+  readonly getPlanMetrics: ClinicRepository["getPlanMetrics"];
 
   readonly createPatientPlan: ReturnType<
     typeof createPlansRepository
