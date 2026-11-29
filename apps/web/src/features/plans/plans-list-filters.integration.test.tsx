@@ -1,5 +1,11 @@
 import type { PatientPlan } from "@crm/contracts";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import App from "../../App";
@@ -7,6 +13,7 @@ import { clinicIsoDate } from "../../shared/lib/formatting";
 import { storedUser } from "../../test-support/legacy-fixtures";
 import "../../test-support/legacy-setup";
 import { planSubtitle } from "./model";
+import { planListOr } from "../../test-support/plan-list";
 
 function plan(overrides: Partial<PatientPlan>): PatientPlan {
   return {
@@ -102,7 +109,8 @@ describe("plans list", () => {
         ({
           ok: true,
           status: 200,
-          json: async () => (String(input).includes("/plans") ? plans : []),
+          json: async () =>
+            String(input).includes("/plans") ? planListOr(input, plans) : [],
         }) as Response,
     );
     render(
@@ -114,7 +122,10 @@ describe("plans list", () => {
     const count = (label: string) =>
       within(group).getByRole("button", { name: new RegExp(`^${label}`) })
         .textContent;
-    expect(count("Todos")).toBe("Todos7");
+    const headings = () =>
+      screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent);
+    // Contagens dos chips e cartões vêm de `GET /plans/metrics`.
+    await waitFor(() => expect(count("Todos")).toBe("Todos7"));
     expect(count("Ativo")).toBe("Ativo2");
     expect(count("Pausado")).toBe("Pausado1");
     expect(count("Esgotado")).toBe("Esgotado1");
@@ -143,27 +154,23 @@ describe("plans list", () => {
     expect(
       screen.getByText("planos ativos").previousElementSibling?.textContent,
     ).toBe(String(total("Ativo")));
-    expect(screen.getByText("Dançaterapia 2x")).toBeInTheDocument();
+    expect(await screen.findByText("Dançaterapia 2x")).toBeInTheDocument();
 
     fireEvent.click(within(group).getByRole("button", { name: /^Vencendo/ }));
-    expect(
-      screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent),
-    ).toEqual(["Viviane Araújo"]);
+    await waitFor(() => expect(headings()).toEqual(["Viviane Araújo"]));
 
     fireEvent.click(within(group).getByRole("button", { name: /^Esgotado/ }));
-    expect(
-      screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent),
-    ).toEqual(["Helena Almeida"]);
+    await waitFor(() => expect(headings()).toEqual(["Helena Almeida"]));
 
     fireEvent.change(screen.getByLabelText("Buscar plano por cliente"), {
       target: { value: "viviane araujo" },
     });
-    expect(count("Todos")).toBe("Todos1");
+    await waitFor(() => expect(count("Todos")).toBe("Todos1"));
     expect(count("Esgotado")).toBe("Esgotado0");
-    expect(screen.getByText("Nenhum plano encontrado")).toBeInTheDocument();
-    fireEvent.click(within(group).getByRole("button", { name: /^Todos/ }));
     expect(
-      screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent),
-    ).toEqual(["Viviane Araújo"]);
+      await screen.findByText("Nenhum plano encontrado"),
+    ).toBeInTheDocument();
+    fireEvent.click(within(group).getByRole("button", { name: /^Todos/ }));
+    await waitFor(() => expect(headings()).toEqual(["Viviane Araújo"]));
   });
 });

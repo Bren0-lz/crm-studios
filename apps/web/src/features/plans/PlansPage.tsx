@@ -3,11 +3,13 @@ import { PatientContextNotice } from "../../shared/components/PatientContextNoti
 import {
   type PatientOption,
   type PatientPlan,
+  type PatientPlanPageItem,
+  type PlanListFilter,
+  type PlanMetrics,
   type PlanStatus,
   type Service,
-  isTabCreditPlan,
   patientFirstName,
-  planHasSessionBalance,
+  planPartitionFilters,
   withPrefix,
 } from "@crm/contracts";
 import { FileClock, Pause, Play, Plus, RefreshCw, Search } from "lucide-react";
@@ -18,19 +20,11 @@ import { EmptyState } from "../../shared/components/EmptyState";
 import { ErrorBanner } from "../../shared/components/ErrorBanner";
 import { LoadingBlock } from "../../shared/components/LoadingBlock";
 import { PageHeader } from "../../shared/components/PageHeader";
-import {
-  clinicIsoDate,
-  currency,
-  formatIsoDate,
-} from "../../shared/lib/formatting";
-import {
-  planListFilterLabels,
-  planMatchesFilter,
-  planMatchesSearch,
-  planPartitionFilters,
-  planSubtitle,
-  type PlanListFilter,
-} from "./model";
+import { ListPagination } from "../../shared/components/ListPagination";
+import { usePagedList } from "../../shared/hooks/usePagedList";
+import type { PlanPageParams } from "../../shared/api/domains/plans";
+import { currency, formatIsoDate } from "../../shared/lib/formatting";
+import { planListFilterLabels, planSubtitle } from "./model";
 import { PlanCancelModal } from "./PlanCancelModal";
 import { PlanCard } from "./PlanCard";
 import { PlanModal } from "./PlanModal";
@@ -43,11 +37,13 @@ import { SendToTrashModal, TrashButton, TrashIconButton } from "../trash";
 export function PlansPage({ canManage }: { canManage: boolean }) {
   const { can } = useAuthorization();
   const contextPatientId = usePatientContext();
-  const [plans, setPlans] = useState<PatientPlan[]>([]);
   const [patients, setPatients] = useState<PatientOption[]>([]);
   const [services, setServices] = useState<Service[]>([]);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  // Muda depois de criar/alterar/excluir: a página e as métricas são pedidas de novo.
+  const [version, setVersion] = useState(0);
+  const [metrics, setMetrics] = useState<PlanMetrics | null>(null);
+  const [metricsError, setMetricsError] = useState("");
   const [modalOpen, setModalOpen] = useState(false);
   const [movementPlan, setMovementPlan] = useState<PatientPlan | null>(null);
   const [renewingPlan, setRenewingPlan] = useState<PatientPlan | null>(null);
@@ -58,6 +54,19 @@ export function PlansPage({ canManage }: { canManage: boolean }) {
   );
   const [search, setSearch] = useState("");
   const [listFilter, setListFilter] = useState<PlanListFilter>("all");
+
+  // Busca, situação e cliente vão ao servidor (PG5): a tela recebe só a página.
+  const list = usePagedList<PatientPlanPageItem, PlanPageParams>({
+    fetchPage: ({ filter, search: term, offset, limit }) =>
+      api.planPage({ ...filter, search: term }, { offset, limit }),
+    filter: {
+      status: listFilter,
+      ...(contextPatientId ? { patientId: contextPatientId } : {}),
+    },
+    search,
+    version,
+  });
+  const plans = list.items;
   // O catálogo só é lido quando algum plano veio de um modelo.
   const planTypeOf = usePlanTemplateTypes(
     plans.some((plan) => Boolean(plan.planTemplateId)),
@@ -65,34 +74,52 @@ export function PlansPage({ canManage }: { canManage: boolean }) {
 
   useEffect(() => {
     let active = true;
-    Promise.all([api.plans(), api.patientOptions(), api.services()])
-      .then(([planData, patientData, serviceData]) => {
+    Promise.all([api.patientOptions(), api.services()])
+      .then(([patientData, serviceData]) => {
         if (!active) return;
-        setPlans(planData);
         setPatients(patientData);
         setServices(serviceData);
       })
       .catch((cause: Error) => {
         if (active) setError(cause.message);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
       });
     return () => {
       active = false;
     };
   }, []);
 
+  // Cartões do topo (clínica inteira) e contagens dos chips com a busca e o cliente da tela.
+  const appliedSearch = list.search.trim();
+  useEffect(() => {
+    let active = true;
+    api
+      .planMetrics({
+        search: appliedSearch,
+        ...(contextPatientId ? { patientId: contextPatientId } : {}),
+      })
+      .then((data) => {
+        if (!active) return;
+        setMetrics(data);
+        setMetricsError("");
+      })
+      .catch((cause: Error) => {
+        if (active) setMetricsError(cause.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, [appliedSearch, contextPatientId, version]);
+
   const toast = useToast();
-  function replacePlan(plan: PatientPlan) {
-    setPlans((items) => [plan, ...items.filter((item) => item.id !== plan.id)]);
+  function refresh() {
+    setVersion((value) => value + 1);
   }
 
   async function changeStatus(plan: PatientPlan, status: PlanStatus) {
     setError("");
     try {
       const updated = await api.updatePlanStatus(plan.id, status);
-      replacePlan(updated);
+      refresh();
       toast.success(
         status === "cancelled"
           ? "Plano cancelado."
@@ -114,42 +141,16 @@ export function PlansPage({ canManage }: { canManage: boolean }) {
           ? "Renovação automática ativada."
           : "Renovação automática desativada.",
       );
-      setPlans((items) =>
-        items.map((item) => (item.id === updated.id ? updated : item)),
-      );
+      refresh();
     } catch (cause) {
       setError((cause as Error).message);
     }
   }
 
-  const today = clinicIsoDate(new Date());
-  const searchedPlans = plans.filter(
-    (plan) =>
-      (!contextPatientId || plan.patientId === contextPatientId) &&
-      planMatchesSearch(plan, search),
-  );
-  const visiblePlans = searchedPlans.filter((plan) =>
-    planMatchesFilter(plan, listFilter, today),
-  );
-  const filterCount = (filter: PlanListFilter) =>
-    searchedPlans.filter((plan) => planMatchesFilter(plan, filter, today))
-      .length;
-
-  // Crédito pago na comanda não é plano contratado: fica fora dos totais.
-  const contractedPlans = plans.filter((plan) => !isTabCreditPlan(plan));
-  // Mesmo critério do filtro "Ativo" (situação exibida: esgotado não conta).
-  const activePlanCount = plans.filter((plan) =>
-    planMatchesFilter(plan, "active", today),
-  ).length;
-  const availableSessions = contractedPlans
-    .filter(planHasSessionBalance)
-    .reduce((sum, plan) => sum + plan.remainingSessions, 0);
-  const lowBalanceCount = contractedPlans.filter(
-    (plan) =>
-      planHasSessionBalance(plan) &&
-      plan.remainingSessions <= 2 &&
-      plan.status === "active",
-  ).length;
+  const activePlanCount = metrics?.activePlans ?? 0;
+  const availableSessions = metrics?.availableSessions ?? 0;
+  const lowBalanceCount = metrics?.lowBalance ?? 0;
+  const pageError = error || list.error || metricsError;
   const filterButton = (filter: PlanListFilter) => (
     <button
       type="button"
@@ -159,7 +160,7 @@ export function PlansPage({ canManage }: { canManage: boolean }) {
       onClick={() => setListFilter(filter)}
     >
       {planListFilterLabels[filter]}
-      <small>{filterCount(filter)}</small>
+      <small>{metrics?.counts[filter] ?? 0}</small>
     </button>
   );
 
@@ -171,15 +172,7 @@ export function PlansPage({ canManage }: { canManage: boolean }) {
         description="Controle validade, saldo e consumo de cada pacote vendido."
         action={
           <div className="page-actions">
-            <TrashButton
-              kind="patient-plans"
-              onChanged={() => {
-                api
-                  .plans()
-                  .then(setPlans)
-                  .catch((cause: Error) => setError(cause.message));
-              }}
-            />
+            <TrashButton kind="patient-plans" onChanged={refresh} />
             {canManage && can("plans.create") && (
               <button
                 className="primary-button"
@@ -192,7 +185,7 @@ export function PlansPage({ canManage }: { canManage: boolean }) {
           </div>
         }
       />
-      {error && <ErrorBanner error={error} />}
+      {pageError && <ErrorBanner error={pageError} />}
       <section className="plan-metrics">
         <div>
           <strong>{activePlanCount}</strong>
@@ -217,7 +210,7 @@ export function PlansPage({ canManage }: { canManage: boolean }) {
             <h2>Planos dos clientes</h2>
           </div>
         </div>
-        {!loading && plans.length > 0 && (
+        {Boolean(metrics?.total) && (
           <div className="list-toolbar plans-toolbar">
             <label className="search-box">
               <Search size={18} aria-hidden="true" />
@@ -247,114 +240,124 @@ export function PlansPage({ canManage }: { canManage: boolean }) {
             </div>
           </div>
         )}
-        {loading ? (
+        {list.loading ? (
           <LoadingBlock />
-        ) : plans.length === 0 ? (
+        ) : list.error ? null : list.total === 0 && metrics?.total === 0 ? (
           <EmptyState
             title="Nenhum plano cadastrado"
             copy="Crie um pacote para gerar o saldo e as parcelas automaticamente."
           />
-        ) : visiblePlans.length === 0 ? (
+        ) : list.total === 0 ? (
           <EmptyState
             title="Nenhum plano encontrado"
             copy="Mude a busca ou a situação para ver outros planos."
           />
         ) : (
-          <div className="plans-grid">
-            {visiblePlans.map((plan) => {
-              return (
-                <PlanCard
-                  key={plan.id}
-                  plan={plan}
-                  plans={plans}
-                  planType={planTypeOf(plan)}
-                  title={plan.patientName}
-                  subtitle={planSubtitle(plan)}
-                  autoRenewControl={
-                    can("plans.auto_renew") &&
-                    plan.validUntil &&
-                    !plan.renewedByPlanId &&
-                    plan.status !== "expired" && (
-                      <label className="plan-auto-renew">
-                        <input
-                          type="checkbox"
-                          checked={plan.autoRenew}
-                          onChange={() => void toggleAutoRenew(plan)}
-                        />
-                        Renovar automaticamente
-                      </label>
-                    )
-                  }
-                  actions={
-                    <>
-                      <button
-                        className="secondary-button button-sm"
-                        onClick={() => setMovementPlan(plan)}
-                      >
-                        <FileClock size={15} />
-                        Extrato
-                      </button>
-                      {canManage &&
-                        !plan.sourceTabId &&
-                        plan.status !== "cancelled" &&
-                        !plan.renewedByPlanId &&
-                        can("plans.renew") && (
-                          <button
-                            className="secondary-button button-sm"
-                            onClick={() => setRenewingPlan(plan)}
-                          >
-                            <RefreshCw size={15} />
-                            Renovar
-                          </button>
+          <>
+            <div className="plans-grid">
+              {plans.map((plan) => {
+                return (
+                  <PlanCard
+                    key={plan.id}
+                    plan={plan}
+                    renewal={plan.renewal}
+                    planType={planTypeOf(plan)}
+                    title={plan.patientName}
+                    subtitle={planSubtitle(plan)}
+                    autoRenewControl={
+                      can("plans.auto_renew") &&
+                      plan.validUntil &&
+                      !plan.renewedByPlanId &&
+                      plan.status !== "expired" && (
+                        <label className="plan-auto-renew">
+                          <input
+                            type="checkbox"
+                            checked={plan.autoRenew}
+                            onChange={() => void toggleAutoRenew(plan)}
+                          />
+                          Renovar automaticamente
+                        </label>
+                      )
+                    }
+                    actions={
+                      <>
+                        <button
+                          className="secondary-button button-sm"
+                          onClick={() => setMovementPlan(plan)}
+                        >
+                          <FileClock size={15} />
+                          Extrato
+                        </button>
+                        {canManage &&
+                          !plan.sourceTabId &&
+                          plan.status !== "cancelled" &&
+                          !plan.renewedByPlanId &&
+                          can("plans.renew") && (
+                            <button
+                              className="secondary-button button-sm"
+                              onClick={() => setRenewingPlan(plan)}
+                            >
+                              <RefreshCw size={15} />
+                              Renovar
+                            </button>
+                          )}
+                        {canManage &&
+                          !plan.sourceTabId &&
+                          plan.status !== "cancelled" && (
+                            <>
+                              {plan.status === "active"
+                                ? can("plans.status") && (
+                                    <button
+                                      className="secondary-button button-sm"
+                                      onClick={() => setPausingPlan(plan)}
+                                    >
+                                      <Pause size={15} />
+                                      Pausar
+                                    </button>
+                                  )
+                                : can("plans.status") && (
+                                    <button
+                                      className="secondary-button button-sm"
+                                      onClick={() =>
+                                        void changeStatus(plan, "active")
+                                      }
+                                    >
+                                      <Play size={15} />
+                                      Ativar
+                                    </button>
+                                  )}
+                              {can("plans.cancel") && (
+                                <button
+                                  className="danger-button button-sm"
+                                  onClick={() => setCancellingPlan(plan)}
+                                >
+                                  Cancelar
+                                </button>
+                              )}
+                            </>
+                          )}
+                        {can("trash.send") && (
+                          <TrashIconButton
+                            label="Excluir"
+                            size="sm"
+                            onClick={() => setTrashingPlan(plan)}
+                          />
                         )}
-                      {canManage &&
-                        !plan.sourceTabId &&
-                        plan.status !== "cancelled" && (
-                          <>
-                            {plan.status === "active"
-                              ? can("plans.status") && (
-                                  <button
-                                    className="secondary-button button-sm"
-                                    onClick={() => setPausingPlan(plan)}
-                                  >
-                                    <Pause size={15} />
-                                    Pausar
-                                  </button>
-                                )
-                              : can("plans.status") && (
-                                  <button
-                                    className="secondary-button button-sm"
-                                    onClick={() =>
-                                      void changeStatus(plan, "active")
-                                    }
-                                  >
-                                    <Play size={15} />
-                                    Ativar
-                                  </button>
-                                )}
-                            {can("plans.cancel") && (
-                              <button
-                                className="danger-button button-sm"
-                                onClick={() => setCancellingPlan(plan)}
-                              >
-                                Cancelar
-                              </button>
-                            )}
-                          </>
-                        )}
-                      {can("trash.send") && (
-                        <TrashIconButton
-                          label="Excluir"
-                          size="sm"
-                          onClick={() => setTrashingPlan(plan)}
-                        />
-                      )}
-                    </>
-                  }
-                />
-              );
-            })}
-          </div>
+                      </>
+                    }
+                  />
+                );
+              })}
+            </div>
+            <ListPagination
+              page={list.page}
+              pageSize={list.pageSize}
+              total={list.total}
+              onPageChange={list.setPage}
+              label="Paginação de planos"
+              itemLabel={["plano", "planos"]}
+            />
+          </>
         )}
       </section>
       {modalOpen && (
@@ -367,7 +370,7 @@ export function PlansPage({ canManage }: { canManage: boolean }) {
             toast.success(
               `${withPrefix("Plano", plan.name)} vinculado a ${patientFirstName(plan.patientName)}.`,
             );
-            replacePlan(plan);
+            refresh();
             setModalOpen(false);
           }}
           onWaitlisted={(message) => {
@@ -383,15 +386,7 @@ export function PlansPage({ canManage }: { canManage: boolean }) {
           renewing={renewingPlan}
           onClose={() => setRenewingPlan(null)}
           onSaved={(plan) => {
-            const renewedFrom = renewingPlan.id;
-            setPlans((items) => [
-              plan,
-              ...items.map((item) =>
-                item.id === renewedFrom
-                  ? { ...item, renewedByPlanId: plan.id }
-                  : item,
-              ),
-            ]);
+            refresh();
             setRenewingPlan(null);
             toast.success(
               `Plano de ${patientFirstName(plan.patientName)} renovado.`,
@@ -404,9 +399,8 @@ export function PlansPage({ canManage }: { canManage: boolean }) {
           plan={pausingPlan}
           onClose={() => setPausingPlan(null)}
           onConfirm={async (pause) => {
-            replacePlan(
-              await api.updatePlanStatus(pausingPlan.id, "paused", pause),
-            );
+            await api.updatePlanStatus(pausingPlan.id, "paused", pause);
+            refresh();
             toast.success("Plano pausado.");
             setPausingPlan(null);
           }}
@@ -420,9 +414,7 @@ export function PlansPage({ canManage }: { canManage: boolean }) {
           onClose={() => setTrashingPlan(null)}
           onDone={() => {
             toast.success(`${trashingPlan.name} foi para a lixeira de Planos.`);
-            setPlans((items) =>
-              items.filter((item) => item.id !== trashingPlan.id),
-            );
+            refresh();
             setTrashingPlan(null);
           }}
         />
@@ -432,14 +424,13 @@ export function PlansPage({ canManage }: { canManage: boolean }) {
           plan={cancellingPlan}
           onClose={() => setCancellingPlan(null)}
           onConfirm={async (cancellation) => {
-            replacePlan(
-              await api.updatePlanStatus(
-                cancellingPlan.id,
-                "cancelled",
-                undefined,
-                cancellation,
-              ),
+            await api.updatePlanStatus(
+              cancellingPlan.id,
+              "cancelled",
+              undefined,
+              cancellation,
             );
+            refresh();
             toast.success(
               cancellation.refundedInCents
                 ? `Plano cancelado. Estorno de ${currency.format(cancellation.refundedInCents / 100)} registrado.`
