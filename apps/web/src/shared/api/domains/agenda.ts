@@ -11,6 +11,12 @@ import type {
   ReplacementBookingInput,
 } from "@crm/contracts";
 import type {
+  ListPage,
+  PendingFinalizationFilter,
+  PendingFinalizationOptions,
+} from "@crm/contracts";
+import { pageQuery } from "../page-query";
+import type {
   AgendaConflict,
   AgendaConflictCheckInput,
   Appointment,
@@ -106,6 +112,19 @@ export const agendaApi = {
   /** Atendimentos passados ainda agendados/confirmados, de qualquer data (QC2). */
   pendingFinalizationAppointments: () =>
     request<Appointment[]>("/appointments/pending-finalization"),
+  /** Página da lista a finalizar (PG8), com busca e filtros no servidor. */
+  pendingFinalizationPage: (
+    filter: Partial<Record<keyof PendingFinalizationFilter, string>>,
+    page: { offset: number; limit: number },
+  ) =>
+    request<ListPage<Appointment>>(
+      `/appointments/pending-finalization/page${pageQuery(filter, page)}`,
+    ),
+  /** Total da lista a finalizar e opções de profissional e serviço. */
+  pendingFinalizationOptions: () =>
+    request<PendingFinalizationOptions>(
+      "/appointments/pending-finalization/options",
+    ),
   /** Realizados que começaram no período (pela equipe ou pela finalização automática). */
   completedAppointments: (from: string, to: string) =>
     request<Appointment[]>(

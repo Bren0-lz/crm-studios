@@ -1,8 +1,11 @@
 import {
+  groupWaitlistItems,
   type GroupWaitlistItem,
   type WaitlistOptions,
   waitlistEntryInputSchema,
   waitlistEntryUpdateSchema,
+  waitlistPageQuerySchema,
+  type WaitlistSummary,
 } from "@crm/contracts";
 import { z } from "zod";
 import type { RouteContext } from "../../infrastructure/route-context.js";
@@ -24,6 +27,20 @@ export function registerWaitlistRoutes({
   app.get("/waitlist", { preHandler: authenticate }, async (request) =>
     repository.listWaitlist(request.user.clinicId),
   );
+  // Lista paginada (PG8): entradas e espera das turmas, com busca, item e situação no banco.
+  app.get("/waitlist/page", { preHandler: authenticate }, async (request) =>
+    repository.listWaitlistPage(
+      request.user.clinicId,
+      waitlistPageQuerySchema.parse(request.query),
+    ),
+  );
+  // "Maior procura", opções do filtro "Item" e total da lista, agregados no banco.
+  app.get(
+    "/waitlist/summary",
+    { preHandler: authenticate },
+    async (request): Promise<WaitlistSummary> =>
+      repository.getWaitlistSummary(request.user.clinicId),
+  );
   // Espera das turmas (RE14): matrículas `waitlisted` das turmas cheias, com a turma, para a
   // tela mostrar junto da lista do serviço. Ofertar e remover usam as rotas de Turmas.
   app.get(
@@ -36,22 +53,7 @@ export function registerWaitlistRoutes({
         now,
         now,
       );
-      const groups = new Map(workspace.groups.map((item) => [item.id, item]));
-      return workspace.enrollments
-        .filter((item) => item.status === "waitlisted")
-        .flatMap((enrollment) => {
-          const group = groups.get(enrollment.groupId);
-          return group ? [{ enrollment, group }] : [];
-        })
-        .sort(
-          (left, right) =>
-            left.group.name.localeCompare(right.group.name, "pt-BR") ||
-            (left.enrollment.queuePosition ?? 0) -
-              (right.enrollment.queuePosition ?? 0) ||
-            left.enrollment.enrolledAt.localeCompare(
-              right.enrollment.enrolledAt,
-            ),
-        );
+      return groupWaitlistItems(workspace);
     },
   );
   // Quem só acessa a lista de espera também precisa escolher o serviço ou o produto.

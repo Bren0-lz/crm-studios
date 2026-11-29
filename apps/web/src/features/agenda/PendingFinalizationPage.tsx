@@ -1,21 +1,22 @@
-import { autoFinalizationDelayLabel, type Appointment } from "@crm/contracts";
+import {
+  autoFinalizationDelayLabel,
+  type Appointment,
+  type PendingFinalizationOptions,
+} from "@crm/contracts";
 import { CheckCheck, CheckCircle2, Search, UserX } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { api } from "../../api";
 import { useAuthorization } from "../../authorization-context";
 import { ActionModal } from "../../shared/components/ActionModal";
 import { EmptyState } from "../../shared/components/EmptyState";
 import { ErrorBanner } from "../../shared/components/ErrorBanner";
+import { ListPagination } from "../../shared/components/ListPagination";
 import { LoadingBlock } from "../../shared/components/LoadingBlock";
 import { PageHeader } from "../../shared/components/PageHeader";
 import { useToast } from "../../shared/feedback/toast-context";
-import {
-  localIsoDate,
-  shortDate,
-  statusLabel,
-  timeLabel,
-} from "../../shared/lib/formatting";
+import { usePagedList } from "../../shared/hooks/usePagedList";
+import { shortDate, statusLabel, timeLabel } from "../../shared/lib/formatting";
 import { PendingFinalizationBadge } from "./PendingFinalizationBadge";
 import { useAutoFinalizationSettings } from "./useAutoFinalizationSettings";
 
@@ -38,38 +39,6 @@ const initialFilters: Filters = {
   from: "",
   to: "",
 };
-
-function normalize(value: string) {
-  return value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .trim();
-}
-
-/** Opções únicas (id → nome) dos atendimentos carregados, em ordem alfabética. */
-function optionsOf(
-  items: Appointment[],
-  pick: (item: Appointment) => [string, string],
-) {
-  return [...new Map(items.map(pick)).entries()].sort((a, b) =>
-    a[1].localeCompare(b[1], "pt-BR"),
-  );
-}
-
-function matches(item: Appointment, filters: Filters) {
-  const day = localIsoDate(new Date(item.startsAt));
-  return (
-    (!filters.search ||
-      normalize(item.patientName).includes(normalize(filters.search))) &&
-    (!filters.professionalId ||
-      item.professionalId === filters.professionalId) &&
-    (!filters.serviceId || item.serviceId === filters.serviceId) &&
-    (!filters.status || item.status === filters.status) &&
-    (!filters.from || day >= filters.from) &&
-    (!filters.to || day <= filters.to)
-  );
-}
 
 const batchCopy: Record<
   BatchStatus,
@@ -99,75 +68,75 @@ export function PendingFinalizationPage() {
   const toast = useToast();
   const canFinalize = can("agenda.attendance");
   const autoFinalization = useAutoFinalizationSettings();
-  const [items, setItems] = useState<Appointment[] | null>(null);
-  const [error, setError] = useState("");
+  const [options, setOptions] = useState<PendingFinalizationOptions | null>(
+    null,
+  );
+  const [optionsError, setOptionsError] = useState("");
   const [batchError, setBatchError] = useState("");
-  const [selected, setSelected] = useState<Set<string>>(new Set());
+  // Selecionados (podem ser de mais de uma página); filtro ou busca novos limpam a seleção.
+  const [selected, setSelected] = useState<Map<string, Appointment>>(new Map());
   const [confirming, setConfirming] = useState<BatchStatus | null>(null);
   const [reload, setReload] = useState(0);
   const [filters, setFilters] = useState<Filters>(initialFilters);
+  const { search, ...filter } = filters;
+  const list = usePagedList<Appointment, Omit<Filters, "search">>({
+    fetchPage: ({ filter: current, search: term, offset, limit }) =>
+      api.pendingFinalizationPage(
+        { ...current, search: term },
+        { offset, limit },
+      ),
+    filter,
+    search,
+    version: reload,
+  });
+  const criteria = JSON.stringify([filter, list.search.trim()]);
+  const [selectionCriteria, setSelectionCriteria] = useState(criteria);
+  if (selectionCriteria !== criteria) {
+    setSelectionCriteria(criteria);
+    setSelected(new Map());
+  }
 
   useEffect(() => {
     let active = true;
     api
-      .pendingFinalizationAppointments()
+      .pendingFinalizationOptions()
       .then((data) => {
         if (!active) return;
-        setItems(data);
-        setError("");
-        // Mantém só a seleção do que ainda está pendente.
-        setSelected(
-          (current) =>
-            new Set(
-              data.filter((item) => current.has(item.id)).map((i) => i.id),
-            ),
-        );
+        setOptions(data);
+        setOptionsError("");
       })
       .catch((cause: Error) => {
-        if (active) setError(cause.message);
+        if (active) setOptionsError(cause.message);
       });
     return () => {
       active = false;
     };
   }, [reload]);
 
-  const professionalOptions = useMemo(
-    () =>
-      optionsOf(items ?? [], (item) => [
-        item.professionalId,
-        item.professionalName,
-      ]),
-    [items],
-  );
-  const serviceOptions = useMemo(
-    () => optionsOf(items ?? [], (item) => [item.serviceId, item.serviceName]),
-    [items],
-  );
-  const visible = useMemo(
-    () => (items ?? []).filter((item) => matches(item, filters)),
-    [items, filters],
-  );
+  const error = optionsError || list.error;
+  const total = options?.total ?? null;
+  const visible = list.items;
   const filtered = Object.values(filters).some(Boolean);
-  // Só o que está visível com os filtros atuais entra na ação em lote.
-  const selectedVisible = visible.filter((item) => selected.has(item.id));
-  const selectedCount = selectedVisible.length;
-  const allSelected = visible.length > 0 && selectedCount === visible.length;
+  const selectedCount = selected.size;
+  const selectedOnPage = visible.filter((item) => selected.has(item.id));
+  const allSelected =
+    visible.length > 0 && selectedOnPage.length === visible.length;
 
   function updateFilter<K extends keyof Filters>(key: K, value: Filters[K]) {
     setFilters((current) => ({ ...current, [key]: value }));
   }
 
-  function toggle(id: string, checked: boolean) {
+  function toggle(item: Appointment, checked: boolean) {
     setSelected((current) => {
-      const next = new Set(current);
-      if (checked) next.add(id);
-      else next.delete(id);
+      const next = new Map(current);
+      if (checked) next.set(item.id, item);
+      else next.delete(item.id);
       return next;
     });
   }
 
   async function applyBatch(status: BatchStatus) {
-    const ids = selectedVisible.map((item) => item.id);
+    const ids = [...selected.keys()];
     const failures: string[] = [];
     let done = 0;
     // Uma chamada por atendimento na rota de status: mesmas permissões e regras da agenda.
@@ -191,7 +160,7 @@ export function PendingFinalizationPage() {
     );
     toast.success(batchCopy[status].done(done));
     setConfirming(null);
-    setSelected(new Set());
+    setSelected(new Map());
     setReload((value) => value + 1);
   }
 
@@ -218,17 +187,17 @@ export function PendingFinalizationPage() {
         <div className="panel-head">
           <div>
             <h2>
-              {items === null
+              {total === null
                 ? "Carregando…"
-                : items.length === 1
+                : total === 1
                   ? "1 atendimento"
-                  : `${items.length} atendimentos`}
+                  : `${total} atendimentos`}
             </h2>
-            {items && filtered && (
+            {total !== null && filtered && !list.loading && (
               <p className="panel-context">
-                {visible.length === 1
+                {list.total === 1
                   ? "1 exibido com os filtros"
-                  : `${visible.length} exibidos com os filtros`}
+                  : `${list.total} exibidos com os filtros`}
               </p>
             )}
             {autoFinalization && (
@@ -239,7 +208,7 @@ export function PendingFinalizationPage() {
               </p>
             )}
           </div>
-          {canFinalize && items && items.length > 0 && (
+          {canFinalize && total !== null && total > 0 && (
             <div className="page-actions">
               <button
                 className="primary-button"
@@ -260,11 +229,11 @@ export function PendingFinalizationPage() {
             </div>
           )}
         </div>
-        {items === null ? (
+        {total === null ? (
           error ? null : (
             <LoadingBlock />
           )
-        ) : items.length === 0 ? (
+        ) : total === 0 ? (
           <EmptyState
             title="Nada a finalizar"
             copy="Todos os atendimentos passados já têm o desfecho registrado."
@@ -299,7 +268,7 @@ export function PendingFinalizationPage() {
                   }
                 >
                   <option value="">Todos</option>
-                  {professionalOptions.map(([id, name]) => (
+                  {options?.professionals.map(({ id, name }) => (
                     <option key={id} value={id}>
                       {name}
                     </option>
@@ -315,7 +284,7 @@ export function PendingFinalizationPage() {
                   }
                 >
                   <option value="">Todos</option>
-                  {serviceOptions.map(([id, name]) => (
+                  {options?.services.map(({ id, name }) => (
                     <option key={id} value={id}>
                       {name}
                     </option>
@@ -366,7 +335,9 @@ export function PendingFinalizationPage() {
                 </button>
               )}
             </div>
-            {visible.length === 0 ? (
+            {list.loading && visible.length === 0 ? (
+              <LoadingBlock />
+            ) : list.empty ? (
               <EmptyState
                 title="Nenhum atendimento encontrado"
                 copy="Ajuste a busca ou os filtros para ver outros atendimentos."
@@ -380,16 +351,18 @@ export function PendingFinalizationPage() {
                     onChange={(event) => {
                       const checked = event.target.checked;
                       setSelected((current) => {
-                        const next = new Set(current);
+                        const next = new Map(current);
                         for (const item of visible) {
-                          if (checked) next.add(item.id);
+                          if (checked) next.set(item.id, item);
                           else next.delete(item.id);
                         }
                         return next;
                       });
                     }}
                   />
-                  Selecionar todos
+                  {list.pageCount > 1
+                    ? "Selecionar todos desta página"
+                    : "Selecionar todos"}
                 </label>
                 <span>
                   {selectedCount === 1
@@ -417,7 +390,7 @@ export function PendingFinalizationPage() {
                           type="checkbox"
                           checked={selected.has(item.id)}
                           onChange={(event) =>
-                            toggle(item.id, event.target.checked)
+                            toggle(item, event.target.checked)
                           }
                           aria-label={`Selecionar ${item.patientName}, ${when}`}
                         />
@@ -438,6 +411,14 @@ export function PendingFinalizationPage() {
                 })}
               </ul>
             )}
+            <ListPagination
+              page={list.page}
+              pageSize={list.pageSize}
+              total={list.total}
+              onPageChange={list.setPage}
+              label="Paginação dos atendimentos a finalizar"
+              itemLabel={["atendimento", "atendimentos"]}
+            />
           </>
         )}
       </section>

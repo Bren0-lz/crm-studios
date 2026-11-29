@@ -39,6 +39,8 @@ import { createProductSalesRepository } from "./storage/memory/product-sales.js"
 import { createPatientsRepository } from "./storage/memory/patients.js";
 import { createPatientPageRepository } from "./storage/memory/patient-page.js";
 import { createReceivablePageRepository } from "./storage/memory/receivable-page.js";
+import { createPendingFinalizationPageRepository } from "./storage/memory/pending-finalization-page.js";
+import { createWaitlistPageRepository } from "./storage/memory/waitlist-page.js";
 import { createPayablePageRepository } from "./storage/memory/payable-page.js";
 import { createPlansRepository } from "./storage/memory/plans.js";
 import { createRelationshipRepository } from "./storage/memory/relationship.js";
@@ -51,6 +53,8 @@ export class MemoryClinicRepository implements ClinicRepository {
   readonly trashImpact: ClinicRepository["trashImpact"];
   readonly purgeFromTrash: ClinicRepository["purgeFromTrash"];
   readonly listWaitlist: ClinicRepository["listWaitlist"];
+  readonly listWaitlistPage: ClinicRepository["listWaitlistPage"];
+  readonly getWaitlistSummary: ClinicRepository["getWaitlistSummary"];
   readonly createWaitlistEntry: ClinicRepository["createWaitlistEntry"];
   readonly updateWaitlistEntry: ClinicRepository["updateWaitlistEntry"];
   readonly deleteWaitlistEntry: ClinicRepository["deleteWaitlistEntry"];
@@ -293,6 +297,9 @@ export class MemoryClinicRepository implements ClinicRepository {
     this.purgeFromTrash = trash.purgeFromTrash;
     const waitlist = createWaitlistRepository(this.context);
     this.listWaitlist = waitlist.listWaitlist;
+    const waitlistPage = createWaitlistPageRepository(this.context);
+    this.listWaitlistPage = waitlistPage.listWaitlistPage;
+    this.getWaitlistSummary = waitlistPage.getWaitlistSummary;
     this.createWaitlistEntry = waitlist.createWaitlistEntry;
     this.updateWaitlistEntry = waitlist.updateWaitlistEntry;
     this.deleteWaitlistEntry = waitlist.deleteWaitlistEntry;
@@ -488,6 +495,10 @@ export class MemoryClinicRepository implements ClinicRepository {
     this.listTrialAppointments = this.agenda.listTrialAppointments;
     this.listPendingFinalizationAppointments =
       this.agenda.listPendingFinalizationAppointments;
+    const pendingPage = createPendingFinalizationPageRepository(this.context);
+    this.listPendingFinalizationPage = pendingPage.listPendingFinalizationPage;
+    this.getPendingFinalizationOptions =
+      pendingPage.getPendingFinalizationOptions;
     this.autoFinalizeAppointments = this.agenda.autoFinalizeAppointments;
     this.createAppointment = this.agenda.createAppointment;
     this.createLeadAppointment = this.agenda.createLeadAppointment;
@@ -959,6 +970,8 @@ export class MemoryClinicRepository implements ClinicRepository {
     typeof createAgendaRepository
   >["listTrialAppointments"];
 
+  readonly listPendingFinalizationPage: ClinicRepository["listPendingFinalizationPage"];
+  readonly getPendingFinalizationOptions: ClinicRepository["getPendingFinalizationOptions"];
   readonly listPendingFinalizationAppointments: ReturnType<
     typeof createAgendaRepository
   >["listPendingFinalizationAppointments"];

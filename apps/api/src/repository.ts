@@ -4,6 +4,13 @@ import type {
   WaitlistEntry,
   WaitlistEntryData,
   WaitlistEntryUpdate,
+  WaitlistPageQuery,
+  WaitlistPageRow,
+  WaitlistSummary,
+} from "@crm/contracts";
+import type {
+  PendingFinalizationOptions,
+  PendingFinalizationPageQuery,
 } from "@crm/contracts";
 import type {
   AgendaConflict,
@@ -432,6 +439,16 @@ export interface ClinicRepository {
   ): Promise<void>;
   /** Lista de espera das filiais da leitura, da entrada mais antiga para a mais nova. */
   listWaitlist(clinicId: string): Promise<WaitlistEntry[]>;
+  /**
+   * Lista de espera paginada (PG8): entradas das filiais da leitura e a espera das turmas
+   * cheias (RE14), com busca, item e situação no banco (`filterWaitlistPage`).
+   */
+  listWaitlistPage(
+    clinicId: string,
+    query: WaitlistPageQuery,
+  ): Promise<ListPage<WaitlistPageRow>>;
+  /** "Maior procura", opções do filtro "Item" e total da lista de espera, agregados no banco. */
+  getWaitlistSummary(clinicId: string): Promise<WaitlistSummary>;
   createWaitlistEntry(
     clinicId: string,
     actorUserId: string,
@@ -1186,6 +1203,22 @@ export interface ClinicRepository {
     clinicId: string,
     now: string,
   ): Promise<Appointment[]>;
+  /**
+   * Pendentes de finalização paginados (PG8), com busca e filtros no banco. `professionalIds`
+   * limita aos profissionais visíveis (`undefined` = todos; sem profissional sempre aparece).
+   */
+  listPendingFinalizationPage(
+    clinicId: string,
+    now: string,
+    query: PendingFinalizationPageQuery,
+    professionalIds?: readonly string[],
+  ): Promise<ListPage<Appointment>>;
+  /** Total dos pendentes de finalização e opções dos filtros (profissionais e serviços). */
+  getPendingFinalizationOptions(
+    clinicId: string,
+    now: string,
+    professionalIds?: readonly string[],
+  ): Promise<PendingFinalizationOptions>;
   /**
    * Finalização automática: marca como realizados os agendados/confirmados de todas as filiais
    * com término até `cutoff`, gravando `autoCompletedAt = at` e consumindo a sessão do plano.
