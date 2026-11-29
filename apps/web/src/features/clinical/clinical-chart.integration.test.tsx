@@ -82,12 +82,13 @@ describe("prontuário por cliente", () => {
     fireEvent.change(within(list).getByLabelText("Buscar cliente"), {
       target: { value: "helena prontuario" },
     });
+    // A busca vai ao servidor depois da digitação.
+    fireEvent.click(
+      await within(list).findByRole("button", { name: /Helena Prontuário/ }),
+    );
     expect(
       within(list).queryByRole("button", { name: /Zuleica/ }),
     ).not.toBeInTheDocument();
-    fireEvent.click(
-      within(list).getByRole("button", { name: /Helena Prontuário/ }),
-    );
 
     expect(
       await screen.findByRole("heading", {

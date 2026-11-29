@@ -6,6 +6,8 @@ import {
   type EventListQuery,
   type EventParticipant,
   type PatientLeadOrigin,
+  paginateArray,
+  type EventPageQuery,
 } from "@crm/contracts";
 import { DomainError } from "../../repository.js";
 import type { MemoryRepositoryContext } from "./context.js";
@@ -120,16 +122,25 @@ export function createEventsRepository(context: MemoryRepositoryContext) {
       ...(input.notes ? { notes: input.notes } : {}),
     };
   };
+  const listEvents = (clinicId: string, query: EventListQuery) =>
+    context.events
+      .filter(
+        (row) =>
+          visible(row, clinicId) &&
+          (!query.serviceId || row.serviceId === query.serviceId),
+      )
+      .sort((a, b) => b.startsAt.localeCompare(a.startsAt) || byId(a, b))
+      .map(toEvent);
   return {
     async listEvents(clinicId: string, query: EventListQuery = {}) {
-      return context.events
-        .filter(
-          (row) =>
-            visible(row, clinicId) &&
-            (!query.serviceId || row.serviceId === query.serviceId),
-        )
-        .sort((a, b) => b.startsAt.localeCompare(a.startsAt) || byId(a, b))
-        .map(toEvent);
+      return listEvents(clinicId, query);
+    },
+    async listEventPage(clinicId: string, query: EventPageQuery) {
+      const { offset, limit, ...filter } = query;
+      return paginateArray(listEvents(clinicId, filter), {
+        offset,
+        limit,
+      });
     },
     async getEvent(
       clinicId: string,

@@ -1,3 +1,4 @@
+import type { ContactSuggestion } from "@crm/contracts";
 import {
   fireEvent,
   render,
@@ -13,6 +14,10 @@ import {
   storedUser,
 } from "../../test-support/legacy-fixtures";
 import "../../test-support/legacy-setup";
+import {
+  recordSuggestionContact,
+  suggestionListResponse,
+} from "../../test-support/suggestion-list";
 
 describe("application shell", () => {
   it("lists suggested contacts, opens WhatsApp and records a contact", async () => {
@@ -26,7 +31,7 @@ describe("application shell", () => {
         role: "reception",
       }),
     );
-    const suggestions = [
+    const suggestions: ContactSuggestion[] = [
       {
         patientId: "99999999-9999-4999-8999-999999999999",
         patientName: "Helena Almeida",
@@ -76,6 +81,7 @@ describe("application shell", () => {
     vi.mocked(fetch).mockImplementation(async (input, init) => {
       const url = String(input);
       if (url.includes("/relationship/activities") && init?.method === "POST") {
+        recordSuggestionContact(suggestions, init.body);
         activityBody = JSON.parse(String(init.body));
         return {
           ok: true,
@@ -90,7 +96,7 @@ describe("application shell", () => {
         } as Response;
       }
       const body = url.includes("/relationship/suggestions")
-        ? suggestions
+        ? (suggestionListResponse(url, suggestions) ?? suggestions)
         : url.includes("/relationship/settings")
           ? settings
           : [];
@@ -163,7 +169,9 @@ describe("application shell", () => {
     fireEvent.click(
       within(filters).getByRole("button", { name: /Plano acabando\s*1/ }),
     );
-    expect(screen.queryByText("Bruno Souza")).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByText("Bruno Souza")).not.toBeInTheDocument(),
+    );
     fireEvent.click(within(filters).getByRole("button", { name: /Todas/ }));
 
     fireEvent.click(
@@ -196,7 +204,7 @@ describe("application shell", () => {
       expect(screen.queryByText("Helena Almeida")).not.toBeInTheDocument(),
     );
     expect(activityBody).toEqual({
-      patientId: suggestions[0]!.patientId,
+      patientId: "99999999-9999-4999-8999-999999999999",
       reason: "plan_expiring",
       referenceKey: "plan-1:2026-10-05",
       outcome: "snoozed",
@@ -230,8 +238,9 @@ describe("application shell", () => {
     expect(
       await screen.findByText("Contato com Bruno Souza registrado."),
     ).toBeInTheDocument();
+    // Helena já saiu da lista no "servidor": Bruno é o primeiro.
     expect(activityBody).toMatchObject({
-      patientId: suggestions[1]!.patientId,
+      patientId: suggestions[0]!.patientId,
       outcome: "no_answer",
     });
     expect(screen.getByText("Bruno Souza")).toBeInTheDocument();
@@ -251,7 +260,7 @@ describe("application shell", () => {
         role: "reception",
       }),
     );
-    const suggestions = [
+    const suggestions: ContactSuggestion[] = [
       {
         patientId: "99999999-9999-4999-8999-999999999999",
         patientName: "Helena Almeida",
@@ -330,6 +339,7 @@ describe("application shell", () => {
     vi.mocked(fetch).mockImplementation(async (input, init) => {
       const url = String(input);
       if (url.includes("/relationship/activities") && init?.method === "POST") {
+        recordSuggestionContact(suggestions, init.body);
         activityBody = JSON.parse(String(init.body));
         return {
           ok: true,
@@ -337,10 +347,17 @@ describe("application shell", () => {
           json: async () => ({ id: "a1", ...activityBody }),
         } as Response;
       }
+      const suggestionPage = suggestionListResponse(url, suggestions);
+      if (suggestionPage)
+        return {
+          ok: true,
+          status: 200,
+          json: async () => suggestionPage,
+        } as Response;
       const body = url.includes("/relationship/birthdays/upcoming")
         ? birthdays
         : url.includes("/relationship/suggestions")
-          ? suggestions
+          ? (suggestionListResponse(url, suggestions) ?? suggestions)
           : url.includes("/relationship/settings")
             ? relationshipSettingsFixture()
             : url.includes("/dashboard")
@@ -531,6 +548,13 @@ describe("application shell", () => {
           json: async () => ({ id: "a1", ...activityBody }),
         } as Response;
       }
+      const suggestionPage = suggestionListResponse(url, []);
+      if (suggestionPage)
+        return {
+          ok: true,
+          status: 200,
+          json: async () => suggestionPage,
+        } as Response;
       const body = url.includes("/relationship/birthdays?month=2027-02")
         ? entries
         : url.includes("/relationship/settings")

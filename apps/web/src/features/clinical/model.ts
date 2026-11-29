@@ -32,19 +32,6 @@ export const goalStatusLabels: Record<TherapeuticGoal["status"], string> = {
   cancelled: "Cancelado",
 };
 
-/** Busca sem acento pelo nome; lista em ordem alfabética. */
-export function filterClinicalPatients(
-  patients: PatientOption[],
-  query: string,
-) {
-  const term = patientTagKey(query);
-  return patients
-    .filter(
-      (patient) => !term || patientTagKey(patient.fullName).includes(term),
-    )
-    .sort((a, b) => a.fullName.localeCompare(b.fullName, "pt-BR"));
-}
-
 export type ClinicalTimelineKind =
   "assessment" | "measurement" | "attachment" | "closure";
 

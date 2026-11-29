@@ -1,4 +1,4 @@
-import type { AssessmentTemplateInput, PatientOption } from "@crm/contracts";
+import type { AssessmentTemplateInput } from "@crm/contracts";
 import {
   ArrowLeft,
   ClipboardList,
@@ -9,18 +9,14 @@ import {
 } from "lucide-react";
 import {
   useCallback,
-  useEffect,
   useId,
   useRef,
   useState,
   type KeyboardEvent,
 } from "react";
 import { useSearchParams } from "react-router-dom";
-import { api } from "../../api";
 import { useAuthorization } from "../../authorization-context";
 import { EmptyState } from "../../shared/components/EmptyState";
-import { ErrorBanner } from "../../shared/components/ErrorBanner";
-import { LoadingBlock } from "../../shared/components/LoadingBlock";
 import { PageHeader } from "../../shared/components/PageHeader";
 import { ReadOnlyNotice } from "../../shared/components/ReadOnlyNotice";
 import {
@@ -41,9 +37,6 @@ type RecordsTab = "prontuarios" | "modelos" | "criar-modelo";
 export function ClinicalRecordsPage() {
   const { can, canEdit } = useAuthorization();
   const [searchParams, setSearchParams] = useSearchParams();
-  const [patients, setPatients] = useState<PatientOption[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
   const canManage = canEdit("clinical");
   const selectedId = searchParams.get("cliente") ?? undefined;
   const canCreateTemplate = canManage && can("clinical.templates_create");
@@ -93,29 +86,12 @@ export function ClinicalRecordsPage() {
     document.getElementById(`${tabsId}-${tabs[next]!.key}-tab`)?.focus();
   }
 
-  useEffect(() => {
-    let active = true;
-    api
-      .patientOptions()
-      .then((patientData) => {
-        if (active) setPatients(patientData);
-      })
-      .catch((cause: Error) => {
-        if (active) setError(cause.message);
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
   function select(patientId: string | undefined) {
     setSearchParams(patientId ? { cliente: patientId } : {});
   }
 
-  const selected = patients.find((patient) => patient.id === selectedId);
+  // O prontuário carrega o cliente pelo id (link direto `?cliente=`), sem a lista inteira.
+  const selected = selectedId ? { id: selectedId } : undefined;
 
   return (
     <>
@@ -124,7 +100,6 @@ export function ClinicalRecordsPage() {
         description="Avaliações, metas e arquivos de cada cliente, num só lugar."
       />
       {!canManage && <ReadOnlyNotice module="clinical" />}
-      {error && <ErrorBanner error={error} />}
       <div
         className="settings-tabs clinical-records-tabs"
         role="tablist"
@@ -183,9 +158,7 @@ export function ClinicalRecordsPage() {
           />
         </div>
       )}
-      {activeTab !== "prontuarios" ? null : loading ? (
-        <LoadingBlock />
-      ) : (
+      {activeTab !== "prontuarios" ? null : (
         <div
           id={`${tabsId}-prontuarios-panel`}
           role="tabpanel"
@@ -193,11 +166,7 @@ export function ClinicalRecordsPage() {
           className={`clinical-records-layout${selected ? " has-selection" : ""}`}
         >
           <div className="clinical-records-aside">
-            <ClinicalPatientList
-              patients={patients}
-              selectedId={selected?.id}
-              onSelect={select}
-            />
+            <ClinicalPatientList selectedId={selected?.id} onSelect={select} />
           </div>
           <section
             className="panel clinical-chart-shell"

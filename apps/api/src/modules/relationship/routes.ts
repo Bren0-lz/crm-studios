@@ -1,6 +1,10 @@
 import {
   birthdayMonthSchema,
   contactActivityInputSchema,
+  contactSuggestionFilterSchema,
+  contactSuggestionPageQuerySchema,
+  countContactSuggestions,
+  pageContactSuggestions,
   managementReportFilterSchema,
   relationshipSettingsSchema,
   saoPauloToday,
@@ -45,6 +49,39 @@ export function registerRelationshipRoutes(context: RouteContext) {
         request.user.clinicId,
         requestAccess.get(request)?.modules ?? [],
       ),
+  );
+
+  // Contatos sugeridos paginados por cliente (PG9), com o motivo e o cliente filtrados aqui.
+  // As sugestões ainda são calculadas na aplicação (o cálculo no SQL fica para a PA3).
+  app.get(
+    "/relationship/suggestions/page",
+    { preHandler: authenticate },
+    async (request) => {
+      const query = contactSuggestionPageQuerySchema.parse(request.query);
+      return pageContactSuggestions(
+        await repository.listContactSuggestions(
+          request.user.clinicId,
+          requestAccess.get(request)?.modules ?? [],
+        ),
+        query,
+      );
+    },
+  );
+
+  // Chips de "Situação": clientes com sugestão e quantas há de cada motivo.
+  app.get(
+    "/relationship/suggestions/counts",
+    { preHandler: authenticate },
+    async (request) => {
+      const filter = contactSuggestionFilterSchema.parse(request.query);
+      return countContactSuggestions(
+        await repository.listContactSuggestions(
+          request.user.clinicId,
+          requestAccess.get(request)?.modules ?? [],
+        ),
+        filter,
+      );
+    },
   );
 
   app.get(

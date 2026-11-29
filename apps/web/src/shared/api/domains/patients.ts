@@ -1,3 +1,4 @@
+import { pageQuery } from "../page-query";
 import type { PatientMergeInput, PatientMergePreview } from "@crm/contracts";
 import type {
   GuidedPatientInput,
@@ -88,6 +89,14 @@ export const patientsApi = {
       search
         ? `/patients/options?search=${encodeURIComponent(search)}`
         : "/patients/options",
+    ),
+  /** Lista mínima paginada (PG9), em ordem alfabética, com a busca pelo nome no servidor. */
+  patientOptionsPage: (
+    search: string,
+    page: { offset: number; limit: number },
+  ) =>
+    request<ListPage<PatientOption>>(
+      `/patients/options/page${pageQuery({ search }, page)}`,
     ),
   /** Etiquetas configuradas (Configurações › Etiquetas), por nome, com a contagem de clientes. */
   patientTags: () => request<PatientTag[]>("/patient-tags"),

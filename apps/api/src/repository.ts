@@ -1,5 +1,6 @@
 import { withQuotedPrefix } from "@crm/contracts";
 import type { TrashImpact, TrashItem, TrashKind } from "@crm/contracts";
+import type { EventPageQuery } from "@crm/contracts";
 import type {
   WaitlistEntry,
   WaitlistEntryData,
@@ -2019,6 +2020,11 @@ export interface ClinicRepository {
     status: LeadTaskStatus,
   ): Promise<LeadTask | null>;
   /** Eventos do comercial visíveis nas filiais da consulta (os da rede sempre), do mais novo. */
+  /** Eventos paginados (PG9): mesmo filtro e ordem de `listEvents`, com `total` no banco. */
+  listEventPage(
+    clinicId: string,
+    query: EventPageQuery,
+  ): Promise<ListPage<CommercialEvent>>;
   listEvents(
     clinicId: string,
     query?: EventListQuery,
