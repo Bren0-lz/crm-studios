@@ -144,7 +144,7 @@ describe("history page", () => {
     const { container } = open();
     expect(
       await screen.findByRole("heading", {
-        name: "Dados da clínica atualizados",
+        name: "Dados do estúdio atualizados",
       }),
     ).toBeInTheDocument();
     expect(screen.getByText(/Maria Souza ·/)).toBeInTheDocument();
@@ -167,7 +167,7 @@ describe("history page", () => {
     fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
     expect(
       await screen.findByRole("heading", {
-        name: "Dados da clínica atualizados",
+        name: "Dados do estúdio atualizados",
       }),
     ).toBeInTheDocument();
     expect(history).toHaveBeenNthCalledWith(2, undefined, {});
@@ -184,21 +184,21 @@ describe("history page", () => {
       });
     open();
     await screen.findByRole("heading", {
-      name: "Dados da clínica atualizados",
+      name: "Dados do estúdio atualizados",
     });
     fireEvent.click(screen.getByRole("button", { name: "Próxima" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Falha na próxima página",
     );
     expect(
-      screen.getByRole("heading", { name: "Dados da clínica atualizados" }),
+      screen.getByRole("heading", { name: "Dados do estúdio atualizados" }),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
     expect(
       await screen.findByRole("heading", { name: "Usuário cadastrado" }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("heading", { name: "Dados da clínica atualizados" }),
+      screen.queryByRole("heading", { name: "Dados do estúdio atualizados" }),
     ).not.toBeInTheDocument();
     expect(history).toHaveBeenNthCalledWith(2, event.id, {});
     expect(history).toHaveBeenNthCalledWith(3, event.id, {});
@@ -238,7 +238,7 @@ describe("history page", () => {
     } as Response);
     open();
     await screen.findByRole("heading", {
-      name: "Dados da clínica atualizados",
+      name: "Dados do estúdio atualizados",
     });
     fresh = { ...fresh, modules: [], permissions: [] };
     fireEvent(window, new Event("focus"));
@@ -248,7 +248,7 @@ describe("history page", () => {
       ).not.toBeInTheDocument(),
     );
     expect(
-      screen.queryByRole("heading", { name: "Dados da clínica atualizados" }),
+      screen.queryByRole("heading", { name: "Dados do estúdio atualizados" }),
     ).not.toBeInTheDocument();
   });
   it("opens the readable summary and preserves all technical values in the details tab", async () => {
@@ -283,7 +283,7 @@ describe("history page", () => {
       name: "Resumo",
     });
     expect(
-      within(summaryPanel).getByText("Dados da clínica atualizados"),
+      within(summaryPanel).getByText("Dados do estúdio atualizados"),
     ).toBeInTheDocument();
     expect(
       within(summaryPanel).queryByText(event.action),
@@ -377,7 +377,7 @@ describe("history page", () => {
       .mockResolvedValue({ items: [event], nextCursor: event.id });
     open();
     await screen.findByRole("heading", {
-      name: "Dados da clínica atualizados",
+      name: "Dados do estúdio atualizados",
     });
     await screen.findByRole("option", { name: actor.name });
     fireEvent.change(screen.getByLabelText("Pesquisar"), {
@@ -441,19 +441,19 @@ describe("history page", () => {
       .mockResolvedValueOnce({ items: [event], nextCursor: event.id });
     open();
     await screen.findByRole("heading", {
-      name: "Dados da clínica atualizados",
+      name: "Dados do estúdio atualizados",
     });
     expect(screen.getByRole("button", { name: "Anterior" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Próxima" }));
     await screen.findByRole("heading", { name: "Usuário cadastrado" });
     expect(
-      screen.queryByRole("heading", { name: "Dados da clínica atualizados" }),
+      screen.queryByRole("heading", { name: "Dados do estúdio atualizados" }),
     ).not.toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Página 2");
     expect(screen.getByRole("button", { name: "Próxima" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Anterior" }));
     await screen.findByRole("heading", {
-      name: "Dados da clínica atualizados",
+      name: "Dados do estúdio atualizados",
     });
     expect(
       screen.queryByRole("heading", { name: "Usuário cadastrado" }),

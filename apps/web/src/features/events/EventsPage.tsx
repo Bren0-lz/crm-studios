@@ -88,7 +88,7 @@ export function EventsPage() {
     <>
       <PageHeader
         title="Eventos"
-        description="Organize os eventos comerciais da clínica."
+        description="Organize os eventos comerciais do estúdio."
         action={
           canManage && (
             <button

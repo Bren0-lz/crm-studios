@@ -20,7 +20,7 @@ export function assertSignatureLinkOpen(link: {
   if (signatureLinkExpired(link))
     throw new DomainError(
       "DOCUMENT_SIGNATURE_LINK_EXPIRED",
-      "Este link expirou. Peça um novo à clínica.",
+      "Este link expirou. Peça um novo ao estúdio.",
       410,
     );
 }

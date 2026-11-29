@@ -10,7 +10,7 @@ import {
 
 const categoryLabels: Record<string, string> = {
   user: "Usuários",
-  clinic: "Dados da clínica",
+  clinic: "Dados do estúdio",
   patient_tag: "Etiquetas de clientes",
   plan_template: "Catálogo de planos",
   patient: "Clientes",

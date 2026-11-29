@@ -109,7 +109,7 @@ export function IntegrationKeysContent() {
       <header className="catalog-section-head">
         <div>
           <h3 id="integration-keys-title">Chaves de API</h3>
-          <p>Controle o acesso de sistemas externos aos dados da clínica.</p>
+          <p>Controle o acesso de sistemas externos aos dados do estúdio.</p>
         </div>
         <button
           ref={createButton}

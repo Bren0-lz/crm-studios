@@ -120,7 +120,7 @@ export function SettingsPage() {
     <div className="settings-page">
       <PageHeader
         title="Configurações"
-        description="Organize sua operação e personalize os detalhes da clínica."
+        description="Organize sua operação e personalize os detalhes do estúdio."
       />
       <div
         className="settings-tabs"

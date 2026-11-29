@@ -134,7 +134,7 @@ export function RichDocumentEditor({
     { prefix: "paciente_", label: "Cliente" },
     { prefix: "plano_", label: "Plano" },
     { prefix: "profissional_", label: "Profissional" },
-    { prefix: "clinica_", label: "Clínica" },
+    { prefix: "clinica_", label: "Estúdio" },
     { prefix: "data_", label: "Data" },
   ];
   return (

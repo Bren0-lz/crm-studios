@@ -874,7 +874,7 @@ export const pixMessageVariables = [
   {
     code: "{{chave_pix}}",
     label: "Chave Pix",
-    example: "financeiro@clinica.com.br",
+    example: "financeiro@estudio.com.br",
   },
 ] as const;
 

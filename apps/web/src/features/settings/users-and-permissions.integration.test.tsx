@@ -76,7 +76,7 @@ describe("users and permissions", () => {
     json: async () => ({
       code: "LAST_ADMIN",
       message:
-        "A clínica precisa de pelo menos um admin ativo. Torne outro usuário admin antes.",
+        "O estúdio precisa de pelo menos um admin ativo. Torne outro usuário admin antes.",
     }),
   } as Response;
 
@@ -1786,7 +1786,7 @@ describe("users and permissions", () => {
       </MemoryRouter>,
     );
     expect(
-      await screen.findByRole("heading", { name: "Acesse sua clínica" }),
+      await screen.findByRole("heading", { name: "Acesse seu estúdio" }),
     ).toBeInTheDocument();
     expect(localStorage.getItem("crm.auth.user")).toBeNull();
   });

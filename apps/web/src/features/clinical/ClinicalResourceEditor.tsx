@@ -62,7 +62,7 @@ function initial(
     },
     clinical_document: {
       kind,
-      name: "Relatório clínico",
+      name: "Relatório de acompanhamento",
       patientId,
       professionalId,
       documentKind: "report",
@@ -191,7 +191,7 @@ export function ClinicalResourceEditor({
     setError("");
     try {
       await api.saveClinicalResource(form, copy ? undefined : resource?.id);
-      toast.success("Registro clínico salvo.");
+      toast.success("Registro do prontuário salvo.");
       await onSaved();
       onClose();
     } finally {
@@ -199,7 +199,7 @@ export function ClinicalResourceEditor({
     }
   }
   const prompt = useUnsavedChangesPrompt({
-    section: "Registro clínico",
+    section: "Registro do prontuário",
     dirty: JSON.stringify(form) !== savedForm,
     busy: saving,
     save,

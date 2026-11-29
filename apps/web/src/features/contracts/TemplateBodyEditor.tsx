@@ -153,11 +153,11 @@ export function TemplateBodyEditor({
         )}
       </div>
       <p className="template-preview-copy">
-        Dados da clínica do cadastro e um cliente de exemplo.
+        Dados do estúdio cadastrados e um cliente de exemplo.
       </p>
       {missingClinicFields.length > 0 && (
         <p className="field-hint" id={`${id}-missing`}>
-          Sem cadastro em Configurações › Clínica:{" "}
+          Sem cadastro em Configurações › Estúdio:{" "}
           {missingClinicFields.join(", ")}. Sem esses dados, o contrato com este
           modelo não é emitido.
         </p>

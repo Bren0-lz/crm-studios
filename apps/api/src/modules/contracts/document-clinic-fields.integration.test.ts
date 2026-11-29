@@ -34,8 +34,8 @@ async function setup() {
   return { repository, app, headers, patient: patient! };
 }
 
-describe("contrato com dados da clínica faltando (E6)", () => {
-  it("recusa a emissão com 409 listando os campos da clínica sem cadastro", async () => {
+describe("contrato com dados do estúdio faltando (E6)", () => {
+  it("recusa a emissão com 409 listando os campos do estúdio sem cadastro", async () => {
     const { repository, app, headers, patient } = await setup();
     const template = await repository.createDocumentTemplate(clinicId, {
       name: "Contrato com CNPJ",
@@ -71,7 +71,7 @@ describe("contrato com dados da clínica faltando (E6)", () => {
     expect(created.json()).toMatchObject({
       code: "DOCUMENT_CLINIC_DATA_MISSING",
       message:
-        "Cadastre CNPJ e endereço da clínica em Configurações › Clínica antes de emitir este contrato.",
+        "Cadastre CNPJ e endereço do estúdio em Configurações › Estúdio antes de emitir este contrato.",
     });
     expect((await repository.listIssuedDocuments(clinicId)).length).toBe(
       before,
@@ -152,7 +152,7 @@ describe("contrato com dados da clínica faltando (E6)", () => {
     const template = await repository.createDocumentTemplate(clinicId, {
       name: "Contrato com CNPJ",
       kind: "contract",
-      body: "Contrato de {{paciente_nome}}, CNPJ da clínica {{clinica_cnpj}}.",
+      body: "Contrato de {{paciente_nome}}, CNPJ do estúdio {{clinica_cnpj}}.",
     });
     const before = (await repository.listPatients(clinicId)).length;
     const response = await app.inject({
@@ -175,7 +175,7 @@ describe("contrato com dados da clínica faltando (E6)", () => {
     expect(response.json()).toMatchObject({
       code: "DOCUMENT_CLINIC_DATA_MISSING",
       message:
-        "Cadastre CNPJ da clínica em Configurações › Clínica antes de emitir este contrato.",
+        "Cadastre CNPJ do estúdio em Configurações › Estúdio antes de emitir este contrato.",
     });
     expect((await repository.listPatients(clinicId)).length).toBe(before);
   });

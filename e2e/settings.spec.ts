@@ -15,7 +15,7 @@ test("settings can be saved repeatedly after switching tabs and reloading", asyn
   await panel.getByLabel("E-mail", { exact: true }).fill("clinica@example.com");
   await panel.getByLabel("Endereço").fill("Rua de teste, 123");
   await panel.getByRole("button", { name: "Salvar configurações" }).click();
-  await expect(panel.getByText("Dados da clínica salvos.")).toBeVisible();
+  await expect(panel.getByText("Dados do estúdio salvos.")).toBeVisible();
   expect(await (await api.get("/admin/clinic-settings")).json()).toMatchObject({
     name: "Clínica atualizada",
     legalName: "Clínica Ltda.",
@@ -73,10 +73,10 @@ test("settings can be saved repeatedly after switching tabs and reloading", asyn
     page.getByRole("tab", { name: "Contatos sugeridos", exact: true }),
   ).toHaveCount(0);
 
-  await page.getByRole("tab", { name: "Clínica", exact: true }).click();
+  await page.getByRole("tab", { name: "Estúdio", exact: true }).click();
   await panel.getByLabel("Razão social").fill("Clínica atualizada Ltda.");
   await panel.getByRole("button", { name: "Salvar configurações" }).click();
-  await expect(panel.getByText("Dados da clínica salvos.")).toBeVisible();
+  await expect(panel.getByText("Dados do estúdio salvos.")).toBeVisible();
   await page.reload();
   await expect(panel.getByLabel("Razão social")).toHaveValue(
     "Clínica atualizada Ltda.",

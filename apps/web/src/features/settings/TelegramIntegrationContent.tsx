@@ -640,8 +640,8 @@ export function TelegramIntegrationContent() {
             </>
           ) : !status.canLink ? (
             <p className="muted-copy">
-              Seu perfil não pode vincular o Telegram. Fale com o admin da
-              clínica.
+              Seu perfil não pode vincular o Telegram. Fale com o admin do
+              estúdio.
             </p>
           ) : code && linkCheck === "expired" ? (
             <div className="clinical-form">

@@ -25,7 +25,7 @@ export function HistoryDetailsModal({
     { label: "Código da ação", value: recorded(event.action) },
     { label: "Tipo do registro afetado", value: recorded(event.entityType) },
     { label: "ID do registro afetado", value: recorded(event.entityId) },
-    { label: "ID da clínica", value: recorded(event.clinicId) },
+    { label: "ID do estúdio", value: recorded(event.clinicId) },
     { label: "Responsável", value: summary.actor },
     { label: "ID do responsável", value: recorded(event.actorUserId) },
     { label: "Data e hora originais", value: recorded(event.createdAt) },

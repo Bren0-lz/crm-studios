@@ -58,7 +58,7 @@ export const trashImpactLabels: Record<string, string> = {
   clinical_records: "Evoluções do prontuário",
   clinical_record_revisions: "Versões de evolução",
   clinical_addenda: "Adendos do prontuário",
-  clinical_alerts: "Alertas clínicos",
+  clinical_alerts: "Alertas de saúde",
   clinical_assessments: "Avaliações",
   clinical_attachments: "Anexos do prontuário",
   clinical_measurements: "Medições",

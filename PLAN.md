@@ -1549,8 +1549,8 @@ filtros ficam no `dashboard-studios` (EN11–EN13 têm só a parte da API aqui).
 - **Escopo:** só textos visíveis (sem renomear `clinic_id`/`clinics`); chaves de variáveis
   mantidas, rótulo "Nome do estúdio".
 - **Gate:** gate completo
-- **Pendente com o dono:** manter os termos clínicos do prontuário?
-- **Status:** BLOCKED
+- **Decisão do dono (28/11/2026):** trocar tudo — nenhum "clínica"/"clínico" visível, inclusive nos termos do prontuário ("equipe clínica", "medição clínica").
+- **Status:** DONE
 
 ### EN11 — Modalidade Pilates/Dança nos serviços (11, parte da API)
 

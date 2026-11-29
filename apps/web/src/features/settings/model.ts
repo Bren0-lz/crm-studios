@@ -58,10 +58,10 @@ export const settingsTabs: Array<{
 }> = [
   {
     key: "clinic",
-    label: "Clínica",
-    title: "Dados da clínica",
+    label: "Estúdio",
+    title: "Dados do estúdio",
     description:
-      "Mantenha a identificação e os canais de contato da sua clínica atualizados.",
+      "Mantenha a identificação e os canais de contato do seu estúdio atualizados.",
     icon: Building2,
     adminOnly: true,
   },
@@ -87,7 +87,7 @@ export const settingsTabs: Array<{
     label: "Abas do menu",
     title: "Abas do menu",
     description:
-      "Renomeie as abas do menu lateral para combinar com a rotina da clínica.",
+      "Renomeie as abas do menu lateral para combinar com a rotina do estúdio.",
     icon: PanelLeft,
     adminOnly: true,
   },
@@ -102,7 +102,7 @@ export const settingsTabs: Array<{
     key: "holidays",
     label: "Feriados",
     title: "Feriados",
-    description: "Defina as datas em que a clínica não realiza atendimentos.",
+    description: "Defina as datas em que o estúdio não realiza atendimentos.",
     icon: CalendarDays,
     adminOnly: true,
   },
@@ -143,7 +143,7 @@ export const settingsTabs: Array<{
   {
     key: "catalogs",
     label: "Cadastros",
-    title: "Cadastros da clínica",
+    title: "Cadastros do estúdio",
     description: "Listas compartilhadas do comercial.",
     icon: Tags,
   },
@@ -207,7 +207,7 @@ export function userCommissionSummary(user: AdminUser) {
 
 export function userSaveErrorMessage(cause: unknown) {
   if (cause instanceof ApiClientError && cause.code === "LAST_ADMIN") {
-    return "A clínica precisa de pelo menos um admin ativo. Torne outro usuário admin antes de rebaixar ou desativar este.";
+    return "O estúdio precisa de pelo menos um admin ativo. Torne outro usuário admin antes de rebaixar ou desativar este.";
   }
   return (cause as Error).message;
 }

@@ -12,7 +12,7 @@ vi.mock("./document-pdf", () => ({
 }));
 
 const missingMessage =
-  "Cadastre CNPJ e endereço da clínica em Configurações › Clínica antes de emitir este contrato.";
+  "Cadastre CNPJ e endereço do estúdio em Configurações › Estúdio antes de emitir este contrato.";
 
 async function fixture() {
   const { repository } = await setupApi();
@@ -57,7 +57,7 @@ async function fixture() {
   return { repository, patient, template, plain, fillClinic };
 }
 
-describe("contrato com dados da clínica faltando (E6)", () => {
+describe("contrato com dados do estúdio faltando (E6)", () => {
   it("no Novo documento avisa ao escolher o modelo e só libera depois do cadastro", async () => {
     const { repository, patient, template, plain, fillClinic } =
       await fixture();
@@ -70,7 +70,7 @@ describe("contrato com dados da clínica faltando (E6)", () => {
     });
     expect(await screen.findByText(missingMessage)).toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "Abrir Configurações › Clínica" }),
+      screen.getByRole("link", { name: "Abrir Configurações › Estúdio" }),
     ).toHaveAttribute("href", "/configuracoes");
     expect(
       screen.getByRole("button", { name: "Preparar conteúdo" }),
@@ -102,7 +102,7 @@ describe("contrato com dados da clínica faltando (E6)", () => {
     expect(await repository.listIssuedDocuments(clinicId)).toHaveLength(0);
   });
 
-  it("mostra o 409 da API quando o cadastro da clínica muda no meio do caminho", async () => {
+  it("mostra o 409 da API quando o cadastro do estúdio muda no meio do caminho", async () => {
     const { repository, patient, template, fillClinic } = await fixture();
     await fillClinic();
     open(`/contratos?patientId=${patient.id}`);
@@ -165,14 +165,14 @@ describe("contrato com dados da clínica faltando (E6)", () => {
       "Documento para o cliente assinar",
     );
     const blocked = await within(field).findByRole("option", {
-      name: "Contrato com CNPJ · v1 (faltam dados da clínica)",
+      name: "Contrato com CNPJ · v1 (faltam dados do estúdio)",
     });
     expect(blocked).toBeDisabled();
     expect(
       within(field).getByRole("option", { name: "Contrato simples · v1" }),
     ).toBeEnabled();
     expect(within(dialog).getByRole("alert")).toHaveTextContent(
-      `Indisponível sem os dados da clínica: Contrato com CNPJ. ${missingMessage}`,
+      `Indisponível sem os dados do estúdio: Contrato com CNPJ. ${missingMessage}`,
     );
   });
 });

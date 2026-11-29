@@ -419,7 +419,7 @@ export function UserFormModal({
               />
               <p className="muted-copy">
                 “Visão geral” aparece para todos; Administração (usuários,
-                feriados e dados da clínica) é sempre só do admin.
+                feriados e dados do estúdio) é sempre só do admin.
               </p>
             </div>
           )}

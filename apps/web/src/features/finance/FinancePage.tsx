@@ -696,7 +696,7 @@ export function FinancePage() {
                 <div>
                   <h2>Contas a pagar</h2>
                   <p className="panel-context">
-                    Despesas da clínica por situação e vencimento.
+                    Despesas do estúdio por situação e vencimento.
                   </p>
                 </div>
                 <div

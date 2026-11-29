@@ -80,7 +80,7 @@ export function ChartAssessmentsTab({
       <div className="chart-tab-toolbar">
         <p className="panel-context">
           {assessments.length === 0
-            ? "Formulários preenchidos com os modelos da clínica."
+            ? "Formulários preenchidos com os modelos do estúdio."
             : `${assessments.length} ${assessments.length === 1 ? "avaliação registrada" : "avaliações registradas"} em ${groups.length} ${groups.length === 1 ? "tipo" : "tipos"}.`}
         </p>
         <span className="page-actions">

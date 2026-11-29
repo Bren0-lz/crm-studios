@@ -234,7 +234,7 @@ export function ClinicalChart({
                         onSelect: () => setEditor({ kind: "attachment" }),
                       },
                       {
-                        label: "Novo alerta clínico",
+                        label: "Novo alerta de saúde",
                         permission: "clinical.records_update",
                         onSelect: () => setEditor({ kind: "alert" }),
                       },
@@ -284,7 +284,7 @@ export function ClinicalChart({
       {error && <ErrorBanner error={error} />}
 
       {(alerts.length > 0 || (editable && can("clinical.records_update"))) && (
-        <ul className="clinical-alerts" aria-label="Alertas clínicos">
+        <ul className="clinical-alerts" aria-label="Alertas de saúde">
           {alerts.map((alert) => {
             const Icon = alertIcons[alert.severity];
             return (
@@ -499,7 +499,7 @@ function ClinicalPrintSummary({ workspace }: { workspace: ClinicalWorkspace }) {
           {new Date().toLocaleString("pt-BR")}
         </p>
       </header>
-      {alerts.length > 0 && <h2>Alertas clínicos</h2>}
+      {alerts.length > 0 && <h2>Alertas de saúde</h2>}
       {alerts.map((alert) => (
         <p key={alert.id}>
           <strong>{clinicalAlertSeverityLabels[alert.severity]}:</strong>{" "}

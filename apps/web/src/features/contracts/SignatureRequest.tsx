@@ -95,7 +95,7 @@ export function SignatureTemplateField({
               disabled={blocked.has(template.id)}
             >
               {template.name} · v{template.version}
-              {blocked.has(template.id) ? " (faltam dados da clínica)" : ""}
+              {blocked.has(template.id) ? " (faltam dados do estúdio)" : ""}
             </option>
           ))}
         </select>
@@ -109,7 +109,7 @@ export function SignatureTemplateField({
       </span>
       {blockedNames.length > 0 && (
         <p className="form-error" role="alert">
-          Indisponível sem os dados da clínica: {blockedNames.join(", ")}.{" "}
+          Indisponível sem os dados do estúdio: {blockedNames.join(", ")}.{" "}
           {documentClinicFieldsMessage(blockedFields)}
         </p>
       )}

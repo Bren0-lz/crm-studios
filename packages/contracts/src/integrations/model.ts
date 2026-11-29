@@ -14,7 +14,7 @@ export const integrationScopeLabels: Record<
   z.infer<typeof integrationScopeSchema>,
   string
 > = {
-  "sales:read": "Consultar dados da clínica",
+  "sales:read": "Consultar dados do estúdio",
   "sales:write": "Cadastrar e alterar leads e vendas",
 };
 

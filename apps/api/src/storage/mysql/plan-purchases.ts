@@ -116,7 +116,7 @@ export function createPlanPurchasesRepository(context: MysqlRepositoryContext) {
         if (!settings.rows[0])
           throw new DomainError(
             "CLINIC_NOT_FOUND",
-            "Clínica não encontrada.",
+            "Estúdio não encontrado.",
             404,
           );
         validatePurchaseSchedule(input, settings.rows[0].timezone);

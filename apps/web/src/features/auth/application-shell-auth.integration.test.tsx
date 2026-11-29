@@ -13,7 +13,7 @@ describe("application shell", () => {
       </MemoryRouter>,
     );
     expect(
-      screen.getByRole("heading", { name: "Acesse sua clínica" }),
+      screen.getByRole("heading", { name: "Acesse seu estúdio" }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("Organiza Studios")).toBeInTheDocument();
     expect(
