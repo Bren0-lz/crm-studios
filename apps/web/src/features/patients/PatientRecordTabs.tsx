@@ -5,7 +5,9 @@ import {
   type PatientPlan,
   type Receivable,
   EXTRA_FIELDS_LABEL,
+  LIST_MAX_PAGE_SIZE,
   formatCpf,
+  formatPaymentHistoryForWhatsApp,
   formatPhone,
   isTabCreditPlan,
   patientProfileLabels,
@@ -15,7 +17,7 @@ import {
   planUsedSessions,
   withPrefix,
 } from "@crm/contracts";
-import { ArrowUpRight, FileClock, Plus, Repeat } from "lucide-react";
+import { ArrowUpRight, Copy, FileClock, Plus, Repeat } from "lucide-react";
 import { type ReactNode, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { allBranches, api } from "../../api";
@@ -66,6 +68,8 @@ function usePatientData<T>(
   patientId: string,
   domain: DataDomain,
   load: () => Promise<T>,
+  /** Filtros da consulta: mudar refaz a consulta (com carregando). */
+  variant = "",
 ) {
   const version = useDataVersion(domain);
   const [state, setState] = useState<{
@@ -73,28 +77,71 @@ function usePatientData<T>(
     data: T | null;
     error: string;
   } | null>(null);
+  const key = `${patientId}|${variant}`;
   useEffect(() => {
     if (!enabled) return;
     let active = true;
     load()
-      .then((data) => active && setState({ key: patientId, data, error: "" }))
+      .then((data) => active && setState({ key, data, error: "" }))
       .catch(
         (cause: Error) =>
-          active &&
-          setState({ key: patientId, data: null, error: cause.message }),
+          active && setState({ key, data: null, error: cause.message }),
       );
     return () => {
       active = false;
     };
-    // `load` muda a cada render; o cliente, a permissão e a versão definem a consulta.
+    // `load` muda a cada render; o cliente, os filtros, a permissão e a versão definem a
+    // consulta.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [enabled, patientId, version]);
-  const current = state?.key === patientId ? state : null;
+  }, [enabled, key, version]);
+  const current = state?.key === key ? state : null;
   return {
     data: current?.data ?? null,
     error: current?.error ?? "",
     loading: enabled && !current,
   };
+}
+
+/** Situação nos filtros da aba Financeiro da ficha (EN12). */
+const financeSituations = [
+  { key: "all", label: "Todas" },
+  { key: "open", label: "Em aberto" },
+  { key: "overdue", label: "Vencidas" },
+  { key: "paid", label: "Pagas" },
+] as const;
+
+interface PatientFinanceFilter {
+  situation: (typeof financeSituations)[number]["key"];
+  /** Período pelo vencimento (AAAA-MM-DD; vazio = sem limite). */
+  from: string;
+  to: string;
+}
+
+/**
+ * Todas as parcelas do cliente com os filtros, de todas as filiais, em ordem de vencimento:
+ * pede as páginas de `GET /finance/receivables/page` (100 por vez) até chegar ao total, para a
+ * lista e o "Copiar" cobrirem todas as parcelas filtradas, não só a primeira página.
+ */
+async function loadPatientReceivables(
+  patientId: string,
+  filter: PatientFinanceFilter,
+) {
+  const params = {
+    patientId,
+    situation: filter.situation,
+    from: filter.from,
+    to: filter.to,
+  };
+  const items: Receivable[] = [];
+  for (;;) {
+    const page = await api.receivablePage(
+      params,
+      { offset: items.length, limit: LIST_MAX_PAGE_SIZE },
+      allBranches,
+    );
+    items.push(...page.items);
+    if (!page.items.length || items.length >= page.total) return items;
+  }
 }
 
 function appointmentWindow() {
@@ -203,15 +250,49 @@ export function PatientRecordTabs({
       );
     },
   );
-  const finance = usePatientData(
-    canView("finance") && can("finance.view"),
+  const [financeFilter, setFinanceFilter] = useState<PatientFinanceFilter>({
+    situation: "all",
+    from: "",
+    to: "",
+  });
+  const invalidPeriod = Boolean(
+    financeFilter.from &&
+    financeFilter.to &&
+    financeFilter.to < financeFilter.from,
+  );
+  const financeQuery = usePatientData(
+    canView("finance") && can("finance.view") && !invalidPeriod,
     id,
     "finance",
-    async () =>
-      (await api.financialSummary(allBranches)).receivables.filter(
-        (item) => item.patientId === id,
-      ),
+    () => loadPatientReceivables(id, financeFilter),
+    `${financeFilter.situation}|${financeFilter.from}|${financeFilter.to}`,
   );
+  const finance = invalidPeriod
+    ? {
+        data: null,
+        error: "A data final deve ser posterior à inicial.",
+        loading: false,
+      }
+    : financeQuery;
+  const financeFiltered =
+    financeFilter.situation !== "all" ||
+    Boolean(financeFilter.from || financeFilter.to);
+  // Copia as parcelas filtradas (canceladas ficam fora do texto).
+  const copyableReceivables = (finance.data ?? []).filter(
+    (item) => item.status !== "cancelled",
+  );
+  async function copyPaymentHistory() {
+    try {
+      await navigator.clipboard.writeText(
+        formatPaymentHistoryForWhatsApp(patient, copyableReceivables, {
+          today: localIsoDate(),
+        }),
+      );
+      toast.success("Copiado!");
+    } catch {
+      toast.error("Não foi possível copiar o histórico de pagamentos.");
+    }
+  }
   const contracts = usePatientData(
     canView("contracts"),
     id,
@@ -580,62 +661,143 @@ export function PatientRecordTabs({
                 />
               )}
               {active === "finance" && (
-                <TabList
-                  state={finance}
-                  empty="Nenhuma parcela registrada."
-                  summary={(items) => {
-                    // Total de desconto do cliente já concedido nas cobranças.
-                    const discount = items
-                      .filter((item) => item.status !== "cancelled")
-                      .reduce(
-                        (sum, item) =>
-                          sum + (item.customerDiscountInCents ?? 0),
-                        0,
-                      );
-                    return discount
-                      ? `${countLabel(items.length, "parcela", "parcelas")} · ${currency.format(discount / 100)} em descontos concedidos`
-                      : countLabel(items.length, "parcela", "parcelas");
-                  }}
-                  link={{
-                    to: moduleLink("/financeiro"),
-                    label: "Abrir no Financeiro",
-                  }}
-                  render={(items: Receivable[]) => (
-                    <ul className="patient-tab-items">
-                      {[...items]
-                        .sort((a, b) => b.dueDate.localeCompare(a.dueDate))
-                        .map((item) => (
-                          <li key={item.id}>
-                            <div className="patient-tab-item-main">
-                              <strong>{item.description}</strong>
-                              <span>
-                                Vence em {formatIsoDate(item.dueDate)}
-                                {item.customerDiscountInCents
-                                  ? ` · desconto de ${currency.format(item.customerDiscountInCents / 100)}`
-                                  : ""}
-                              </span>
-                            </div>
-                            <div className="patient-tab-item-side">
-                              <span className="patient-tab-amount">
-                                {currency.format(item.amountInCents / 100)}
-                              </span>
-                              <span
-                                className={`status-pill ${item.overdue ? "overdue" : item.status}`}
-                              >
-                                {item.overdue
-                                  ? "Vencida"
-                                  : item.status === "paid"
-                                    ? "Paga"
-                                    : item.status === "cancelled"
-                                      ? "Cancelada"
-                                      : "Em aberto"}
-                              </span>
-                            </div>
-                          </li>
+                <>
+                  <div
+                    className="patient-finance-filters"
+                    aria-label="Filtros das parcelas"
+                    role="group"
+                  >
+                    <div className="filter-group">
+                      <span
+                        className="filter-label"
+                        id="patient-finance-situation"
+                      >
+                        Situação
+                      </span>
+                      <div
+                        className="tag-filter-list"
+                        role="group"
+                        aria-labelledby="patient-finance-situation"
+                      >
+                        {financeSituations.map((option) => (
+                          <button
+                            key={option.key}
+                            type="button"
+                            className="tag-filter"
+                            aria-pressed={
+                              financeFilter.situation === option.key
+                            }
+                            onClick={() =>
+                              setFinanceFilter((current) => ({
+                                ...current,
+                                situation: option.key,
+                              }))
+                            }
+                          >
+                            {option.label}
+                          </button>
                         ))}
-                    </ul>
-                  )}
-                />
+                      </div>
+                    </div>
+                    <label className="filter-group">
+                      <span className="filter-label">Vencimento de</span>
+                      <input
+                        type="date"
+                        value={financeFilter.from}
+                        onChange={(event) =>
+                          setFinanceFilter((current) => ({
+                            ...current,
+                            from: event.target.value,
+                          }))
+                        }
+                      />
+                    </label>
+                    <label className="filter-group">
+                      <span className="filter-label">Vencimento até</span>
+                      <input
+                        type="date"
+                        value={financeFilter.to}
+                        onChange={(event) =>
+                          setFinanceFilter((current) => ({
+                            ...current,
+                            to: event.target.value,
+                          }))
+                        }
+                      />
+                    </label>
+                  </div>
+                  <TabList
+                    state={finance}
+                    empty={
+                      financeFiltered
+                        ? "Nenhuma parcela com esses filtros."
+                        : "Nenhuma parcela registrada."
+                    }
+                    summary={(items) => {
+                      // Total de desconto do cliente já concedido nas cobranças.
+                      const discount = items
+                        .filter((item) => item.status !== "cancelled")
+                        .reduce(
+                          (sum, item) =>
+                            sum + (item.customerDiscountInCents ?? 0),
+                          0,
+                        );
+                      return discount
+                        ? `${countLabel(items.length, "parcela", "parcelas")} · ${currency.format(discount / 100)} em descontos concedidos`
+                        : countLabel(items.length, "parcela", "parcelas");
+                    }}
+                    link={{
+                      to: moduleLink("/financeiro"),
+                      label: "Abrir no Financeiro",
+                    }}
+                    actions={
+                      <button
+                        type="button"
+                        className="secondary-button button-sm"
+                        disabled={!copyableReceivables.length}
+                        onClick={() => void copyPaymentHistory()}
+                      >
+                        <Copy size={15} aria-hidden="true" />
+                        Copiar
+                      </button>
+                    }
+                    render={(items: Receivable[]) => (
+                      <ul className="patient-tab-items">
+                        {[...items]
+                          .sort((a, b) => b.dueDate.localeCompare(a.dueDate))
+                          .map((item) => (
+                            <li key={item.id}>
+                              <div className="patient-tab-item-main">
+                                <strong>{item.description}</strong>
+                                <span>
+                                  Vence em {formatIsoDate(item.dueDate)}
+                                  {item.customerDiscountInCents
+                                    ? ` · desconto de ${currency.format(item.customerDiscountInCents / 100)}`
+                                    : ""}
+                                </span>
+                              </div>
+                              <div className="patient-tab-item-side">
+                                <span className="patient-tab-amount">
+                                  {currency.format(item.amountInCents / 100)}
+                                </span>
+                                <span
+                                  className={`status-pill ${item.overdue ? "overdue" : item.status}`}
+                                >
+                                  {item.overdue
+                                    ? "Vencida"
+                                    : item.status === "paid"
+                                      ? "Paga"
+                                      : item.status === "cancelled"
+                                        ? "Cancelada"
+                                        : "Em aberto"}
+                                </span>
+                              </div>
+                            </li>
+                          ))}
+                      </ul>
+                    )}
+                  />
+                </>
               )}
               {active === "contracts" && (
                 <TabList
