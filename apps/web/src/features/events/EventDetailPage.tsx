@@ -18,6 +18,7 @@ import { ErrorBanner } from "../../shared/components/ErrorBanner";
 import { LoadingBlock } from "../../shared/components/LoadingBlock";
 import { PageHeader } from "../../shared/components/PageHeader";
 import { useToast } from "../../shared/feedback/toast-context";
+import { LeadAppointmentModal } from "../commercial/index";
 import { useDataVersion } from "../../shared/hooks/useDataVersion";
 import { plural } from "../../shared/lib/formatting";
 import { EventContactModal } from "./EventContactModal";
@@ -67,11 +68,29 @@ function ContactStatus({
   return <span className="status-pill">Contato não feito</span>;
 }
 
+/** Selo da avaliação/experimental marcada (EV4): o participante continua na lista. */
+function EvaluationStatus({
+  participant,
+  timezone,
+}: {
+  participant: EventParticipant;
+  timezone: string;
+}) {
+  if (!participant.evaluationAt) return null;
+  return (
+    <span className="status-pill confirmed">
+      Avaliação em {eventMoment(participant.evaluationAt, timezone)}
+    </span>
+  );
+}
+
 export function EventDetailPage() {
   const { id = "" } = useParams();
   const { can } = useAuthorization();
   const canAdd = can("crm.create");
   const canContact = can("crm.contacts_create");
+  // Mesma permissão do "Agendar experimental" do CRM comercial.
+  const canSchedule = can("crm.appointments_create", "agenda.create");
   // Mesma permissão da conversão no CRM comercial.
   const canConvert = can("crm.convert", "patients.create");
   // Mesma permissão de editar o evento.
@@ -81,6 +100,7 @@ export function EventDetailPage() {
   const [adding, setAdding] = useState(false);
   const [importing, setImporting] = useState(false);
   const [contact, setContact] = useState<EventParticipant | null>(null);
+  const [scheduling, setScheduling] = useState<EventParticipant | null>(null);
   const [converting, setConverting] = useState<EventParticipant | null>(null);
   const [exporting, setExporting] = useState(false);
   const [exportError, setExportError] = useState("");
@@ -324,6 +344,10 @@ export function EventDetailPage() {
                         participant={participant}
                         timezone={timezone}
                       />
+                      <EvaluationStatus
+                        participant={participant}
+                        timezone={timezone}
+                      />
                     </div>
                   </div>
                   <div className="events-actions">
@@ -334,6 +358,15 @@ export function EventDetailPage() {
                         onClick={() => setConverting(participant)}
                       >
                         Se tornou cliente
+                      </button>
+                    )}
+                    {canSchedule && !participant.convertedPatientId && (
+                      <button
+                        className="secondary-button button-sm"
+                        aria-label={`Marcar avaliação para ${participant.fullName || "participante sem nome"}`}
+                        onClick={() => setScheduling(participant)}
+                      >
+                        Marcar avaliação
                       </button>
                     )}
                     {canContact && (
@@ -388,6 +421,16 @@ export function EventDetailPage() {
             toast.success("Contato registrado.");
           }}
           onConverted={() => toast.success("Cliente cadastrado.")}
+        />
+      )}
+      {scheduling && canSchedule && (
+        <LeadAppointmentModal
+          lead={scheduling}
+          onClose={() => setScheduling(null)}
+          onCreated={() => {
+            setScheduling(null);
+            toast.success("Avaliação marcada.");
+          }}
         />
       )}
       {removing && event && canRemove && (
