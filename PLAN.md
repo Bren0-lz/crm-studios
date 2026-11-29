@@ -971,10 +971,14 @@ atualizado no mesmo PR):
 - **Origem:** B2-05 ⏸. **Pergunta ao estúdio:** "Querem mandar mensagem para a lista do
   evento?" A resposta na reunião foi "Não, não. É esse sistema de mensagem aí": não ficou claro
   se querem incluir os participantes nas Campanhas.
-- **Escopo:** nada de envio em massa até a resposta.
+- **Decisão do dono (29/11/2026):** se ainda não existir, criar nas campanhas **manuais e
+  automáticas** um público "Participantes de eventos": a equipe escolhe esse público e depois um
+  ou mais eventos específicos.
+- **Escopo:** público "Participantes de eventos" com seleção de um ou mais eventos nas campanhas
+  manuais e automáticas, reaproveitando o fluxo atual de campanhas (envio continua o mesmo).
 - **Gate:** gate completo
 - **Depende de:** EV6
-- **Status:** BLOCKED
+- **Status:** DONE
 
 ### RC1 — Recibo para assinatura: modelo, migração e repositório
 

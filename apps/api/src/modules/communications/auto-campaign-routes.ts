@@ -14,6 +14,7 @@ import {
   loadAutoCampaignQueue,
   promotionValidUntil,
 } from "./auto-campaigns.js";
+import { leadFilterUsesEvents } from "./lead-audience.js";
 
 const idParams = z.object({ id: z.uuid() });
 const campaignNotFound = () =>
@@ -59,8 +60,11 @@ export function registerAutoCampaignRoutes(context: RouteContext) {
     const input = autoCampaignInputSchema.parse(request.body);
     if (input.trigger === "overdue_payment")
       assertPermissions(request, "finance.view");
-    if (autoCampaignTargetsLeads(input)) assertPermissions(request, "crm.view");
-    else delete input.leadFilter;
+    if (autoCampaignTargetsLeads(input)) {
+      assertPermissions(request, "crm.view");
+      if (leadFilterUsesEvents(input.leadFilter))
+        assertPermissions(request, "events.view");
+    } else delete input.leadFilter;
     const promotion = input.promotion;
     if (promotion) {
       // Os planos só valem com desconto; sem desconto, a lista é descartada.

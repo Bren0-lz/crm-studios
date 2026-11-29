@@ -22,7 +22,10 @@ import {
   inspectTemplateImages,
   segmentNeedsAppointments,
 } from "./campaigns.js";
-import { campaignLeadFilterOptions } from "./lead-audience.js";
+import {
+  campaignLeadFilterOptions,
+  leadFilterUsesEvents,
+} from "./lead-audience.js";
 
 const dayMs = 24 * 60 * 60 * 1000;
 
@@ -53,8 +56,16 @@ export function registerCampaignRoutes(context: RouteContext) {
     if (segment?.overdue) assertPermissions(request, "finance.view");
     const withLeads = audienceUsesLeads(input.audience);
     if (withLeads) assertPermissions(request, "crm.view");
+    if (
+      withLeads &&
+      input.audience.mode === "segment" &&
+      leadFilterUsesEvents(input.audience.leadFilter)
+    )
+      assertPermissions(request, "events.view");
     const patientsNeeded = !(
-      input.audience.mode === "segment" && input.audience.audience === "leads"
+      input.audience.mode === "segment" &&
+      (input.audience.audience === "leads" ||
+        input.audience.audience === "event_participants")
     );
     const now = new Date();
     const settings = await repository.getClinicSettings(clinicId);
@@ -168,7 +179,13 @@ export function registerCampaignRoutes(context: RouteContext) {
           requestAccess.get(request)?.permissions.includes("finance.view"),
         ),
         ...(requestAccess.get(request)?.permissions.includes("crm.view")
-          ? { leads: await campaignLeadFilterOptions(repository, clinicId) }
+          ? {
+              leads: await campaignLeadFilterOptions(
+                repository,
+                clinicId,
+                requestAccess.get(request)?.permissions.includes("events.view"),
+              ),
+            }
           : {}),
       };
     },

@@ -332,9 +332,11 @@ export function buildCampaignAudience(
   leads: readonly Lead[] = [],
 ): CampaignAudiencePlan {
   let chosen: Patient[];
+  const eventParticipants =
+    audience.mode === "segment" && audience.audience === "event_participants";
   if (audience.mode === "segment")
     chosen =
-      audience.audience === "leads"
+      audience.audience === "leads" || eventParticipants
         ? []
         : filterCampaignSegment(patients, data, audience.segment, today);
   else {
@@ -394,6 +396,8 @@ export function buildCampaignAudience(
     });
   }
   const leadsChosen = chosenLeads(leads, data, audience, today);
+  // Participantes de eventos: a mesma pessoa em dois eventos é um lead em cada um.
+  const eventPhones = new Set<string>();
   for (const lead of leadsChosen) {
     const skip = (reason: BroadcastSkippedPatient["reason"]) =>
       skipped.push({ leadId: lead.id, patientName: lead.fullName, reason });
@@ -401,6 +405,13 @@ export function buildCampaignAudience(
     if (!phone) {
       skip("no_destination");
       continue;
+    }
+    if (eventParticipants) {
+      if (eventPhones.has(phone)) {
+        skip("duplicate_contact");
+        continue;
+      }
+      eventPhones.add(phone);
     }
     if (withAppointment) {
       skip("no_appointment");

@@ -66,6 +66,7 @@ export const broadcastSkipReasons = [
   "no_destination",
   "message_too_long",
   "no_appointment",
+  "duplicate_contact",
 ] as const;
 
 export const broadcastSkipReasonLabels: Record<BroadcastSkipReason, string> = {
@@ -73,6 +74,7 @@ export const broadcastSkipReasonLabels: Record<BroadcastSkipReason, string> = {
   no_destination: "Sem contato cadastrado para o canal",
   message_too_long: "Mensagem passa de 500 caracteres com o nome",
   no_appointment: "Sem atendimento agendado",
+  duplicate_contact: "Mesmo WhatsApp de outra pessoa da campanha",
 };
 
 export const messageTemplateSchema = z
@@ -308,17 +310,22 @@ export const whatsappCampaignSegmentSchema = broadcastSegmentSchema
     },
   );
 
-/** Quem os filtros da campanha alcançam: só clientes (padrão), clientes e leads ou só leads. */
+/**
+ * Quem os filtros da campanha alcançam: só clientes (padrão), clientes e leads, só leads ou
+ * participantes dos eventos escolhidos (`leadFilter.eventIds`; o participante é um lead).
+ */
 export const campaignAudienceKindSchema = z.enum([
   "patients",
   "patients_and_leads",
   "leads",
+  "event_participants",
 ]);
 
 export const campaignAudienceKindLabels = {
   patients: "Clientes",
   patients_and_leads: "Clientes e leads",
   leads: "Só leads",
+  event_participants: "Participantes de eventos",
 } as const;
 
 /**
@@ -338,6 +345,8 @@ export const leadAudienceFilterSchema = z.object({
   createdWithinDays: optionalDays,
   /** Sem contato registrado há pelo menos N dias (ou nunca contatado). */
   noContactDays: optionalDays,
+  /** Só participantes destes eventos (público "Participantes de eventos"); vazio = todos. */
+  eventIds: z.array(z.uuid()).max(50).default([]),
 });
 
 /** Etapas que contam quando o filtro de leads não escolhe nenhuma: as em aberto. */
@@ -357,6 +366,7 @@ export const whatsappCampaignAudienceSchema = z
         sources: [],
         interests: [],
         responsibleUserIds: [],
+        eventIds: [],
       }),
       segment: whatsappCampaignSegmentSchema.default({
         tags: [],
@@ -380,6 +390,16 @@ export const whatsappCampaignAudienceSchema = z
       audience.mode !== "patients" ||
       audience.patientIds.length + audience.leadIds.length > 0,
     { message: "Escolha pelo menos um cliente ou lead.", path: ["patientIds"] },
+  )
+  .refine(
+    (audience) =>
+      audience.mode !== "segment" ||
+      audience.audience !== "event_participants" ||
+      audience.leadFilter.eventIds.length > 0,
+    {
+      message: "Escolha pelo menos um evento.",
+      path: ["leadFilter", "eventIds"],
+    },
   );
 
 export const whatsappCampaignPreviewInputSchema = z.object({
@@ -781,6 +801,7 @@ export const autoCampaignSkipReasonLabels: Record<
 export const autoCampaignBlockedReasonLabels = {
   opt_out: "Cliente não autoriza mensagens no WhatsApp",
   no_destination: "Sem WhatsApp ou telefone cadastrado",
+  duplicate_contact: "Mesmo WhatsApp de outro participante desta campanha",
 } as const;
 
 export const autoCampaignDeliveryInputSchema = z

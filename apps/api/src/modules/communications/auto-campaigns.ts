@@ -800,6 +800,9 @@ export function buildAutoCampaignQueue(
         phone: leadDestination(event.lead),
       })),
     ];
+    // Participantes de eventos: a mesma pessoa em dois eventos é um lead em cada um.
+    const eventAudience = (campaign.leadFilter?.eventIds?.length ?? 0) > 0;
+    const eventPhones = new Set<string>();
     for (const event of contacts) {
       const step = activeStep(campaign.trigger, campaign.steps, event.measure);
       if (!step) continue;
@@ -820,13 +823,22 @@ export function buildAutoCampaignQueue(
       )
         continue;
       const phone = event.phone;
+      const duplicate =
+        eventAudience &&
+        event.kind === "lead" &&
+        Boolean(phone) &&
+        eventPhones.has(`${step.id}:${phone}`);
+      if (eventAudience && event.kind === "lead" && phone)
+        eventPhones.add(`${step.id}:${phone}`);
       const blockedReason = delivery
         ? undefined
         : event.kind === "patient" && optedOut.has(event.contactId)
           ? ("opt_out" as const)
           : !phone
             ? ("no_destination" as const)
-            : undefined;
+            : duplicate
+              ? ("duplicate_contact" as const)
+              : undefined;
       items.push({
         key,
         campaignId: campaign.id,

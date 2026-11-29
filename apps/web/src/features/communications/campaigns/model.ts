@@ -142,9 +142,11 @@ export function campaignAudienceWords(
   const [one, many] =
     audience === "leads"
       ? ["lead", "leads"]
-      : people
-        ? ["pessoa", "pessoas"]
-        : ["cliente", "clientes"];
+      : audience === "event_participants"
+        ? ["participante", "participantes"]
+        : people
+          ? ["pessoa", "pessoas"]
+          : ["cliente", "clientes"];
   const found = people ? "encontrada" : "encontrado";
   return {
     one,
