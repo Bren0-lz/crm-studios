@@ -34,6 +34,7 @@ import { createAutoCampaignsRepository } from "./storage/mysql/auto-campaigns.js
 import { createCommunicationsRepository } from "./storage/mysql/communications.js";
 import { MysqlRepositoryContext } from "./storage/mysql/context.js";
 import { createContractsRepository } from "./storage/mysql/contracts.js";
+import { createDocumentPageRepository } from "./storage/mysql/document-page.js";
 import { createFinanceRepository } from "./storage/mysql/finance.js";
 import { createPatientsRepository } from "./storage/mysql/patients.js";
 import { createPatientPageRepository } from "./storage/mysql/patient-page.js";
@@ -615,6 +616,10 @@ export class MysqlClinicRepository implements ClinicRepository {
       this.contracts.restoreDocumentTemplateVersion;
     this.deleteDocumentTemplate = this.contracts.deleteDocumentTemplate;
     this.listIssuedDocuments = this.contracts.listIssuedDocuments;
+    const documentPage = createDocumentPageRepository(this.context);
+    this.getIssuedDocument = documentPage.getIssuedDocument;
+    this.listIssuedDocumentPage = documentPage.listIssuedDocumentPage;
+    this.getDocumentFilterOptions = documentPage.getDocumentFilterOptions;
     this.createIssuedDocument = this.contracts.createIssuedDocument;
     this.previewDocument = this.contracts.previewDocument;
     this.updateDocumentDraft = this.contracts.updateDocumentDraft;
@@ -1340,6 +1345,9 @@ export class MysqlClinicRepository implements ClinicRepository {
   readonly listIssuedDocuments: ReturnType<
     typeof createContractsRepository
   >["listIssuedDocuments"];
+  readonly getIssuedDocument: ClinicRepository["getIssuedDocument"];
+  readonly listIssuedDocumentPage: ClinicRepository["listIssuedDocumentPage"];
+  readonly getDocumentFilterOptions: ClinicRepository["getDocumentFilterOptions"];
 
   readonly previewDocument: ReturnType<
     typeof createContractsRepository

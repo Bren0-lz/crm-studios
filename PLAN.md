@@ -2364,7 +2364,7 @@ o pior é `/notifications`, chamado em toda página.
   snapshot nem branding; corpo só ao abrir o documento. `PatientRecordTabs` e `ClientPendingModal`
   pedem `/documents?patientId=` em vez de filtrar a lista toda. `DocumentsPage` migra.
 - **Gate:** gate completo + `npm run test:mysql`
-- **Status:** TODO
+- **Status:** DONE
 
 ### PG7 — Vendas paginadas
 

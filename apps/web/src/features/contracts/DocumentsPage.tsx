@@ -9,10 +9,12 @@ import {
   documentTemplateInputSchema,
   defaultContractTemplateName,
   type ClinicBranding,
+  type DocumentFilterOptions,
   type DocumentKind,
   type DocumentTemplate,
   type DocumentTemplateInput,
   type IssuedDocument,
+  type IssuedDocumentSummary,
   type PatientOption,
   type PatientPlan,
   type Professional,
@@ -44,6 +46,9 @@ import { useAuthorization } from "../../authorization-context";
 import { EmptyState } from "../../shared/components/EmptyState";
 import { ErrorBanner } from "../../shared/components/ErrorBanner";
 import { LoadingBlock } from "../../shared/components/LoadingBlock";
+import { ListPagination } from "../../shared/components/ListPagination";
+import { usePagedList } from "../../shared/hooks/usePagedList";
+import type { DocumentPageParams } from "../../shared/api/domains/contracts";
 import {
   missingLabels,
   useMissingFields,
@@ -60,7 +65,6 @@ import {
   documentSituationPills,
   emptyDocumentFilters,
   fetchContractsPageData,
-  filterDocuments,
   type DocumentFilters,
   type DocumentSituation,
 } from "./model";
@@ -92,7 +96,7 @@ const defaultTemplateForm: DocumentTemplateInput = {
 type ContractsTab = "documentos" | "modelos" | "criar-modelo";
 
 /** Data mais relevante do documento para a lista: cancelamento, emissão ou criação. */
-function documentDateLabel(document: IssuedDocument) {
+function documentDateLabel(document: IssuedDocumentSummary) {
   const [label, iso] = document.cancelledAt
     ? ["Cancelado em", document.cancelledAt]
     : document.issuedAt
@@ -113,7 +117,6 @@ export function DocumentsPage() {
   const [preparing, setPreparing] = useState<{
     document: IssuedDocument | null;
   } | null>(null);
-  const [documents, setDocuments] = useState<IssuedDocument[]>([]);
   const [patients, setPatients] = useState<PatientOption[]>([]);
   const [plans, setPlans] = useState<PatientPlan[]>([]);
   const [professionals, setProfessionals] = useState<Professional[]>([]);
@@ -129,8 +132,17 @@ export function DocumentsPage() {
   const [deletingTemplate, setDeletingTemplate] =
     useState<DocumentTemplate | null>(null);
   const [cancelling, setCancelling] = useState<IssuedDocument | null>(null);
-  const [detailsId, setDetailsId] = useState<string | null>(null);
+  // Documento aberto em "Ver detalhes": completo (texto e identidade visual), pedido ao abrir.
+  const [detailsDocument, setDetailsDocument] = useState<IssuedDocument | null>(
+    null,
+  );
+  const [opening, setOpening] = useState("");
   const [filters, setFilters] = useState<DocumentFilters>(emptyDocumentFilters);
+  // Muda depois de criar/alterar um documento: a página e as opções são pedidas de novo.
+  const [version, setVersion] = useState(0);
+  const [filterOptions, setFilterOptions] =
+    useState<DocumentFilterOptions | null>(null);
+  const [filterOptionsError, setFilterOptionsError] = useState("");
   const [sending, setSending] = useState<{
     document: IssuedDocument | null;
   } | null>(null);
@@ -174,15 +186,10 @@ export function DocumentsPage() {
   // Carga única da página: usada na abertura e depois de criar modelos ou documentos.
   // Só usa setters de estado (estáveis), por isso o useCallback não tem dependências.
   const applyPageData = useCallback(
-    ([
-      templateData,
-      documentData,
-      patientData,
-      planData,
-      professionalData,
-    ]: Awaited<ReturnType<typeof fetchContractsPageData>>) => {
+    ([templateData, patientData, planData, professionalData]: Awaited<
+      ReturnType<typeof fetchContractsPageData>
+    >) => {
       setTemplates(templateData);
-      setDocuments(documentData);
       setPatients(patientData);
       setPlans(planData);
       setProfessionals(
@@ -208,6 +215,38 @@ export function DocumentsPage() {
       active = false;
     };
   }, [applyPageData, canView]);
+
+  // Busca, situação, modelo e cliente vão ao servidor (PG6): a lista recebe só a página, sem o texto.
+  const list = usePagedList<
+    IssuedDocumentSummary,
+    Omit<DocumentPageParams, "search">
+  >({
+    fetchPage: ({ filter, search, offset, limit }) =>
+      api.documentPage({ ...filter, search }, { offset, limit }),
+    filter: {
+      situation: filters.situation,
+      template: filters.template,
+      ...(contextPatientId ? { patientId: contextPatientId } : {}),
+    },
+    search: filters.search,
+    version,
+  });
+
+  // Total sem filtros (lista vazia ou "X de Y") e modelos usados no filtro "Modelo".
+  useEffect(() => {
+    let active = true;
+    api
+      .documentFilterOptions(contextPatientId)
+      .then((data) => {
+        if (!active) return;
+        setFilterOptions(data);
+        setFilterOptionsError("");
+      })
+      .catch((cause: Error) => active && setFilterOptionsError(cause.message));
+    return () => {
+      active = false;
+    };
+  }, [contextPatientId, version]);
 
   // Logo, razão social e CNPJ para o cabeçalho da prévia e da impressão.
   useEffect(() => {
@@ -321,20 +360,24 @@ export function DocumentsPage() {
     }
   }
 
-  function upsertDocument(updated: IssuedDocument) {
-    setDocuments((current) =>
-      current.some((item) => item.id === updated.id)
-        ? current.map((item) => (item.id === updated.id ? updated : item))
-        : [updated, ...current],
+  // Documento criado ou alterado: atualiza o aberto e pede a página de novo ao servidor.
+  function replaceDocument(updated: IssuedDocument) {
+    setDetailsDocument((current) =>
+      current?.id === updated.id ? updated : current,
     );
+    setVersion((value) => value + 1);
   }
 
-  function replaceDocument(updated: IssuedDocument) {
-    setDocuments((current) =>
-      current.map((document) =>
-        document.id === updated.id ? updated : document,
-      ),
-    );
+  async function openDocument(id: string) {
+    setOpening(id);
+    setError("");
+    try {
+      setDetailsDocument(await api.document(id));
+    } catch (cause) {
+      setError((cause as Error).message);
+    } finally {
+      setOpening("");
+    }
   }
 
   const activeTemplates = templates.filter((template) => template.active);
@@ -343,17 +386,11 @@ export function DocumentsPage() {
       (item) =>
         item.name.toLocaleLowerCase() === template.name.toLocaleLowerCase(),
     );
-  const visibleDocuments = documents.filter(
-    (item) => !contextPatientId || item.patientId === contextPatientId,
-  );
-  const filteredDocuments = filterDocuments(visibleDocuments, filters);
   const filtersActive = Boolean(
     filters.search.trim() || filters.situation || filters.template,
   );
-  const documentTemplateNames = [
-    ...new Set(visibleDocuments.map((item) => item.templateName)),
-  ].sort((a, b) => a.localeCompare(b, "pt-BR"));
-  const detailsDocument = documents.find((item) => item.id === detailsId);
+  const documentTemplateNames = filterOptions?.templateNames ?? [];
+  const documentTotal = filterOptions?.total ?? list.total;
   return (
     <>
       <PatientContextNotice patientId={contextPatientId} patients={patients} />
@@ -363,6 +400,7 @@ export function DocumentsPage() {
       />
       {!canManage && <ReadOnlyNotice module="contracts" />}
       {error && <ErrorBanner error={error} />}
+      {filterOptionsError && <ErrorBanner error={filterOptionsError} />}
       {notice && <div className="success-banner">{notice}</div>}
       {loading ? (
         <LoadingBlock />
@@ -402,8 +440,8 @@ export function DocumentsPage() {
                 <div className="page-actions">
                   <span className="list-count">
                     {filtersActive
-                      ? `${filteredDocuments.length} de ${visibleDocuments.length}`
-                      : visibleDocuments.length}
+                      ? `${list.loading ? "…" : list.total} de ${documentTotal}`
+                      : documentTotal}
                   </span>
                   {canSendForSignature && (
                     <button
@@ -457,7 +495,9 @@ export function DocumentsPage() {
                     )}
                   </div>
                 )}
-              {visibleDocuments.length === 0 ? (
+              {!filterOptions && !filterOptionsError ? (
+                <LoadingBlock />
+              ) : filterOptions?.total === 0 && !filtersActive ? (
                 <EmptyState
                   title="Nenhum documento"
                   copy="Use Novo documento para escolher o cliente, ajustar o texto e conferir o PDF."
@@ -530,47 +570,66 @@ export function DocumentsPage() {
                       </button>
                     )}
                   </div>
-                  {filteredDocuments.length === 0 ? (
+                  {/* Recarga depois de uma mudança mantém a página atual na tela até a resposta. */}
+                  {list.loading && !list.items.length ? (
+                    <LoadingBlock />
+                  ) : list.error ? (
+                    <ErrorBanner error={list.error} />
+                  ) : list.total === 0 ? (
                     <EmptyState
                       title="Nenhum documento encontrado"
                       copy="Ajuste a busca ou os filtros para ver outros documentos."
                     />
                   ) : (
-                    <div className="issued-document-list">
-                      {filteredDocuments.map((item) => {
-                        const situation = documentSituation(item);
-                        return (
-                          <article key={item.id}>
-                            <div className="document-summary">
-                              <strong>{item.patientName}</strong>
-                              <span>
-                                {item.title}
-                                {item.supplierId ? " (fornecedor)" : ""}
-                                {item.templateName === item.title
-                                  ? ` · v${item.templateVersion}`
-                                  : ` · ${item.templateName} v${item.templateVersion}`}
+                    <>
+                      <div
+                        className="issued-document-list"
+                        aria-busy={list.loading}
+                      >
+                        {list.items.map((item) => {
+                          const situation = documentSituation(item);
+                          return (
+                            <article key={item.id}>
+                              <div className="document-summary">
+                                <strong>{item.patientName}</strong>
+                                <span>
+                                  {item.title}
+                                  {item.supplierId ? " (fornecedor)" : ""}
+                                  {item.templateName === item.title
+                                    ? ` · v${item.templateVersion}`
+                                    : ` · ${item.templateName} v${item.templateVersion}`}
+                                </span>
+                              </div>
+                              <span className="document-date">
+                                {documentDateLabel(item)}
                               </span>
-                            </div>
-                            <span className="document-date">
-                              {documentDateLabel(item)}
-                            </span>
-                            <span
-                              className={`status-pill ${documentSituationPills[situation]}`}
-                            >
-                              {documentSituationLabels[situation]}
-                            </span>
-                            <button
-                              type="button"
-                              className="secondary-button button-sm"
-                              aria-label={`Ver detalhes de ${item.title} · ${item.patientName}`}
-                              onClick={() => setDetailsId(item.id)}
-                            >
-                              Ver detalhes
-                            </button>
-                          </article>
-                        );
-                      })}
-                    </div>
+                              <span
+                                className={`status-pill ${documentSituationPills[situation]}`}
+                              >
+                                {documentSituationLabels[situation]}
+                              </span>
+                              <button
+                                type="button"
+                                className="secondary-button button-sm"
+                                aria-label={`Ver detalhes de ${item.title} · ${item.patientName}`}
+                                disabled={Boolean(opening)}
+                                onClick={() => void openDocument(item.id)}
+                              >
+                                Ver detalhes
+                              </button>
+                            </article>
+                          );
+                        })}
+                      </div>
+                      <ListPagination
+                        page={list.page}
+                        pageSize={list.pageSize}
+                        total={list.total}
+                        onPageChange={list.setPage}
+                        label="Paginação de documentos"
+                        itemLabel={["documento", "documentos"]}
+                      />
+                    </>
                   )}
                 </>
               )}
@@ -826,7 +885,7 @@ export function DocumentsPage() {
           onSend={() => setSending({ document: detailsDocument })}
           onPrint={(pdf) => setPrinting({ document: detailsDocument, pdf })}
           onCancel={() => setCancelling(detailsDocument)}
-          onClose={() => setDetailsId(null)}
+          onClose={() => setDetailsDocument(null)}
         />
       )}
       {preparing && (
@@ -839,7 +898,7 @@ export function DocumentsPage() {
           document={preparing.document}
           branding={branding}
           onClose={() => setPreparing(null)}
-          onSaved={upsertDocument}
+          onSaved={replaceDocument}
         />
       )}
       {sending && (
@@ -849,7 +908,7 @@ export function DocumentsPage() {
           patients={patients}
           plans={plans}
           patientId={contextPatientId}
-          onSent={upsertDocument}
+          onSent={replaceDocument}
           onClose={() => setSending(null)}
         />
       )}

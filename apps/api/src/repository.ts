@@ -195,6 +195,10 @@ import type {
   HolidayInput,
   InventoryWorkspace,
   IssuedDocument,
+  IssuedDocumentSummary,
+  DocumentFilterOptions,
+  DocumentPageFilter,
+  DocumentPageQuery,
   IssuedDocumentInput,
   CommercialEvent,
   CommercialEventDetail,
@@ -2191,7 +2195,29 @@ export interface ClinicRepository {
     documentId: string,
     input: DocumentDraftInput,
   ): Promise<IssuedDocument | null>;
-  listIssuedDocuments(clinicId: string): Promise<IssuedDocument[]>;
+  /** Com `patientId`, só os documentos do cliente (ficha, pendências). */
+  listIssuedDocuments(
+    clinicId: string,
+    patientId?: string,
+  ): Promise<IssuedDocument[]>;
+  /** Documento completo (texto, conteúdo e identidade visual), ao abrir na lista. */
+  getIssuedDocument(
+    clinicId: string,
+    documentId: string,
+  ): Promise<IssuedDocument | null>;
+  /**
+   * Documentos paginados (PG6), sem o texto: busca, situação, modelo e `patientId` no banco,
+   * mais recentes primeiro, com o `total` dos mesmos filtros.
+   */
+  listIssuedDocumentPage(
+    clinicId: string,
+    query: DocumentPageQuery,
+  ): Promise<ListPage<IssuedDocumentSummary>>;
+  /** Total sem filtros e nomes de modelo usados (filtro "Modelo"), do cliente se informado. */
+  getDocumentFilterOptions(
+    clinicId: string,
+    filter: Pick<DocumentPageFilter, "patientId">,
+  ): Promise<DocumentFilterOptions>;
   createIssuedDocument(
     clinicId: string,
     actorUserId: string,

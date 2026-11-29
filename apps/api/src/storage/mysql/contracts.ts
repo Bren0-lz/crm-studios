@@ -254,13 +254,14 @@ export function createContractsRepository(
       return (result.rowCount ?? 0) > 0;
     },
 
-    async listIssuedDocuments(clinicId: string) {
+    async listIssuedDocuments(clinicId: string, patientId?: string) {
       const result = await repositoryContext.pool.query<IssuedDocumentRow>(
         `SELECT ${issuedDocumentColumns}
        FROM issued_documents d
        ${issuedDocumentJoins}
-       WHERE d.clinic_id = $1 ORDER BY d.created_at DESC`,
-        [clinicId],
+       WHERE d.clinic_id = $1${patientId ? " AND d.patient_id = $2" : ""}
+       ORDER BY d.created_at DESC`,
+        patientId ? [clinicId, patientId] : [clinicId],
       );
       return result.rows.map(mapIssuedDocument);
     },
