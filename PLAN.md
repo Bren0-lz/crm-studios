@@ -938,7 +938,7 @@ atualizado no mesmo PR):
   - Testes web.
 - **Gate:** gate completo
 - **Depende de:** EV3
-- **Status:** TODO
+- **Status:** DONE
 
 ### EV5 — Finalizar cadastro do participante
 
