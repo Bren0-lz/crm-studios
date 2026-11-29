@@ -146,11 +146,17 @@ export function createAgendaRepository(
       return [...ids];
     },
 
-    async listAppointments(clinicId: string, from: string, to: string) {
+    async listAppointments(
+      clinicId: string,
+      from: string,
+      to: string,
+      patientId?: string,
+    ) {
       return repositoryContext.appointments
         .filter(
           (item) =>
             item.clinicId === clinicId &&
+            (!patientId || item.patientId === patientId) &&
             repositoryContext.inBranchScope(item) &&
             !repositoryContext.isTrashed("appointments", item.id) &&
             item.startsAt < to &&

@@ -260,6 +260,13 @@ export function registerAgendaRoutes(context: RouteContext) {
 
   app.get("/appointments", { preHandler: authenticate }, async (request) => {
     const query = request.query as { from?: string; to?: string };
+    // Ficha do cliente (PG10): só os atendimentos dele, filtrados no banco.
+    const { patientId } = z
+      .object({ patientId: z.uuid().optional() })
+      .parse({
+        patientId:
+          (request.query as { patientId?: string }).patientId || undefined,
+      });
     if (!query.from || !query.to)
       throw new DomainError(
         "DATE_RANGE_REQUIRED",
@@ -270,6 +277,7 @@ export function registerAgendaRoutes(context: RouteContext) {
         request.user.clinicId,
         query.from,
         query.to,
+        patientId,
       ),
       await professionalScope(request),
     );

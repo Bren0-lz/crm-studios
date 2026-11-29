@@ -1172,10 +1172,12 @@ export interface ClinicRepository {
   listServices(clinicId: string): Promise<Service[]>;
   /** Nome de outro serviço da clínica (inclui inativos): 409 `SERVICE_NAME_TAKEN`. */
   createService(clinicId: string, input: ServiceInput): Promise<Service>;
+  /** `patientId` (PG10): só os atendimentos desse cliente (ficha do cliente). */
   listAppointments(
     clinicId: string,
     from: string,
     to: string,
+    patientId?: string,
   ): Promise<Appointment[]>;
   /**
    * Aulas experimentais não canceladas do cliente ou do lead (todas as filiais), da mais nova

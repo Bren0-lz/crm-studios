@@ -2398,7 +2398,7 @@ o pior é `/notifications`, chamado em toda página.
   `PlanPaymentStep` pedem planos, atendimentos, recebíveis e documentos por `patientId` (novos
   parâmetros opcionais onde faltar) em vez de carregar tudo e filtrar no navegador.
 - **Gate:** gate completo + `npm run test:mysql`
-- **Status:** TODO
+- **Status:** DONE
 
 ### PA1 — Notificações com contagens no SQL
 
