@@ -87,28 +87,39 @@ export function AdministrativeRegistrySection() {
             copy="Cadastre os recursos utilizados na agenda."
           />
         ) : (
-          entries.map((item) => (
-            <div className="table-row" key={item.id}>
-              <strong>{item.name}</strong>
-              <span>{item.active ? "Ativo" : "Inativo"}</span>
-              {can("settings.registry_manage") && (
-                <button
-                  className="secondary-button"
-                  onClick={() =>
-                    setEditor({
-                      id: item.id,
-                      input: {
-                        kind,
-                        data: item,
-                      } as RegistryInput,
-                    })
+          <ul className="catalog-list">
+            {entries.map((item) => (
+              <li className="table-row catalog-row" key={item.id}>
+                <strong>{item.name}</strong>
+                {"durationMinutes" in item && (
+                  <span>{item.durationMinutes} min</span>
+                )}
+                <span
+                  className={
+                    item.active ? "status-pill confirmed" : "status-pill"
                   }
                 >
-                  Editar cadastro
-                </button>
-              )}
-            </div>
-          ))
+                  {item.active ? "Ativo" : "Inativo"}
+                </span>
+                {can("settings.registry_manage") && (
+                  <button
+                    className="secondary-button button-sm"
+                    onClick={() =>
+                      setEditor({
+                        id: item.id,
+                        input: {
+                          kind,
+                          data: item,
+                        } as RegistryInput,
+                      })
+                    }
+                  >
+                    Editar cadastro
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
         )}
       </div>
     );
