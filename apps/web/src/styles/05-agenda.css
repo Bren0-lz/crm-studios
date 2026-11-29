@@ -1797,9 +1797,6 @@ button.day-event:focus-visible {
 .legend .pro-dot {
   background: var(--pro-color, var(--green-2));
 }
-.appointment-line[style*="--pro-color"] {
-  background: var(--pro-color);
-}
 .pro-avatar {
   width: var(--space-6);
   height: var(--space-6);
