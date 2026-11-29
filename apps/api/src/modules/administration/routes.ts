@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { DomainError } from "../../repository.js";
-import { inspectClinicalAttachment } from "../clinical/clinical-integrity.js";
+import { inspectClinicLogo } from "./clinic-logo.js";
 import {
   adminUserCommissionInputSchema,
   adminUserInputSchema,
@@ -15,6 +15,7 @@ import {
   navTabLabelsInputSchema,
   passwordResetSchema,
   type PermissionMatrixItem,
+  type PublicBranding,
 } from "@crm/contracts";
 import { createRateLimiter } from "../../infrastructure/rate-limit.js";
 import type { RouteContext } from "../../infrastructure/route-context.js";
@@ -221,6 +222,16 @@ export function registerAdministrationRoutes(context: RouteContext) {
     },
   );
 
+  // Tela de login (sem sessão): nome e logotipo do estúdio. A instalação atende um estúdio
+  // só (o login procura o e-mail em todo o banco); sem estúdio único, a marca fica vazia.
+  app.get("/public/branding", async () => {
+    const branding = await repository.getPublicBranding();
+    return {
+      name: branding?.name ?? "",
+      logoDataUrl: branding?.logoDataUrl ?? "",
+    } satisfies PublicBranding;
+  });
+
   app.get("/clinic/branding", { preHandler: authenticate }, async (request) => {
     const settings = await repository.getClinicSettings(request.user.clinicId);
     return {
@@ -354,24 +365,6 @@ function validatedClinicSettings(body: unknown) {
       400,
     );
   const input = clinicSettingsInputSchema.parse(body);
-  if (input.logoDataUrl) {
-    const match = /^data:(image\/(?:png|jpeg));base64,(.+)$/.exec(
-      input.logoDataUrl,
-    )!;
-    const size = Buffer.from(match[2]!, "base64").length;
-    if (size > 2 * 1024 * 1024)
-      throw new DomainError(
-        "CLINIC_LOGO_TOO_LARGE",
-        "O logotipo pode ter até 2 MB.",
-        413,
-      );
-    inspectClinicalAttachment({
-      patientId: "00000000-0000-4000-8000-000000000000",
-      fileName: "logotipo",
-      mimeType: match[1] as "image/png" | "image/jpeg",
-      sizeInBytes: size,
-      contentBase64: match[2]!,
-    });
-  }
+  if (input.logoDataUrl) inspectClinicLogo(input.logoDataUrl);
   return input;
 }

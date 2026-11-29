@@ -834,6 +834,19 @@ export function createAdministrationRepository(
       return mapClinicSettings(row);
     },
 
+    async getPublicBranding() {
+      // Sem sessão não há como escolher entre estúdios: só responde com um único cadastrado.
+      const result = await repositoryContext.pool.query<{
+        name: string;
+        logoDataUrl: string | null;
+      }>(
+        `SELECT name, logo_data_url AS "logoDataUrl" FROM clinics ORDER BY id LIMIT 2`,
+      );
+      const [row, other] = result.rows;
+      if (!row || other) return null;
+      return { name: row.name, logoDataUrl: row.logoDataUrl ?? "" };
+    },
+
     async getAutoFinalizationSettings(
       clinicId: string,
     ): Promise<AutoFinalizationSettings> {

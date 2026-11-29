@@ -293,11 +293,8 @@ export function PatientRecordTabs({
       toast.error("Não foi possível copiar o histórico de pagamentos.");
     }
   }
-  const contracts = usePatientData(
-    canView("contracts"),
-    id,
-    "contracts",
-    async () => (await api.documents()).filter((item) => item.patientId === id),
+  const contracts = usePatientData(canView("contracts"), id, "contracts", () =>
+    api.documents(id),
   );
   const today = localIsoDate();
   // Instante em que a ficha abriu: referência para o "próximo atendimento".

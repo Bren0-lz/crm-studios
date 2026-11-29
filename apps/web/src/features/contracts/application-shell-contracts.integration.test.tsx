@@ -14,6 +14,7 @@ import { describe, expect, it, vi } from "vitest";
 import App from "../../App";
 import { storedUser } from "../../test-support/legacy-fixtures";
 import "../../test-support/legacy-setup";
+import { documentListResponse } from "../../test-support/document-list";
 
 describe("application shell", () => {
   it("offers the contracts page in the menu and redirects the old documents route", async () => {
@@ -28,7 +29,12 @@ describe("application shell", () => {
       }),
     );
     vi.mocked(fetch).mockImplementation(
-      async () => ({ ok: true, status: 200, json: async () => [] }) as Response,
+      async (input, init) =>
+        ({
+          ok: true,
+          status: 200,
+          json: async () => documentListResponse(input, init, []) ?? [],
+        }) as Response,
     );
     render(
       <MemoryRouter initialEntries={["/documentos"]}>
@@ -261,21 +267,24 @@ describe("application shell", () => {
       updatedAt: new Date().toISOString(),
     };
     const patched: unknown[] = [];
+    // Estado do "servidor": depois de emitir, a lista é pedida de novo.
+    let current: Record<string, unknown> = draft;
     vi.mocked(fetch).mockImplementation(async (input, init) => {
       const url = String(input);
       if (url.includes("/documents/d-1/status") && init?.method === "PATCH") {
         patched.push(JSON.parse(String(init.body)));
+        current = {
+          ...draft,
+          status: "issued",
+          issuedAt: new Date().toISOString(),
+        };
         return {
           ok: true,
           status: 200,
-          json: async () => ({
-            ...draft,
-            status: "issued",
-            issuedAt: new Date().toISOString(),
-          }),
+          json: async () => current,
         } as Response;
       }
-      const body = url.endsWith("/documents") ? [draft] : [];
+      const body = documentListResponse(input, init, [current]) ?? [];
       return { ok: true, status: 200, json: async () => body } as Response;
     });
     render(
@@ -513,21 +522,24 @@ describe("application shell", () => {
       updatedAt: new Date().toISOString(),
     };
     const patched: unknown[] = [];
+    // Estado do "servidor": depois de cancelar, a lista é pedida de novo.
+    let current: Record<string, unknown> = draft;
     vi.mocked(fetch).mockImplementation(async (input, init) => {
       const url = String(input);
       if (url.includes("/documents/d-1/status") && init?.method === "PATCH") {
         patched.push(JSON.parse(String(init.body)));
+        current = {
+          ...draft,
+          status: "cancelled",
+          cancelledAt: new Date().toISOString(),
+        };
         return {
           ok: true,
           status: 200,
-          json: async () => ({
-            ...draft,
-            status: "cancelled",
-            cancelledAt: new Date().toISOString(),
-          }),
+          json: async () => current,
         } as Response;
       }
-      const body = url.endsWith("/documents") ? [draft] : [];
+      const body = documentListResponse(input, init, [current]) ?? [];
       return { ok: true, status: 200, json: async () => body } as Response;
     });
     render(
@@ -589,8 +601,9 @@ describe("application shell", () => {
     ).not.toBeInTheDocument();
     fireEvent.click(within(updated).getByRole("button", { name: "Fechar" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    // A lista é pedida de novo ao servidor depois do cancelamento.
     expect(
-      screen.getByText("Cancelado", { selector: ".status-pill" }),
+      await screen.findByText("Cancelado", { selector: ".status-pill" }),
     ).toBeInTheDocument();
   });
 });

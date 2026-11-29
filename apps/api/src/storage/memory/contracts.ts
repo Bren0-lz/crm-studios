@@ -308,9 +308,13 @@ export function createContractsRepository(
       return true;
     },
 
-    async listIssuedDocuments(clinicId: string) {
+    async listIssuedDocuments(clinicId: string, patientId?: string) {
       return repositoryContext.issuedDocuments
-        .filter((item) => item.clinicId === clinicId)
+        .filter(
+          (item) =>
+            item.clinicId === clinicId &&
+            (!patientId || item.patientId === patientId),
+        )
         .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
         .map((document) => withDocumentPatientCpf(repositoryContext, document));
     },

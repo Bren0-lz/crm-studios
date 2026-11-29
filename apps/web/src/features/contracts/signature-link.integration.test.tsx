@@ -127,7 +127,8 @@ describe("contract signature link", () => {
     fireEvent.click(
       await screen.findByRole("button", { name: /Ver detalhes/ }),
     );
-    const details = screen.getByRole("dialog", { name: dance.name });
+    // O documento completo é pedido ao abrir os detalhes.
+    const details = await screen.findByRole("dialog", { name: dance.name });
     expect(
       within(details).getByText("Nenhum link de assinatura gerado."),
     ).toBeInTheDocument();

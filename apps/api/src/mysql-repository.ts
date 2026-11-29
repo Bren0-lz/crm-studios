@@ -1,5 +1,7 @@
 import { createAgendaNotesRepository } from "./storage/mysql/agenda-notes.js";
 import { createWaitlistRepository } from "./storage/mysql/waitlist.js";
+import { createWaitlistPageRepository } from "./storage/mysql/waitlist-page.js";
+import { createPendingFinalizationPageRepository } from "./storage/mysql/pending-finalization-page.js";
 import { createTrashRepository } from "./storage/mysql/trash.js";
 import { createEventsRepository } from "./storage/mysql/events.js";
 import { createBranchesRepository } from "./storage/mysql/branches.js";
@@ -35,6 +37,7 @@ import { createAutoCampaignsRepository } from "./storage/mysql/auto-campaigns.js
 import { createCommunicationsRepository } from "./storage/mysql/communications.js";
 import { MysqlRepositoryContext } from "./storage/mysql/context.js";
 import { createContractsRepository } from "./storage/mysql/contracts.js";
+import { createDocumentPageRepository } from "./storage/mysql/document-page.js";
 import { createFinanceRepository } from "./storage/mysql/finance.js";
 import { createPatientsRepository } from "./storage/mysql/patients.js";
 import { createPatientPageRepository } from "./storage/mysql/patient-page.js";
@@ -52,6 +55,8 @@ export class MysqlClinicRepository implements ClinicRepository {
   readonly trashImpact: ClinicRepository["trashImpact"];
   readonly purgeFromTrash: ClinicRepository["purgeFromTrash"];
   readonly listWaitlist: ClinicRepository["listWaitlist"];
+  readonly listWaitlistPage: ClinicRepository["listWaitlistPage"];
+  readonly getWaitlistSummary: ClinicRepository["getWaitlistSummary"];
   readonly createWaitlistEntry: ClinicRepository["createWaitlistEntry"];
   readonly updateWaitlistEntry: ClinicRepository["updateWaitlistEntry"];
   readonly deleteWaitlistEntry: ClinicRepository["deleteWaitlistEntry"];
@@ -303,6 +308,9 @@ export class MysqlClinicRepository implements ClinicRepository {
     this.purgeFromTrash = trash.purgeFromTrash;
     const waitlist = createWaitlistRepository(this.context);
     this.listWaitlist = waitlist.listWaitlist;
+    const waitlistPage = createWaitlistPageRepository(this.context);
+    this.listWaitlistPage = waitlistPage.listWaitlistPage;
+    this.getWaitlistSummary = waitlistPage.getWaitlistSummary;
     this.createWaitlistEntry = waitlist.createWaitlistEntry;
     this.updateWaitlistEntry = waitlist.updateWaitlistEntry;
     this.deleteWaitlistEntry = waitlist.deleteWaitlistEntry;
@@ -387,6 +395,7 @@ export class MysqlClinicRepository implements ClinicRepository {
     this.getOwnProfile = this.administration.getOwnProfile;
     this.updateOwnProfile = this.administration.updateOwnProfile;
     this.getClinicSettings = this.administration.getClinicSettings;
+    this.getPublicBranding = this.administration.getPublicBranding;
     this.updateClinicSettings = this.administration.updateClinicSettings;
     this.getAutoFinalizationSettings =
       this.administration.getAutoFinalizationSettings;
@@ -493,6 +502,10 @@ export class MysqlClinicRepository implements ClinicRepository {
     this.listTrialAppointments = this.agenda.listTrialAppointments;
     this.listPendingFinalizationAppointments =
       this.agenda.listPendingFinalizationAppointments;
+    const pendingPage = createPendingFinalizationPageRepository(this.context);
+    this.listPendingFinalizationPage = pendingPage.listPendingFinalizationPage;
+    this.getPendingFinalizationOptions =
+      pendingPage.getPendingFinalizationOptions;
     this.autoFinalizeAppointments = this.agenda.autoFinalizeAppointments;
     this.createAppointment = this.agenda.createAppointment;
     this.createLeadAppointment = this.agenda.createLeadAppointment;
@@ -625,6 +638,10 @@ export class MysqlClinicRepository implements ClinicRepository {
       this.contracts.restoreDocumentTemplateVersion;
     this.deleteDocumentTemplate = this.contracts.deleteDocumentTemplate;
     this.listIssuedDocuments = this.contracts.listIssuedDocuments;
+    const documentPage = createDocumentPageRepository(this.context);
+    this.getIssuedDocument = documentPage.getIssuedDocument;
+    this.listIssuedDocumentPage = documentPage.listIssuedDocumentPage;
+    this.getDocumentFilterOptions = documentPage.getDocumentFilterOptions;
     this.createIssuedDocument = this.contracts.createIssuedDocument;
     this.previewDocument = this.contracts.previewDocument;
     this.updateDocumentDraft = this.contracts.updateDocumentDraft;
@@ -677,6 +694,10 @@ export class MysqlClinicRepository implements ClinicRepository {
   readonly getClinicSettings: ReturnType<
     typeof createAdministrationRepository
   >["getClinicSettings"];
+
+  readonly getPublicBranding: ReturnType<
+    typeof createAdministrationRepository
+  >["getPublicBranding"];
 
   readonly updateClinicSettings: ReturnType<
     typeof createAdministrationRepository
@@ -955,6 +976,8 @@ export class MysqlClinicRepository implements ClinicRepository {
     typeof createAgendaRepository
   >["listTrialAppointments"];
 
+  readonly listPendingFinalizationPage: ClinicRepository["listPendingFinalizationPage"];
+  readonly getPendingFinalizationOptions: ClinicRepository["getPendingFinalizationOptions"];
   readonly listPendingFinalizationAppointments: ReturnType<
     typeof createAgendaRepository
   >["listPendingFinalizationAppointments"];
@@ -1350,6 +1373,9 @@ export class MysqlClinicRepository implements ClinicRepository {
   readonly listIssuedDocuments: ReturnType<
     typeof createContractsRepository
   >["listIssuedDocuments"];
+  readonly getIssuedDocument: ClinicRepository["getIssuedDocument"];
+  readonly listIssuedDocumentPage: ClinicRepository["listIssuedDocumentPage"];
+  readonly getDocumentFilterOptions: ClinicRepository["getDocumentFilterOptions"];
 
   readonly previewDocument: ReturnType<
     typeof createContractsRepository

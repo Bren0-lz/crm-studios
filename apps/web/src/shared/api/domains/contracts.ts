@@ -1,5 +1,9 @@
 import type {
+  DocumentFilterOptions,
   DocumentSignatureInput,
+  DocumentSituation,
+  IssuedDocumentSummary,
+  ListPage,
   DocumentContent,
   DocumentPreview,
   DocumentDraftInput,
@@ -15,6 +19,32 @@ import type {
   IssuedDocumentInput,
 } from "@crm/contracts";
 import { request } from "../transport";
+
+/** Filtros da lista paginada de documentos (PG6). */
+export interface DocumentPageParams {
+  search?: string;
+  situation?: DocumentSituation | "";
+  template?: string;
+  patientId?: string;
+}
+
+/** Query de `GET /documents/page` e `GET /documents/filter-options` (sem parâmetros vazios). */
+export function documentPageQuery(
+  params: DocumentPageParams,
+  page?: { offset: number; limit: number },
+) {
+  const query = new URLSearchParams();
+  if (params.search?.trim()) query.set("search", params.search.trim());
+  if (params.situation) query.set("situation", params.situation);
+  if (params.template) query.set("template", params.template);
+  if (params.patientId) query.set("patientId", params.patientId);
+  if (page) {
+    query.set("offset", String(page.offset));
+    query.set("limit", String(page.limit));
+  }
+  const text = query.toString();
+  return text ? `?${text}` : "";
+}
 
 export const contractsApi = {
   recordDocumentSignature: (id: string, input: DocumentSignatureInput) =>
@@ -72,7 +102,26 @@ export const contractsApi = {
       method: "PATCH",
       body: JSON.stringify(input),
     }),
-  documents: () => request<IssuedDocument[]>("/documents"),
+  /** Com `patientId`, só os documentos do cliente (ficha, pendências). */
+  documents: (patientId = "") =>
+    request<IssuedDocument[]>(
+      patientId
+        ? `/documents?patientId=${encodeURIComponent(patientId)}`
+        : "/documents",
+    ),
+  /** Documento completo (texto e identidade visual), ao abrir na lista. */
+  document: (id: string) => request<IssuedDocument>(`/documents/${id}`),
+  documentPage: (
+    params: DocumentPageParams,
+    page: { offset: number; limit: number },
+  ) =>
+    request<ListPage<IssuedDocumentSummary>>(
+      `/documents/page${documentPageQuery(params, page)}`,
+    ),
+  documentFilterOptions: (patientId = "") =>
+    request<DocumentFilterOptions>(
+      `/documents/filter-options${documentPageQuery({ patientId })}`,
+    ),
   createDocument: (input: IssuedDocumentInput) =>
     request<IssuedDocument>("/documents", {
       method: "POST",

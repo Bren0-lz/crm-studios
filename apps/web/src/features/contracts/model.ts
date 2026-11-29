@@ -5,8 +5,7 @@ import {
   type DocumentSignatureLinkShare,
   type ClinicBranding,
   type DocumentKind,
-  type IssuedDocument,
-  signatureLinkExpired,
+  type DocumentSituation,
 } from "@crm/contracts";
 import { api } from "../../api";
 import { shortDate, timeLabel } from "../../shared/lib/formatting";
@@ -38,9 +37,8 @@ export const documentKindLabels: Record<DocumentKind, string> = {
   other: "Outro",
 };
 
-/** Situação do documento na lista: junta a situação da emissão e a da assinatura. */
-export type DocumentSituation =
-  "draft" | "issued" | "link_active" | "link_expired" | "signed" | "cancelled";
+/** Situação do documento na lista (regra no contrato, a mesma do filtro no servidor). */
+export { documentSituation, type DocumentSituation } from "@crm/contracts";
 
 export const documentSituationLabels: Record<DocumentSituation, string> = {
   draft: "Rascunho",
@@ -61,21 +59,6 @@ export const documentSituationPills: Record<DocumentSituation, string> = {
   cancelled: "cancelled",
 };
 
-export function documentSituation(
-  document: IssuedDocument,
-  at: Date = new Date(),
-): DocumentSituation {
-  if (document.status === "cancelled") return "cancelled";
-  if (document.status === "draft") return "draft";
-  if (document.manualSignature || document.signatureLink?.signedAt)
-    return "signed";
-  if (document.signatureLink)
-    return signatureLinkExpired(document.signatureLink, at)
-      ? "link_expired"
-      : "link_active";
-  return "issued";
-}
-
 export interface DocumentFilters {
   search: string;
   situation: DocumentSituation | "";
@@ -88,41 +71,9 @@ export const emptyDocumentFilters: DocumentFilters = {
   template: "",
 };
 
-function normalized(value: string) {
-  return value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLocaleLowerCase("pt-BR")
-    .trim();
-}
-
-/** Busca por título, cliente/fornecedor ou modelo (sem acento) e filtra por situação e modelo. */
-export function filterDocuments(
-  documents: IssuedDocument[],
-  filters: DocumentFilters,
-  at: Date = new Date(),
-) {
-  const terms = normalized(filters.search).split(/\s+/).filter(Boolean);
-  return documents.filter((document) => {
-    if (
-      filters.situation &&
-      documentSituation(document, at) !== filters.situation
-    )
-      return false;
-    if (filters.template && document.templateName !== filters.template)
-      return false;
-    if (!terms.length) return true;
-    const text = normalized(
-      [document.title, document.patientName, document.templateName].join(" "),
-    );
-    return terms.every((term) => text.includes(term));
-  });
-}
-
 export function fetchContractsPageData(canSeePlans: boolean) {
   return Promise.all([
     api.documentTemplates(),
-    api.documents(),
     api.patientOptions(),
     // Planos são opcionais no documento: quem não vê Planos emite sem vincular plano.
     canSeePlans ? api.plans() : Promise.resolve([]),

@@ -233,7 +233,7 @@ export const clinicSettingsInputSchema = z.object({
   logoDataUrl: z
     .string()
     .max(2800000)
-    .regex(/^data:image\/(png|jpeg);base64,[A-Za-z0-9+/=]+$/)
+    .regex(/^data:image\/(png|jpeg|webp|svg\+xml);base64,[A-Za-z0-9+/=]+$/)
     .optional()
     .or(z.literal("")),
   name: z.string().trim().min(2).max(160),
