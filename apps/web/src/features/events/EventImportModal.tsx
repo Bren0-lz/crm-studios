@@ -148,6 +148,12 @@ export function EventImportModal({
     }
   }
 
+  // EV6: a prévia já diz quem entra ligado a um cliente e quem será ignorado.
+  const linked =
+    analysis?.rows.filter((row) => row.plan === "link").length ?? 0;
+  const skipped =
+    analysis?.rows.filter((row) => row.plan === "skip").length ?? 0;
+  const importable = (analysis?.totals.valid ?? 0) - skipped;
   return (
     <Modal
       eyebrow="Importação"
@@ -256,6 +262,16 @@ export function EventImportModal({
               <span className="status-pill import-valid">
                 {plural(analysis.totals.valid, "válida", "válidas")}
               </span>
+              {linked > 0 && (
+                <span className="status-pill import-duplicate">
+                  {plural(linked, "já cliente", "já clientes")}
+                </span>
+              )}
+              {skipped > 0 && (
+                <span className="status-pill import-duplicate">
+                  {plural(skipped, "repetida", "repetidas")}
+                </span>
+              )}
               <span className="status-pill import-error">
                 {analysis.totals.error} com erro
               </span>
@@ -274,13 +290,23 @@ export function EventImportModal({
                     <span>{row.line}</span>
                     <strong>{row.fullName || "Não informado"}</strong>
                     <span>{row.phone || "Não informado"}</span>
-                    <span className={`status-pill import-${row.status}`}>
-                      {row.status === "valid" ? "Válida" : "Erro"}
+                    <span
+                      className={`status-pill import-${row.status === "valid" && row.warnings?.length ? "duplicate" : row.status}`}
+                    >
+                      {row.status === "error"
+                        ? "Erro"
+                        : row.plan === "link"
+                          ? "Já cliente"
+                          : row.plan === "skip"
+                            ? "Repetida"
+                            : "Válida"}
                     </span>
                     <small>
                       {row.errors.length
                         ? row.errors.join(" ")
-                        : "Pronta para importar"}
+                        : row.warnings?.length
+                          ? row.warnings.join(" ")
+                          : "Pronta para importar"}
                     </small>
                   </div>
                 ))}
@@ -304,18 +330,15 @@ export function EventImportModal({
               disabled={
                 loading ||
                 !file ||
-                !analysis?.totals.valid ||
+                !analysis ||
+                importable <= 0 ||
                 analysis.errors.length > 0
               }
               onClick={() => void confirmImport()}
             >
               <FileDown size={18} aria-hidden="true" />
               Importar{" "}
-              {plural(
-                analysis?.totals.valid ?? 0,
-                "participante",
-                "participantes",
-              )}
+              {plural(Math.max(importable, 0), "participante", "participantes")}
             </button>
           )}
         </div>

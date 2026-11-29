@@ -964,7 +964,7 @@ atualizado no mesmo PR):
   - Testes API e web.
 - **Gate:** gate completo
 - **Depende de:** EV5
-- **Status:** TODO
+- **Status:** DONE
 
 ### EV7 — Mensagem para a lista do evento?
 

@@ -599,6 +599,7 @@ export class MemoryClinicRepository implements ClinicRepository {
     this.findLeadDuplicates = this.commercial.findLeadDuplicates;
     this.createLead = this.commercial.createLead;
     this.importEventParticipants = this.commercial.importEventParticipants;
+    this.listEventImportMatches = this.commercial.listEventImportMatches;
     this.listContactImportCandidates =
       this.commercial.listContactImportCandidates;
     this.importLeads = this.commercial.importLeads;
@@ -1313,6 +1314,9 @@ export class MemoryClinicRepository implements ClinicRepository {
   readonly importEventParticipants: ReturnType<
     typeof createCommercialRepository
   >["importEventParticipants"];
+  readonly listEventImportMatches: ReturnType<
+    typeof createCommercialRepository
+  >["listEventImportMatches"];
   readonly listContactImportCandidates: ClinicRepository["listContactImportCandidates"];
   readonly importLeads: ClinicRepository["importLeads"];
 

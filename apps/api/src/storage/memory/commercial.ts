@@ -177,7 +177,8 @@ export function createCommercialRepository(
           const lastContactAt = contacts.sort((a, b) =>
             b.occurredAt.localeCompare(a.occurredAt),
           )[0]?.occurredAt;
-          const lastMessageSentAt = contacts.find(isLeadMessageSent)?.occurredAt;
+          const lastMessageSentAt =
+            contacts.find(isLeadMessageSent)?.occurredAt;
           return {
             ...lead,
             ...(responsibleName ? { responsibleName } : {}),
@@ -261,6 +262,13 @@ export function createCommercialRepository(
           linkEventParticipant(clinicId, lead, plan, timestamp);
       }
       return countEventParticipantPlans(plans);
+    },
+
+    async listEventImportMatches(clinicId: string, eventId: string) {
+      return {
+        patients: eventImportPatients(clinicId),
+        participants: eventParticipantsOf(clinicId, eventId),
+      };
     },
 
     async listContactImportCandidates(clinicId: string) {

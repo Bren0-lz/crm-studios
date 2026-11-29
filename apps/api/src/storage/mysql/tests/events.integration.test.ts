@@ -109,6 +109,51 @@ for (const storage of ["memory", "mysql"] as const) {
         ).toEqual({ created: 0, linked: 0, skipped: 2 });
       });
 
+      it("lista clientes e participantes do evento para a prévia de duplicados (EV6)", async () => {
+        const event = await repository.createEvent(
+          clinicId,
+          actorId,
+          eventInputSchema.parse({
+            name: "Prévia " + randomUUID().slice(0, 8),
+            startsAt: "2026-11-08T12:00:00.000Z",
+          }),
+        );
+        const phone = `119${String(Math.floor(Math.random() * 1e8)).padStart(8, "0")}`;
+        const patient = await repository.createPatient(clinicId, {
+          fullName: "Cliente da Prévia",
+          phone,
+          cpf: nextTestCpf(),
+          tags: [],
+          ...testPatientContact,
+        });
+        const joined = await participant(event.id, "Já no Evento");
+        const matches = await repository.listEventImportMatches(
+          clinicId,
+          event.id,
+        );
+        expect(matches.patients).toContainEqual(
+          expect.objectContaining({
+            id: patient.id,
+            canonicalId: patient.id,
+            fullName: "Cliente da Prévia",
+            phone,
+          }),
+        );
+        expect(matches.participants).toEqual([
+          expect.objectContaining({
+            id: joined.id,
+            fullName: "Já no Evento",
+            phone: joined.phone,
+          }),
+        ]);
+        expect(
+          await repository.listEventImportMatches(otherClinicId, event.id),
+        ).toEqual({
+          patients: [],
+          participants: [],
+        });
+      });
+
       it("creates, lists and edits an event, isolated by clinic", async () => {
         const created = await repository.createEvent(
           clinicId,
@@ -189,7 +234,10 @@ for (const storage of ["memory", "mysql"] as const) {
         });
         const names = async (serviceId?: string) =>
           (
-            await repository.listEvents(clinicId, serviceId ? { serviceId } : {})
+            await repository.listEvents(
+              clinicId,
+              serviceId ? { serviceId } : {},
+            )
           ).map((item) => item.id);
         expect(await names(service!.id)).toContain(event.id);
         expect(await names(other!.id)).not.toContain(event.id);
@@ -251,8 +299,9 @@ for (const storage of ["memory", "mysql"] as const) {
           }),
         );
         await pool.query("DELETE FROM services WHERE id = $1", [serviceId]);
-        expect((await repository.getEvent(clinicId, event.id))!.serviceId)
-          .toBeUndefined();
+        expect(
+          (await repository.getEvent(clinicId, event.id))!.serviceId,
+        ).toBeUndefined();
       });
 
       it("deletes an event keeping the participants as leads and removes a participant", async () => {

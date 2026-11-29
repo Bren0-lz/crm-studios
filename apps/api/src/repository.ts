@@ -1956,6 +1956,17 @@ export interface ClinicRepository {
     eventId: string,
     inputs: (LeadInput & { extraFields?: ExtraFields })[],
   ): Promise<{ created: number; linked: number; skipped: number }>;
+  /**
+   * Clientes (todos, com `canonicalId` seguindo o `merged_into_patient_id`) e participantes do
+   * evento, os mesmos dados que `importEventParticipants` usa, para a prévia dos duplicados (EV6).
+   */
+  listEventImportMatches(
+    clinicId: string,
+    eventId: string,
+  ): Promise<{
+    patients: (ContactDuplicateCandidate & { canonicalId: string })[];
+    participants: ContactDuplicateCandidate[];
+  }>;
   /** Clientes (não mesclados) e leads em aberto da clínica, para os avisos da importação (LI1). */
   listContactImportCandidates(clinicId: string): Promise<{
     patients: ContactDuplicateCandidate[];

@@ -220,7 +220,7 @@ export function createCommercialRepository(
 
   // Regra da EN1 (importação) reaproveitada pelo participante digitado (RE2).
   async function eventParticipantMatches(
-    client: PoolClient,
+    client: Pool | PoolClient,
     clinicId: string,
     eventId: string,
   ) {
@@ -357,6 +357,10 @@ export function createCommercialRepository(
         }
         return countEventParticipantPlans(plans);
       });
+    },
+
+    async listEventImportMatches(clinicId: string, eventId: string) {
+      return eventParticipantMatches(repositoryContext.pool, clinicId, eventId);
     },
 
     async listContactImportCandidates(clinicId: string) {

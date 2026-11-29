@@ -12,9 +12,13 @@ import {
   readSpreadsheetFile,
   xlsxContentType,
 } from "../../infrastructure/spreadsheet.js";
-import { DEFAULT_CLINIC_TIMEZONE, clinicDateOf } from "../finance/daily-cash.js";
+import {
+  DEFAULT_CLINIC_TIMEZONE,
+  clinicDateOf,
+} from "../finance/daily-cash.js";
 import { eventParticipantsToXlsx } from "./event-export.js";
 import { validateEventImport } from "./event-import.js";
+import { annotateEventImportDuplicates } from "./event-participants.js";
 
 /** Eventos do comercial: o participante é um lead do CRM ligado ao evento. */
 export function registerEventRoutes({
@@ -41,7 +45,13 @@ export function registerEventRoutes({
     { preHandler: authenticate },
     async (request) => {
       const { id } = idParams.parse(request.params);
-      return analyzeImport(request.user.clinicId, id, request.body);
+      const { clinicId } = request.user;
+      const analysis = await analyzeImport(clinicId, id, request.body);
+      if (analysis.errors[0]) return analysis;
+      // EV6: duplicados (telefone, e-mail ou CPF) aparecem na prévia, antes de gravar.
+      const { patients, participants } =
+        await repository.listEventImportMatches(clinicId, id);
+      return annotateEventImportDuplicates(analysis, patients, participants);
     },
   );
   app.post(
