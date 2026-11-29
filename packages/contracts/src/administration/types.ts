@@ -182,6 +182,8 @@ export interface ClinicBranding {
   pixMessageTemplate?: string;
   /** Alcance pré-selecionado no desconto novo do plano (Configurações da clínica). */
   defaultDiscountScope?: ClinicSettingsInput["defaultDiscountScope"];
+  /** Ambiente de demonstração (API com dados demo, `SEED_DEMO_DATA=true`): mostra o selo. */
+  demoMode?: boolean;
 }
 
 export interface ClinicSettings extends ClinicSettingsInput {

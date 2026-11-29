@@ -92,7 +92,7 @@ export function ReportsDetails({ period }: { period: ReportPeriod }) {
           <section className="reports-management">
             <div className="reports-section-heading">
               <div>
-                <h2>Como a clínica foi no período</h2>
+                <h2>Como o estúdio foi no período</h2>
                 <p className="panel-context">
                   Atendimentos, comercial, turmas e satisfação dos clientes.
                   Vendas e dinheiro ficam nas abas Vendas e Financeiro.

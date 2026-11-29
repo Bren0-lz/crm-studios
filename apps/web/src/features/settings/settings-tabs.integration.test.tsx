@@ -74,7 +74,7 @@ describe("settings tabs", () => {
     });
   }
 
-  it("opens Clínica first, loads other tabs on demand and preserves visited panels", async () => {
+  it("opens Estúdio first, loads other tabs on demand and preserves visited panels", async () => {
     localStorage.setItem("crm.auth.token", "test-token");
     localStorage.setItem("crm.auth.user", storedUser(owner));
     mockSettings();
@@ -85,7 +85,7 @@ describe("settings tabs", () => {
     );
     expect(await screen.findByLabelText("Razão social")).toBeInTheDocument();
     expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
-      "Clínica",
+      "Estúdio",
       "Usuários",
       "Filiais",
       "Abas do menu",
@@ -98,7 +98,7 @@ describe("settings tabs", () => {
       "Cadastros",
       "Serviços e salas",
     ]);
-    expect(screen.getByRole("tab", { name: "Clínica" })).toHaveAttribute(
+    expect(screen.getByRole("tab", { name: "Estúdio" })).toHaveAttribute(
       "aria-selected",
       "true",
     );
@@ -130,7 +130,7 @@ describe("settings tabs", () => {
         <App />
       </MemoryRouter>,
     );
-    const clinicTab = await screen.findByRole("tab", { name: "Clínica" });
+    const clinicTab = await screen.findByRole("tab", { name: "Estúdio" });
     clinicTab.focus();
     fireEvent.keyDown(clinicTab, { key: "ArrowRight" });
     const users = screen.getByRole("tab", { name: "Usuários" });
@@ -287,7 +287,7 @@ describe("settings tabs", () => {
         <App />
       </MemoryRouter>,
     );
-    await screen.findByRole("tab", { name: "Clínica" });
+    await screen.findByRole("tab", { name: "Estúdio" });
     expect(
       screen.queryByRole("button", { name: "Novo usuário" }),
     ).not.toBeInTheDocument();
@@ -297,10 +297,10 @@ describe("settings tabs", () => {
     expect(
       screen.getByRole("dialog", { name: "Novo usuário" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Clínica" })).toBeDisabled();
+    expect(screen.getByRole("tab", { name: "Estúdio" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
     await waitFor(() =>
-      expect(screen.getByRole("tab", { name: "Clínica" })).toBeEnabled(),
+      expect(screen.getByRole("tab", { name: "Estúdio" })).toBeEnabled(),
     );
   });
 
@@ -661,7 +661,7 @@ describe("settings tabs", () => {
       status: 200,
       json: async () => ({ ...clinic, name: "Studio novo" }),
     } as Response);
-    await screen.findByText("Dados da clínica salvos.");
+    await screen.findByText("Dados do estúdio salvos.");
     await openSettingsSection("Usuários");
     fireEvent.click(
       await screen.findByRole("button", { name: "Redefinir senha" }),
@@ -674,7 +674,7 @@ describe("settings tabs", () => {
       within(dialog).getByLabelText("Nova senha").closest("form")!,
     );
     await screen.findByText("Senha de Maria Souza redefinida.");
-    await openSettingsSection("Dados da clínica");
+    await openSettingsSection("Dados do estúdio");
     expect(field).toHaveValue("Studio novo");
     expect(
       vi
@@ -750,7 +750,7 @@ describe("settings tabs", () => {
           <App />
         </MemoryRouter>,
       );
-      const toggle = await screen.findByRole("tab", { name: "Clínica" });
+      const toggle = await screen.findByRole("tab", { name: "Estúdio" });
       const name = await screen.findByLabelText("Nome");
       fireEvent.change(name, { target: { value } });
       return toggle;

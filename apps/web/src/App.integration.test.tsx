@@ -610,7 +610,7 @@ beforeEach(() => {
 async function openSettingsSection(...names: string[]) {
   let section: HTMLElement | null = null;
   for (const name of names) {
-    const label = name === "Dados da clínica" ? "Clínica" : name;
+    const label = name === "Dados do estúdio" ? "Estúdio" : name;
     const tab = await screen.findByRole("tab", { name: label });
     // As abas ficam desativadas enquanto um salvamento termina: clicar antes disso é ignorado.
     await waitFor(() => expect(tab).toBeEnabled());
@@ -1765,7 +1765,7 @@ describe("application shell", () => {
       </MemoryRouter>,
     );
     expect(
-      screen.getByRole("heading", { name: "Acesse sua clínica" }),
+      screen.getByRole("heading", { name: "Acesse seu estúdio" }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText("Organiza Studios")).toBeInTheDocument();
     expect(
@@ -7588,7 +7588,7 @@ describe("application shell", () => {
       ).closest("section")!;
       expect(
         within(section).getByText(
-          /Despesas da clínica por situação e vencimento/,
+          /Despesas do estúdio por situação e vencimento/,
         ),
       ).toBeInTheDocument();
 
@@ -8619,7 +8619,7 @@ describe("users and permissions", () => {
     json: async () => ({
       code: "LAST_ADMIN",
       message:
-        "A clínica precisa de pelo menos um admin ativo. Torne outro usuário admin antes.",
+        "O estúdio precisa de pelo menos um admin ativo. Torne outro usuário admin antes.",
     }),
   } as Response;
 
@@ -9984,7 +9984,7 @@ describe("users and permissions", () => {
       </MemoryRouter>,
     );
     expect(
-      await screen.findByRole("heading", { name: "Acesse sua clínica" }),
+      await screen.findByRole("heading", { name: "Acesse seu estúdio" }),
     ).toBeInTheDocument();
     expect(localStorage.getItem("crm.auth.user")).toBeNull();
   });
@@ -10138,7 +10138,7 @@ describe("settings tabs", () => {
     });
   }
 
-  it("opens Clínica first, loads other tabs on demand and preserves visited panels", async () => {
+  it("opens Estúdio first, loads other tabs on demand and preserves visited panels", async () => {
     localStorage.setItem("crm.auth.token", "test-token");
     localStorage.setItem("crm.auth.user", storedUser(owner));
     mockSettings();
@@ -10149,7 +10149,7 @@ describe("settings tabs", () => {
     );
     expect(await screen.findByLabelText("Razão social")).toBeInTheDocument();
     expect(screen.getAllByRole("tab").map((tab) => tab.textContent)).toEqual([
-      "Clínica",
+      "Estúdio",
       "Usuários",
       "Filiais",
       "Abas do menu",
@@ -10162,7 +10162,7 @@ describe("settings tabs", () => {
       "Cadastros",
       "Serviços e salas",
     ]);
-    expect(screen.getByRole("tab", { name: "Clínica" })).toHaveAttribute(
+    expect(screen.getByRole("tab", { name: "Estúdio" })).toHaveAttribute(
       "aria-selected",
       "true",
     );
@@ -10194,7 +10194,7 @@ describe("settings tabs", () => {
         <App />
       </MemoryRouter>,
     );
-    const clinicTab = await screen.findByRole("tab", { name: "Clínica" });
+    const clinicTab = await screen.findByRole("tab", { name: "Estúdio" });
     clinicTab.focus();
     fireEvent.keyDown(clinicTab, { key: "ArrowRight" });
     const users = screen.getByRole("tab", { name: "Usuários" });
@@ -10267,7 +10267,7 @@ describe("settings tabs", () => {
         <App />
       </MemoryRouter>,
     );
-    await screen.findByRole("tab", { name: "Clínica" });
+    await screen.findByRole("tab", { name: "Estúdio" });
     expect(
       screen.queryByRole("button", { name: "Novo usuário" }),
     ).not.toBeInTheDocument();
@@ -10277,10 +10277,10 @@ describe("settings tabs", () => {
     expect(
       screen.getByRole("dialog", { name: "Novo usuário" }),
     ).toBeInTheDocument();
-    expect(screen.getByRole("tab", { name: "Clínica" })).toBeDisabled();
+    expect(screen.getByRole("tab", { name: "Estúdio" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Fechar" }));
     await waitFor(() =>
-      expect(screen.getByRole("tab", { name: "Clínica" })).toBeEnabled(),
+      expect(screen.getByRole("tab", { name: "Estúdio" })).toBeEnabled(),
     );
   });
 
@@ -10472,7 +10472,7 @@ describe("settings tabs", () => {
       status: 200,
       json: async () => ({ ...clinic, name: "Studio novo" }),
     } as Response);
-    await screen.findByText("Dados da clínica salvos.");
+    await screen.findByText("Dados do estúdio salvos.");
     await openSettingsSection("Usuários");
     fireEvent.click(
       await screen.findByRole("button", { name: "Redefinir senha" }),
@@ -10485,7 +10485,7 @@ describe("settings tabs", () => {
       within(dialog).getByLabelText("Nova senha").closest("form")!,
     );
     await screen.findByText("Senha de Maria Souza redefinida.");
-    await openSettingsSection("Dados da clínica");
+    await openSettingsSection("Dados do estúdio");
     expect(field).toHaveValue("Studio novo");
     expect(
       vi
@@ -10561,7 +10561,7 @@ describe("settings tabs", () => {
           <App />
         </MemoryRouter>,
       );
-      const toggle = await screen.findByRole("tab", { name: "Clínica" });
+      const toggle = await screen.findByRole("tab", { name: "Estúdio" });
       const name = await screen.findByLabelText("Nome");
       fireEvent.change(name, { target: { value } });
       return toggle;
@@ -11282,7 +11282,7 @@ describe("button variants", () => {
         <App />
       </MemoryRouter>,
     );
-    await openSettingsSection("Dados da clínica", "Feriados");
+    await openSettingsSection("Dados do estúdio", "Feriados");
     const section = await openSettingsSection("Usuários");
     await within(section).findByText("Maria Souza");
     expect(
@@ -11298,7 +11298,7 @@ describe("button variants", () => {
       }),
     ).toHaveClass("danger-button", "button-sm");
     // Salvar dos formulários de configuração: tamanho normal, no rodapé alinhado à direita (não estica no grid).
-    await openSettingsSection("Dados da clínica");
+    await openSettingsSection("Dados do estúdio");
     const save = await screen.findByRole("button", {
       name: "Salvar configurações",
     });
@@ -11421,7 +11421,7 @@ describe("screens without loose elements", () => {
       "Nova medição",
       "Novo objetivo",
       "Anexar arquivo",
-      "Novo alerta clínico",
+      "Novo alerta de saúde",
       "Novo modelo",
       "Encerrar tratamento",
       "Histórico de acessos",
@@ -13434,7 +13434,7 @@ describe("history page", () => {
     const { container } = open();
     expect(
       await screen.findByRole("heading", {
-        name: "Dados da clínica atualizados",
+        name: "Dados do estúdio atualizados",
       }),
     ).toBeInTheDocument();
     expect(screen.getByText(/Maria Souza ·/)).toBeInTheDocument();
@@ -13457,7 +13457,7 @@ describe("history page", () => {
     fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
     expect(
       await screen.findByRole("heading", {
-        name: "Dados da clínica atualizados",
+        name: "Dados do estúdio atualizados",
       }),
     ).toBeInTheDocument();
     expect(history).toHaveBeenNthCalledWith(2, undefined, {});
@@ -13474,21 +13474,21 @@ describe("history page", () => {
       });
     open();
     await screen.findByRole("heading", {
-      name: "Dados da clínica atualizados",
+      name: "Dados do estúdio atualizados",
     });
     fireEvent.click(screen.getByRole("button", { name: "Próxima" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Falha na próxima página",
     );
     expect(
-      screen.getByRole("heading", { name: "Dados da clínica atualizados" }),
+      screen.getByRole("heading", { name: "Dados do estúdio atualizados" }),
     ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Tentar novamente" }));
     expect(
       await screen.findByRole("heading", { name: "Usuário cadastrado" }),
     ).toBeInTheDocument();
     expect(
-      screen.queryByRole("heading", { name: "Dados da clínica atualizados" }),
+      screen.queryByRole("heading", { name: "Dados do estúdio atualizados" }),
     ).not.toBeInTheDocument();
     expect(history).toHaveBeenNthCalledWith(2, event.id, {});
     expect(history).toHaveBeenNthCalledWith(3, event.id, {});
@@ -13528,7 +13528,7 @@ describe("history page", () => {
     } as Response);
     open();
     await screen.findByRole("heading", {
-      name: "Dados da clínica atualizados",
+      name: "Dados do estúdio atualizados",
     });
     fresh = { ...fresh, modules: [], permissions: [] };
     fireEvent(window, new Event("focus"));
@@ -13538,7 +13538,7 @@ describe("history page", () => {
       ).not.toBeInTheDocument(),
     );
     expect(
-      screen.queryByRole("heading", { name: "Dados da clínica atualizados" }),
+      screen.queryByRole("heading", { name: "Dados do estúdio atualizados" }),
     ).not.toBeInTheDocument();
   });
   it("opens the readable summary and preserves all technical values in the details tab", async () => {
@@ -13573,7 +13573,7 @@ describe("history page", () => {
       name: "Resumo",
     });
     expect(
-      within(summaryPanel).getByText("Dados da clínica atualizados"),
+      within(summaryPanel).getByText("Dados do estúdio atualizados"),
     ).toBeInTheDocument();
     expect(
       within(summaryPanel).queryByText(event.action),
@@ -13667,7 +13667,7 @@ describe("history page", () => {
       .mockResolvedValue({ items: [event], nextCursor: event.id });
     open();
     await screen.findByRole("heading", {
-      name: "Dados da clínica atualizados",
+      name: "Dados do estúdio atualizados",
     });
     await screen.findByRole("option", { name: actor.name });
     fireEvent.change(screen.getByLabelText("Pesquisar"), {
@@ -13731,19 +13731,19 @@ describe("history page", () => {
       .mockResolvedValueOnce({ items: [event], nextCursor: event.id });
     open();
     await screen.findByRole("heading", {
-      name: "Dados da clínica atualizados",
+      name: "Dados do estúdio atualizados",
     });
     expect(screen.getByRole("button", { name: "Anterior" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Próxima" }));
     await screen.findByRole("heading", { name: "Usuário cadastrado" });
     expect(
-      screen.queryByRole("heading", { name: "Dados da clínica atualizados" }),
+      screen.queryByRole("heading", { name: "Dados do estúdio atualizados" }),
     ).not.toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("Página 2");
     expect(screen.getByRole("button", { name: "Próxima" })).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Anterior" }));
     await screen.findByRole("heading", {
-      name: "Dados da clínica atualizados",
+      name: "Dados do estúdio atualizados",
     });
     expect(
       screen.queryByRole("heading", { name: "Usuário cadastrado" }),

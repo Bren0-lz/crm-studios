@@ -1533,8 +1533,8 @@ filtros ficam no `dashboard-studios` (EN11–EN13 têm só a parte da API aqui).
 - **Escopo:** constante `PRODUCT_NAME` nos pontos listados no documento; selo "Demonstração"
   só no ambiente de demonstração; busca automática pelo nome antigo.
 - **Gate:** gate completo
-- **Pendente com o dono:** separar o nome do produto do nome do estúdio?
-- **Status:** BLOCKED
+- **Decisão do dono (28/11/2026):** o nome do produto é **"Organiza Studios"** (como já está no título da aba e no Manual MCP), não "Organiza Estúdios"; separar o nome do produto (fixo: login, menu, título da aba, autor das planilhas) do nome do estúdio (cadastrado em Configurações, usado em contratos, recibos e mensagens).
+- **Status:** DONE
 
 ### EN8 — Logo personalizado no login e favicon (8)
 
@@ -1549,8 +1549,8 @@ filtros ficam no `dashboard-studios` (EN11–EN13 têm só a parte da API aqui).
 - **Escopo:** só textos visíveis (sem renomear `clinic_id`/`clinics`); chaves de variáveis
   mantidas, rótulo "Nome do estúdio".
 - **Gate:** gate completo
-- **Pendente com o dono:** manter os termos clínicos do prontuário?
-- **Status:** BLOCKED
+- **Decisão do dono (28/11/2026):** trocar tudo — nenhum "clínica"/"clínico" visível, inclusive nos termos do prontuário ("equipe clínica", "medição clínica").
+- **Status:** DONE
 
 ### EN11 — Modalidade Pilates/Dança nos serviços (11, parte da API)
 
@@ -1565,8 +1565,8 @@ filtros ficam no `dashboard-studios` (EN11–EN13 têm só a parte da API aqui).
 - **Escopo:** `formatPaymentHistoryForWhatsApp` nos contratos; filtros e "Copiar" na aba
   Financeiro da ficha.
 - **Gate:** gate completo
-- **Pendente com o dono:** "Copiar" na ficha do CRM, no `dashboard-studios` ou nos dois?
-- **Status:** BLOCKED
+- **Decisão do dono (28/11/2026):** nos dois. Esta tarefa faz a parte do CRM (contratos + ficha); a parte do `dashboard-studios` fica pendente no outro repositório, usando `formatPaymentHistoryForWhatsApp` dos contratos.
+- **Status:** DONE
 
 ### EN13 — Relatório e backup do dashboard em Excel (13, parte da API)
 

@@ -115,7 +115,7 @@ export function EventModal({
             disabled={saving}
             onChange={(e) => update("startsAt", e.target.value)}
           />
-          <small className="field-hint">Fuso da clínica: {timezone}</small>
+          <small className="field-hint">Fuso do estúdio: {timezone}</small>
         </label>
         <label>
           Unidade

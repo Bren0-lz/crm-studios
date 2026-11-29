@@ -117,7 +117,7 @@ export function McpConnectorContent() {
         <>
           <p className="muted-copy">
             O conector só consulta os guias do manual do CRM para responder como
-            fazer cada tarefa. Ele não lê nem altera os dados da clínica.
+            fazer cada tarefa. Ele não lê nem altera os dados do estúdio.
           </p>
           {!status.enabled || !status.endpoint ? (
             <EmptyState

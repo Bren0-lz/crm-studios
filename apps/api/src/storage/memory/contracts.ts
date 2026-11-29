@@ -100,7 +100,7 @@ export function createContractsRepository(
 
     const settings = repositoryContext.clinicSettings;
     if (settings.id !== clinicId)
-      throw new DomainError("CLINIC_NOT_FOUND", "Clínica não encontrada.", 404);
+      throw new DomainError("CLINIC_NOT_FOUND", "Estúdio não encontrado.", 404);
     const values = documentTemplateValues({
       clinic: settings,
       ...(patient ? { patient } : {}),

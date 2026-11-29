@@ -99,7 +99,7 @@ export function ReportsPage() {
     <div className="reports-page">
       <PageHeader
         title="Relatórios gerenciais"
-        description="Acompanhe os resultados da clínica e os clientes no período que você escolher."
+        description="Acompanhe os resultados do estúdio e os clientes no período que você escolher."
       />
       {!tabs.length ? (
         <EmptyState

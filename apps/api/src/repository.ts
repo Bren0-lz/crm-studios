@@ -2309,7 +2309,7 @@ export function patientTagInUseError(name: string, patientCount: number) {
 export function lastAdminError() {
   return new DomainError(
     "LAST_ADMIN",
-    "A clínica precisa de pelo menos um admin ativo. Torne outro usuário admin antes.",
+    "O estúdio precisa de pelo menos um admin ativo. Torne outro usuário admin antes.",
     409,
   );
 }

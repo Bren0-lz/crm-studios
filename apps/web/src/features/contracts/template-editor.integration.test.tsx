@@ -83,7 +83,7 @@ describe("document template editor", () => {
     );
 
     fireEvent.change(name, { target: { value: "Termo de adesão" } });
-    setDocumentText(body, "Eu, , aceito os termos da clínica.");
+    setDocumentText(body, "Eu, , aceito os termos do estúdio.");
     expect(createTemplate).toBeEnabled();
     expect(within(form).queryByText(/Falta:/)).not.toBeInTheDocument();
     act(() => {
@@ -94,7 +94,7 @@ describe("document template editor", () => {
       within(fields).getByRole("button", { name: "Nome do cliente" }),
     );
     expect(body).toHaveTextContent(
-      "Eu, Nome do cliente, aceito os termos da clínica.",
+      "Eu, Nome do cliente, aceito os termos do estúdio.",
     );
     act(() => {
       documentEditor(body).commands.setTextSelection(
@@ -102,16 +102,16 @@ describe("document template editor", () => {
       );
     });
     fireEvent.click(
-      within(fields).getByRole("button", { name: "Nome da clínica" }),
+      within(fields).getByRole("button", { name: "Nome do estúdio" }),
     );
     expect(body).toHaveTextContent(
-      "Eu, Nome do cliente, aceito os termos da clínicaNome da clínica.",
+      "Eu, Nome do cliente, aceito os termos do estúdioNome do estúdio.",
     );
     const preview = within(form).getByRole("region", {
       name: "Prévia do documento final",
     });
     expect(preview).toHaveTextContent(
-      "Eu, Maria da Silva, aceito os termos da clínicaStudios Aryana.",
+      "Eu, Maria da Silva, aceito os termos do estúdioEstúdio Demonstração.",
     );
 
     const submit = within(form).getByRole("button", { name: "Criar modelo" });
@@ -132,7 +132,7 @@ describe("document template editor", () => {
     expect(created).toEqual([
       expect.objectContaining({
         name: "Termo de adesão",
-        body: "Eu, {{paciente_nome}}, aceito os termos da clínica{{clinica_nome}}.",
+        body: "Eu, {{paciente_nome}}, aceito os termos do estúdio{{clinica_nome}}.",
       }),
     ]);
   });
@@ -234,7 +234,7 @@ describe("document template editor", () => {
     );
     // O endereço não está cadastrado: a prévia avisa onde preencher.
     expect(preview).toHaveAccessibleDescription(
-      "Sem cadastro em Configurações › Clínica: Endereço da clínica. Sem esses dados, o contrato com este modelo não é emitido.",
+      "Sem cadastro em Configurações › Estúdio: Endereço do estúdio. Sem esses dados, o contrato com este modelo não é emitido.",
     );
     expect(
       screen.getByRole("button", { name: "Usar contrato padrão" }),

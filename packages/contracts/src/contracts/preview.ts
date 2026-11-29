@@ -102,5 +102,5 @@ export function documentClinicFieldsMessage(
     names.length > 1
       ? `${names.slice(0, -1).join(", ")} e ${names.at(-1)}`
       : (names[0] ?? "");
-  return `Cadastre ${list} da clínica em Configurações › Clínica antes de emitir este contrato.`;
+  return `Cadastre ${list} do estúdio em Configurações › Estúdio antes de emitir este contrato.`;
 }

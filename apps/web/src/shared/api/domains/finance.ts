@@ -294,13 +294,18 @@ export const financeApi = {
   /** `options`: `allBranches` na ficha do cliente (cobranças de todas as filiais). */
   financialSummary: (options?: RequestInit) =>
     request<FinancialSummary>("/finance/summary", options),
-  /** Uma página das contas a receber (filtros, situação e ordem no servidor). */
+  /**
+   * Uma página das contas a receber (filtros, situação e ordem no servidor). `options`:
+   * `allBranches` na ficha do cliente (cobranças de todas as filiais).
+   */
   receivablePage: (
     filter: ReceivablePageParams,
     page: { offset: number; limit: number },
+    options?: RequestInit,
   ) =>
     request<ListPage<Receivable>>(
       `/finance/receivables/page${receivablePageQuery(filter, page)}`,
+      options,
     ),
   /** Contagens dos chips das contas a receber, com os mesmos filtros da lista. */
   receivableCounts: (filter: ReceivablePageParams) =>

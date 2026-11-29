@@ -23,7 +23,7 @@ describe("settings workflows through real HTTP handlers", () => {
     fireEvent.change(input, {
       target: { files: [new File([bytes], "logo.png", { type: "image/png" })] },
     });
-    await screen.findByRole("img", { name: "Logotipo da clínica" });
+    await screen.findByRole("img", { name: "Logotipo do estúdio" });
     fireEvent.click(
       screen.getByRole("button", { name: "Salvar configurações" }),
     );

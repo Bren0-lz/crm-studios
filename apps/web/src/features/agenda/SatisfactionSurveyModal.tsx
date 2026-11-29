@@ -99,7 +99,7 @@ export function SatisfactionSurveyModal({
         <form className="form-grid" onSubmit={(event) => void save(event)}>
           <fieldset className="span-2 form-fieldset" disabled={saving}>
             <legend>
-              De 0 a 10, quanto recomendaria a clínica a um amigo?
+              De 0 a 10, quanto recomendaria o estúdio a um amigo?
             </legend>
             <div className="tag-filter-list">
               {Array.from({ length: 11 }, (_, value) => (

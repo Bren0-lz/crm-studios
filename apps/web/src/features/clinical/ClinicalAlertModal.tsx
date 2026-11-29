@@ -52,8 +52,8 @@ export function ClinicalAlertModal({
 
   return (
     <Modal
-      title="Novo alerta clínico"
-      subtitle="Fica fixado no topo do prontuário para toda a equipe clínica."
+      title="Novo alerta de saúde"
+      subtitle="Fica fixado no topo do prontuário para toda a equipe de atendimento."
       busy={saving}
       dirty={dirty}
       onClose={onClose}

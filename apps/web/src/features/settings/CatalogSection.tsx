@@ -14,10 +14,10 @@ import { LoadingBlock } from "../../shared/components/LoadingBlock";
 
 const kindHints: Partial<Record<ClinicCatalogKind, string>> = {
   product_category: "Agrupam os produtos do estoque.",
-  product_brand: "Fabricantes dos produtos vendidos ou usados na clínica.",
+  product_brand: "Fabricantes dos produtos vendidos ou usados no estúdio.",
   muscle_group: "Usados nos exercícios e treinos.",
   lead_source: "De onde vêm os contatos comerciais.",
-  lead_channel: "Como o contato chegou à clínica.",
+  lead_channel: "Como o contato chegou ao estúdio.",
   lead_lost_reason: "Por que um contato não virou cliente.",
 };
 

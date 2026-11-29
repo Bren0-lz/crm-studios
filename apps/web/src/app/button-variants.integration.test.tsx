@@ -170,7 +170,7 @@ describe("button variants", () => {
         <App />
       </MemoryRouter>,
     );
-    await openSettingsSection("Dados da clínica", "Feriados");
+    await openSettingsSection("Dados do estúdio", "Feriados");
     const section = await openSettingsSection("Usuários");
     await within(section).findByText("Maria Souza");
     expect(
@@ -186,7 +186,7 @@ describe("button variants", () => {
       }),
     ).toHaveClass("danger-button", "button-sm");
     // Salvar dos formulários de configuração: tamanho normal, no rodapé alinhado à direita (não estica no grid).
-    await openSettingsSection("Dados da clínica");
+    await openSettingsSection("Dados do estúdio");
     const save = await screen.findByRole("button", {
       name: "Salvar configurações",
     });

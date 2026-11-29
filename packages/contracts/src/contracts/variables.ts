@@ -55,26 +55,30 @@ export const documentTemplateVariables = [
     example: "01/11/2026",
   },
   { key: "data_emissao", label: "Data de hoje", example: "17/10/2026" },
-  { key: "clinica_nome", label: "Nome da clínica", example: "Studios Aryana" },
+  {
+    key: "clinica_nome",
+    label: "Nome do estúdio",
+    example: "Estúdio Demonstração",
+  },
   {
     key: "clinica_razao_social",
     label: "Razão social",
-    example: "Studios Aryana Ltda.",
+    example: "Estúdio Demonstração Ltda.",
   },
   { key: "clinica_cnpj", label: "CNPJ", example: "11.222.333/0001-81" },
   {
     key: "clinica_endereco",
-    label: "Endereço da clínica",
+    label: "Endereço do estúdio",
     example: "Av. Brasil, 500, sala 12, Campinas/SP",
   },
   {
     key: "clinica_telefone",
-    label: "Telefone da clínica",
+    label: "Telefone do estúdio",
     example: "(19) 99999-0000",
   },
   {
     key: "clinica_email",
-    label: "E-mail da clínica",
+    label: "E-mail do estúdio",
     example: "contato@organizastudios.com",
   },
 ] as const;

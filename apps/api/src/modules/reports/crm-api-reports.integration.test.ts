@@ -97,7 +97,7 @@ describe("CRM API", () => {
     await salesWorkbook.xlsx.load(
       salesXlsx.rawPayload as unknown as ExcelJS.Buffer,
     );
-    expect(salesWorkbook.creator).toBe("Studios Aryana");
+    expect(salesWorkbook.creator).toBe("Organiza Studios");
     const deniedSales = await app.inject({
       method: "GET",
       url: `/reports/sales?month=${month}`,

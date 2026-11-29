@@ -119,12 +119,12 @@ describe("prontuário por cliente", () => {
     const { patient } = await clientWithHistory();
     open(`/prontuarios?cliente=${patient.id}`);
     fireEvent.click(await screen.findByRole("button", { name: "Alerta" }));
-    const dialog = screen.getByRole("dialog", { name: "Novo alerta clínico" });
+    const dialog = screen.getByRole("dialog", { name: "Novo alerta de saúde" });
     fireEvent.click(within(dialog).getByRole("radio", { name: /Crítico/ }));
     change("Alerta", "Marcapasso: sem eletroterapia.", dialog);
-    await save("Novo alerta clínico", "Fixar alerta");
+    await save("Novo alerta de saúde", "Fixar alerta");
 
-    const alerts = screen.getByRole("list", { name: "Alertas clínicos" });
+    const alerts = screen.getByRole("list", { name: "Alertas de saúde" });
     expect(
       await within(alerts).findByText("Marcapasso: sem eletroterapia."),
     ).toBeInTheDocument();

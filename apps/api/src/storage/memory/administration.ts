@@ -557,7 +557,7 @@ export function createAdministrationRepository(
       if (clinicId !== repositoryContext.clinicSettings.id)
         throw new DomainError(
           "CLINIC_NOT_FOUND",
-          "Clínica não encontrada.",
+          "Estúdio não encontrado.",
           404,
         );
       Object.assign(repositoryContext.clinicSettings, input, {

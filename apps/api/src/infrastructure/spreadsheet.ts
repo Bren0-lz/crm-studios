@@ -1,4 +1,4 @@
-import { splitPhone } from "@crm/contracts";
+import { PRODUCT_NAME, splitPhone } from "@crm/contracts";
 import ExcelJS from "exceljs";
 import { DomainError } from "../repository.js";
 
@@ -47,7 +47,7 @@ const numeric = new Set<SheetColumnKind>([
 
 export function createWorkbook(createdAt = new Date()) {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Studios Aryana";
+  workbook.creator = PRODUCT_NAME;
   workbook.created = createdAt;
   return workbook;
 }

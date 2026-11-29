@@ -94,7 +94,7 @@ export function buildReminderCandidates(
           patient,
           kind: "satisfaction_followup",
           key,
-          body: `Olá, ${patientFirstName(patient.fullName)}. Como foi sua experiência com a clínica? De 0 a 10, qual a chance de nos recomendar? A equipe registrará sua resposta.`,
+          body: `Olá, ${patientFirstName(patient.fullName)}. Como foi sua experiência com o estúdio? De 0 a 10, qual a chance de nos recomendar? A equipe registrará sua resposta.`,
         });
     }
   }
@@ -113,7 +113,7 @@ export function buildReminderCandidates(
         key: `receivable:${invoice.id}:whatsapp`,
         legacyKey: `payment_reminder:${invoice.id}:whatsapp`,
         receivableId: invoice.id,
-        body: `Olá, ${patientFirstName(patient.fullName)}. Identificamos uma parcela com vencimento em ${dateLabel(invoice.dueDate)}. Fale com a clínica se precisar de ajuda.`,
+        body: `Olá, ${patientFirstName(patient.fullName)}. Identificamos uma parcela com vencimento em ${dateLabel(invoice.dueDate)}. Fale com o estúdio se precisar de ajuda.`,
       });
     }
   if (options.birthdays)

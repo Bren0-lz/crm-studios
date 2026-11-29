@@ -244,7 +244,7 @@ export function registerTelegramRoutes(context: RouteContext) {
     if (!settings.linkRoles.includes(role))
       throw new DomainError(
         "TELEGRAM_LINK_FORBIDDEN",
-        "Seu perfil não pode vincular o Telegram. Fale com o admin da clínica.",
+        "Seu perfil não pode vincular o Telegram. Fale com o admin do estúdio.",
         403,
       );
     return reply.status(201).send(await telegram.createLinkCode(clinicId, sub));

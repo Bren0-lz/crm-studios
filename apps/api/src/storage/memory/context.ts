@@ -468,8 +468,8 @@ export class MemoryRepositoryContext {
 
   readonly clinicSettings: ClinicSettings = {
     id: CLINIC_ID,
-    name: "Studios Aryana",
-    legalName: "Studios Aryana Ltda.",
+    name: "Estúdio Demonstração",
+    legalName: "Estúdio Demonstração Ltda.",
     taxId: "",
     phone: "",
     email: "",
@@ -561,7 +561,7 @@ export class MemoryRepositoryContext {
     {
       id: "f1000000-0000-4000-8000-000000000002",
       clinicId: CLINIC_ID,
-      name: "Materiais clínicos",
+      name: "Materiais de atendimento",
       kind: "expense",
       active: true,
     },
@@ -577,7 +577,7 @@ export class MemoryRepositoryContext {
     {
       id: "f2000000-0000-4000-8000-000000000002",
       clinicId: CLINIC_ID,
-      name: "Operação clínica",
+      name: "Operação do estúdio",
       active: true,
     },
   ];
@@ -1501,7 +1501,7 @@ export class MemoryRepositoryContext {
     )
       throw new DomainError(
         "PLAN_TEMPLATE_SERVICE_NOT_FOUND",
-        "Serviço ativo não encontrado nesta clínica.",
+        "Serviço ativo não encontrado neste estúdio.",
         404,
       );
   }

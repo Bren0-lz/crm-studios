@@ -24,6 +24,8 @@ export interface BuildAppOptions {
    * `TELEGRAM_BOT_TOKEN` (sem a variável, desligada). Os testes injetam um cliente falso.
    */
   telegram?: TelegramIntegration | null;
+  /** Ambiente de demonstração (selo "Demonstração" na tela). Padrão: `SEED_DEMO_DATA`. */
+  demoMode?: boolean;
 }
 
 declare module "@fastify/jwt" {

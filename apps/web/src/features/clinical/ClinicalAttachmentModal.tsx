@@ -71,7 +71,7 @@ export function ClinicalAttachmentModal({
     }
   }
   const prompt = useUnsavedChangesPrompt({
-    section: "Anexo clínico",
+    section: "Anexo do prontuário",
     dirty: Boolean(file || notes),
     busy: loading || recording,
     save,
@@ -90,7 +90,7 @@ export function ClinicalAttachmentModal({
   return (
     <>
       <Modal
-        title="Novo anexo clínico"
+        title="Novo anexo do prontuário"
         subtitle="PDF, Word e imagens de até 5 MB. Áudios de até 15 minutos e 16 MB."
         busy={loading || recording || Boolean(prompt.modal)}
         onClose={close}

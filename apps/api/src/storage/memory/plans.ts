@@ -304,7 +304,7 @@ export function createPlansRepository(
       if (!template)
         throw new DomainError(
           "PLAN_TEMPLATE_NOT_FOUND",
-          "Selecione um plano ativo cadastrado nesta clínica.",
+          "Selecione um plano ativo cadastrado neste estúdio.",
           404,
         );
       validatePlanComposition(

@@ -95,12 +95,12 @@ export const historyActions: {
   {
     action: "clinical.resource_saved",
     module: "clinical",
-    label: "Registro clínico salvo",
+    label: "Registro do prontuário salvo",
   },
   {
     action: "clinical.resource_finalized",
     module: "clinical",
-    label: "Registro clínico finalizado",
+    label: "Registro do prontuário finalizado",
   },
   {
     action: "message_template.saved",
@@ -346,7 +346,7 @@ export const historyActions: {
   {
     action: "clinic.updated",
     module: "settings",
-    label: "Dados da clínica atualizados",
+    label: "Dados do estúdio atualizados",
   },
   {
     action: "clinic.auto_finalization_updated",
@@ -451,9 +451,9 @@ export const historyActions: {
       label: [
         "Prontuário consultado",
         "Prontuário exportado",
-        "Anexo clínico enviado",
-        "Anexo clínico baixado",
-        "Adendo clínico registrado",
+        "Anexo do prontuário enviado",
+        "Anexo do prontuário baixado",
+        "Adendo ao prontuário registrado",
       ][index]!,
     }),
   ),
@@ -551,17 +551,17 @@ export const historyActions: {
   {
     action: "clinical.attachment_created",
     module: "clinical",
-    label: "Anexo clínico registrado",
+    label: "Anexo do prontuário registrado",
   },
   {
     action: "clinical.addendum_created",
     module: "clinical",
-    label: "Adendo clínico registrado",
+    label: "Adendo ao prontuário registrado",
   },
   {
     action: "clinical.alert_created",
     module: "clinical",
-    label: "Alerta clínico registrado",
+    label: "Alerta de saúde registrado",
   },
   {
     action: "clinical.template_created",
@@ -571,7 +571,7 @@ export const historyActions: {
   {
     action: "clinical.assessment_created",
     module: "clinical",
-    label: "Avaliação clínica registrada",
+    label: "Avaliação física registrada",
   },
   {
     action: "clinical.goal_created",
@@ -581,12 +581,12 @@ export const historyActions: {
   {
     action: "clinical.measurement_created",
     module: "clinical",
-    label: "Medida clínica registrada",
+    label: "Medida física registrada",
   },
   {
     action: "clinical.closure_created",
     module: "clinical",
-    label: "Encerramento clínico registrado",
+    label: "Encerramento do tratamento registrado",
   },
   {
     action: "finance.renegotiated",
@@ -838,22 +838,22 @@ export const historyActions: {
   {
     action: "clinical_attachments.updated",
     module: "clinical",
-    label: "Registro atualizado: Anexo clínico",
+    label: "Registro atualizado: Anexo do prontuário",
   },
   {
     action: "clinical_attachments.deleted",
     module: "clinical",
-    label: "Registro excluído: Anexo clínico",
+    label: "Registro excluído: Anexo do prontuário",
   },
   {
     action: "clinical_addenda.updated",
     module: "clinical",
-    label: "Registro atualizado: Adendo clínico",
+    label: "Registro atualizado: Adendo ao prontuário",
   },
   {
     action: "clinical_addenda.deleted",
     module: "clinical",
-    label: "Registro excluído: Adendo clínico",
+    label: "Registro excluído: Adendo ao prontuário",
   },
   {
     action: "assessment_templates.updated",
@@ -868,12 +868,12 @@ export const historyActions: {
   {
     action: "clinical_assessments.updated",
     module: "clinical",
-    label: "Registro atualizado: Avaliação clínica",
+    label: "Registro atualizado: Avaliação física",
   },
   {
     action: "clinical_assessments.deleted",
     module: "clinical",
-    label: "Registro excluído: Avaliação clínica",
+    label: "Registro excluído: Avaliação física",
   },
   {
     action: "therapeutic_goals.updated",
@@ -888,22 +888,22 @@ export const historyActions: {
   {
     action: "clinical_measurements.updated",
     module: "clinical",
-    label: "Registro atualizado: Medida clínica",
+    label: "Registro atualizado: Medida física",
   },
   {
     action: "clinical_measurements.deleted",
     module: "clinical",
-    label: "Registro excluído: Medida clínica",
+    label: "Registro excluído: Medida física",
   },
   {
     action: "treatment_closures.updated",
     module: "clinical",
-    label: "Registro atualizado: Encerramento clínico",
+    label: "Registro atualizado: Encerramento do tratamento",
   },
   {
     action: "treatment_closures.deleted",
     module: "clinical",
-    label: "Registro excluído: Encerramento clínico",
+    label: "Registro excluído: Encerramento do tratamento",
   },
   {
     action: "receivable_renegotiations.updated",

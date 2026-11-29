@@ -2012,7 +2012,7 @@ describe("application shell", () => {
       ).closest("section")!;
       expect(
         within(section).getByText(
-          /Despesas da clínica por situação e vencimento/,
+          /Despesas do estúdio por situação e vencimento/,
         ),
       ).toBeInTheDocument();
 

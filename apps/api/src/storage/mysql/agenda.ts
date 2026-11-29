@@ -608,7 +608,7 @@ export function createAgendaRepository(
             if (linked.rowCount)
               throw new DomainError(
                 "APPOINTMENT_PATIENT_LOCKED",
-                "Este atendimento já possui registros financeiros ou clínicos: o cliente não pode ser alterado.",
+                "Este atendimento já possui registros financeiros ou de prontuário: o cliente não pode ser alterado.",
                 409,
               );
           }

@@ -194,7 +194,7 @@ export function FinanceClassificationPanel({
           (entries.length === 0 ? (
             <EmptyState
               title="Nenhum lançamento"
-              copy="As receitas e despesas da clínica aparecem aqui para classificar."
+              copy="As receitas e despesas do estúdio aparecem aqui para classificar."
             />
           ) : (
             <>

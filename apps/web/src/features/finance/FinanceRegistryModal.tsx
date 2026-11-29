@@ -26,7 +26,7 @@ export function FinanceRegistryModal({
       subtitle="Cadastros do Financeiro"
       effect={
         isCategory
-          ? "A categoria passa a aparecer na lista ao lançar uma despesa, para agrupar os gastos da clínica."
+          ? "A categoria passa a aparecer na lista ao lançar uma despesa, para agrupar os gastos do estúdio."
           : "O centro de custo passa a aparecer na lista ao lançar uma despesa, para separar os gastos por área."
       }
       confirmLabel="Salvar"

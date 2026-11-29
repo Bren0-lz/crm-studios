@@ -8,7 +8,7 @@ import {
 describe("rótulos das permissões das chaves de API (INT4)", () => {
   it("nomeia cada escopo pelo alcance real, não só por 'vendas'", () => {
     expect(integrationScopeLabels).toEqual({
-      "sales:read": "Consultar dados da clínica",
+      "sales:read": "Consultar dados do estúdio",
       "sales:write": "Cadastrar e alterar leads e vendas",
     });
   });

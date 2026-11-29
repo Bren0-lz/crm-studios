@@ -1,8 +1,9 @@
-import type {
-  AppointmentStatus,
-  CampaignReport,
-  CampaignReportMessage,
-  CampaignReportRow,
+import {
+  type AppointmentStatus,
+  type CampaignReport,
+  type CampaignReportMessage,
+  type CampaignReportRow,
+  PRODUCT_NAME,
 } from "@crm/contracts";
 import ExcelJS from "exceljs";
 import { dateFormat, heading } from "./sales-workbook.js";
@@ -140,7 +141,7 @@ export async function campaignReportToXlsx(
   messages: CampaignReportMessage[],
 ): Promise<Buffer> {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Studios Aryana";
+  workbook.creator = PRODUCT_NAME;
   workbook.created = new Date(report.generatedAt);
 
   const used = new Set(["resumo", "campanhas", "mensagens", "history"]);
