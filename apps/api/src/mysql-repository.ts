@@ -39,6 +39,7 @@ import { createPatientsRepository } from "./storage/mysql/patients.js";
 import { createPatientPageRepository } from "./storage/mysql/patient-page.js";
 import { createReceivablePageRepository } from "./storage/mysql/receivable-page.js";
 import { createPayablePageRepository } from "./storage/mysql/payable-page.js";
+import { createSalesPageRepository } from "./storage/mysql/sales-page.js";
 import { createPlansRepository } from "./storage/mysql/plans.js";
 import { createRelationshipRepository } from "./storage/mysql/relationship.js";
 import { createReportsRepository } from "./storage/mysql/reports.js";
@@ -411,6 +412,11 @@ export class MysqlClinicRepository implements ClinicRepository {
     this.createService = this.administration.createService;
     this.setAdminUserCommission = this.finance.setAdminUserCommission;
     this.getInventoryWorkspace = this.finance.getInventoryWorkspace;
+    const salesPage = createSalesPageRepository(this.context);
+    this.listInventoryProducts = salesPage.listInventoryProducts;
+    this.listSalesHistoryPage = salesPage.listSalesHistoryPage;
+    this.summarizeSalesHistory = salesPage.summarizeSalesHistory;
+    this.summarizeProductSales = salesPage.summarizeProductSales;
     this.createProduct = this.finance.createProduct;
     this.createStockMovement = this.finance.createStockMovement;
     this.openPatientTab = this.finance.openPatientTab;
@@ -744,6 +750,11 @@ export class MysqlClinicRepository implements ClinicRepository {
   readonly getInventoryWorkspace: ReturnType<
     typeof createFinanceRepository
   >["getInventoryWorkspace"];
+
+  readonly listInventoryProducts: ClinicRepository["listInventoryProducts"];
+  readonly listSalesHistoryPage: ClinicRepository["listSalesHistoryPage"];
+  readonly summarizeSalesHistory: ClinicRepository["summarizeSalesHistory"];
+  readonly summarizeProductSales: ClinicRepository["summarizeProductSales"];
 
   readonly createProduct: ReturnType<
     typeof createFinanceRepository

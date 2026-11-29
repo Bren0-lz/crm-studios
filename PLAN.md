@@ -2373,7 +2373,7 @@ o pior é `/notifications`, chamado em toda página.
   `supplier-order-draft`) passam a endpoints próprios; `tabs` sai do workspace se não sobrar
   dependente (conferir a API externa).
 - **Gate:** gate completo + `npm run test:mysql`
-- **Status:** TODO
+- **Status:** DONE
 
 ### PG8 — A finalizar e Lista de espera paginadas
 

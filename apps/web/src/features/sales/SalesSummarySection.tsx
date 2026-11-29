@@ -1,7 +1,7 @@
-import type { ClinicCatalogEntry, InventoryWorkspace } from "@crm/contracts";
+import type { ClinicCatalogEntry, ProductSalesSummary } from "@crm/contracts";
 import { BarChart3 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { api } from "../../api";
+import { allBranches, api } from "../../api";
 import { EmptyState } from "../../shared/components/EmptyState";
 import { ErrorBanner } from "../../shared/components/ErrorBanner";
 import { LoadingBlock } from "../../shared/components/LoadingBlock";
@@ -12,7 +12,6 @@ import {
   soldItemLines,
   soldItemOptions,
   soldItemsViewLabels,
-  summarizeProductSales,
   type SalesPeriod,
   type SoldItemsFilter,
   type SoldItemsView,
@@ -23,12 +22,20 @@ type PeriodChoice = "current" | "previous" | "custom";
 const periodDate = (iso: string) =>
   iso ? shortDate.format(new Date(`${iso}T12:00:00`)) : "…";
 
-/** Sub-aba "Resumo": indicadores, produtos mais vendidos e ranking por tipo e tamanho. */
-export function SalesSummarySection({
-  workspace,
-}: {
-  workspace: InventoryWorkspace;
-}) {
+const emptySummary: ProductSalesSummary = {
+  totalInCents: 0,
+  salesCount: 0,
+  itemsCount: 0,
+  averageTicketInCents: 0,
+  topProducts: [],
+  soldItems: [],
+};
+
+/**
+ * Sub-aba "Resumo": indicadores, produtos mais vendidos e ranking por tipo e tamanho, agregados
+ * no servidor (`GET /sales/summary`) para o período escolhido.
+ */
+export function SalesSummarySection({ version }: { version?: unknown }) {
   const [choice, setChoice] = useState<PeriodChoice>("current");
   const [custom, setCustom] = useState<SalesPeriod>(() => monthPeriod());
   const period =
@@ -37,7 +44,35 @@ export function SalesSummarySection({
       : choice === "previous"
         ? monthPeriod(new Date(), -1)
         : custom;
-  const summary = summarizeProductSales(workspace.tabs, period);
+  const [loaded, setLoaded] = useState<{
+    key: string;
+    summary?: ProductSalesSummary;
+    error?: string;
+  } | null>(null);
+  // Datas incompletas no período personalizado: sem consulta até preencher.
+  const complete = Boolean(period.from && period.to);
+  // Período (e versão dos dados) da consulta; `version` comparada pelo conteúdo.
+  const summaryKey = JSON.stringify([period, version ?? null]);
+  useEffect(() => {
+    if (!complete) return;
+    let active = true;
+    const [query] = JSON.parse(summaryKey) as [SalesPeriod];
+    api.productSalesSummary(query, allBranches).then(
+      (result) => {
+        if (active) setLoaded({ key: summaryKey, summary: result });
+      },
+      (cause: Error) => {
+        if (active) setLoaded({ key: summaryKey, error: cause.message });
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [summaryKey, complete]);
+  const loading = complete && loaded?.key !== summaryKey && !loaded?.summary;
+  const summaryError =
+    complete && loaded?.key === summaryKey ? (loaded.error ?? "") : "";
+  const summary = (complete && loaded?.summary) || emptySummary;
   const money = (cents: number) => currency.format(cents / 100);
   const share = (cents: number) =>
     summary.totalInCents ? Math.round((cents / summary.totalInCents) * 100) : 0;
@@ -65,12 +100,7 @@ export function SalesSummarySection({
       alive = false;
     };
   }, []);
-  const lines = soldItemLines(
-    workspace.tabs,
-    period,
-    workspace.products,
-    categories ?? [],
-  );
+  const lines = soldItemLines(summary.soldItems, categories ?? []);
   const ranking = rankSoldItems(lines, view, filter);
   const typeOptions = soldItemOptions(lines, "type");
   const sizeOptions = soldItemOptions(lines, "size");
@@ -124,24 +154,35 @@ export function SalesSummarySection({
             )}
           </div>
         </div>
-        <div className="metric-grid finance-metrics sales-metrics sales-summary-metrics">
-          <article className="metric-card accent">
-            <span>Total vendido</span>
-            <strong>{money(summary.totalInCents)}</strong>
-          </article>
-          <article className="metric-card">
-            <span>Vendas</span>
-            <strong>{summary.salesCount}</strong>
-          </article>
-          <article className="metric-card">
-            <span>Itens vendidos</span>
-            <strong>{summary.itemsCount}</strong>
-          </article>
-          <article className="metric-card">
-            <span>Ticket médio</span>
-            <strong>{money(summary.averageTicketInCents)}</strong>
-          </article>
-        </div>
+        {summaryError && (
+          <div className="sales-ranking-body">
+            <ErrorBanner error={summaryError} />
+          </div>
+        )}
+        {loading ? (
+          <div className="sales-ranking-body">
+            <LoadingBlock />
+          </div>
+        ) : (
+          <div className="metric-grid finance-metrics sales-metrics sales-summary-metrics">
+            <article className="metric-card accent">
+              <span>Total vendido</span>
+              <strong>{money(summary.totalInCents)}</strong>
+            </article>
+            <article className="metric-card">
+              <span>Vendas</span>
+              <strong>{summary.salesCount}</strong>
+            </article>
+            <article className="metric-card">
+              <span>Itens vendidos</span>
+              <strong>{summary.itemsCount}</strong>
+            </article>
+            <article className="metric-card">
+              <span>Ticket médio</span>
+              <strong>{money(summary.averageTicketInCents)}</strong>
+            </article>
+          </div>
+        )}
       </section>
       <section className="panel" aria-label="Produtos mais vendidos">
         <div className="panel-head">
@@ -155,7 +196,11 @@ export function SalesSummarySection({
             )}
           </div>
         </div>
-        {!productCount ? (
+        {loading ? (
+          <div className="sales-ranking-body">
+            <LoadingBlock />
+          </div>
+        ) : !productCount ? (
           <EmptyState
             icon={BarChart3}
             title="Sem vendas no período"
@@ -279,7 +324,7 @@ export function SalesSummarySection({
             <ErrorBanner error={categoriesError} />
           </div>
         )}
-        {!categories ? (
+        {!categories || loading ? (
           <div className="sales-ranking-body">
             <LoadingBlock />
           </div>

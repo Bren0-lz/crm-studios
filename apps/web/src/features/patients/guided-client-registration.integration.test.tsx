@@ -262,8 +262,7 @@ describe("guided client registration", () => {
     const base = vi.mocked(fetch).getMockImplementation()!;
     vi.mocked(fetch).mockImplementation(async (input, init) => {
       const url = String(input);
-      if (url.includes("/inventory/workspace"))
-        return jsonResponse({ products: [bottle], movements: [] });
+      if (url.includes("/inventory/products")) return jsonResponse([bottle]);
       if (init?.method === "POST" && url.endsWith("/product-sales")) {
         sales.push(JSON.parse(String(init.body)) as Record<string, unknown>);
         return jsonResponse({ totalInCents: 5_000 }, 201);
@@ -1373,8 +1372,7 @@ describe("guided client registration", () => {
       const base = vi.mocked(fetch).getMockImplementation()!;
       vi.mocked(fetch).mockImplementation(async (input, init) => {
         const url = String(input);
-        if (url.includes("/inventory/workspace"))
-          return jsonResponse({ products: [bottle], movements: [] });
+        if (url.includes("/inventory/products")) return jsonResponse([bottle]);
         if (init?.method === "POST" && url.endsWith("/product-sales")) {
           sales.push(JSON.parse(String(init.body)) as Record<string, unknown>);
           return jsonResponse({ totalInCents: 8_100 }, 201);

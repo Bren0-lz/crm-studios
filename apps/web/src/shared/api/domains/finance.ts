@@ -87,6 +87,9 @@ import type {
 import type {
   CommissionListItem,
   ListPage,
+  ProductSalesSummary,
+  SalesHistorySummary,
+  SalesSummaryQuery,
   PayableListSummary,
   ReceivableCounts,
 } from "@crm/contracts";
@@ -100,6 +103,7 @@ import {
   receivablePageQuery,
   type ReceivablePageParams,
 } from "../receivable-page";
+import { salesHistoryQuery, type SalesHistoryParams } from "../sales-page";
 import { request, requestBlob } from "../transport";
 
 const proofPath: Record<PaymentProofEntity, string> = {
@@ -167,6 +171,31 @@ export const financeApi = {
   /** `options`: `allBranches` na ficha do cliente (comandas de todas as filiais). */
   inventoryWorkspace: (options?: RequestInit) =>
     request<InventoryWorkspace>("/inventory/workspace", options),
+  /** Só os produtos (sem movimentos nem comandas): cadastro guiado e pedido ao fornecedor. */
+  inventoryProducts: (options?: RequestInit) =>
+    request<Product[]>("/inventory/products", options),
+  /** Uma página de "Vendas realizadas" (período, busca e filtros no servidor). */
+  salesHistoryPage: (
+    filter: SalesHistoryParams,
+    page: { offset: number; limit: number },
+    options?: RequestInit,
+  ) =>
+    request<ListPage<PatientTab>>(
+      `/sales/history/page${salesHistoryQuery(filter, page)}`,
+      options,
+    ),
+  /** Contagens, total e opções dos filtros de "Vendas realizadas". */
+  salesHistorySummary: (filter: SalesHistoryParams, options?: RequestInit) =>
+    request<SalesHistorySummary>(
+      `/sales/history/summary${salesHistoryQuery(filter)}`,
+      options,
+    ),
+  /** Resumo de vendas do período (aba "Resumo"). */
+  productSalesSummary: (period: SalesSummaryQuery, options?: RequestInit) =>
+    request<ProductSalesSummary>(
+      `/sales/summary${salesHistoryQuery(period)}`,
+      options,
+    ),
   createProduct: (input: ProductInput) =>
     request<Product>("/inventory/products", {
       method: "POST",

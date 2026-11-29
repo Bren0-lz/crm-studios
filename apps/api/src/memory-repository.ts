@@ -40,6 +40,7 @@ import { createPatientsRepository } from "./storage/memory/patients.js";
 import { createPatientPageRepository } from "./storage/memory/patient-page.js";
 import { createReceivablePageRepository } from "./storage/memory/receivable-page.js";
 import { createPayablePageRepository } from "./storage/memory/payable-page.js";
+import { createSalesPageRepository } from "./storage/memory/sales-page.js";
 import { createPlansRepository } from "./storage/memory/plans.js";
 import { createRelationshipRepository } from "./storage/memory/relationship.js";
 import { createReportsRepository } from "./storage/memory/reports.js";
@@ -412,6 +413,11 @@ export class MemoryClinicRepository implements ClinicRepository {
     this.createService = this.administration.createService;
     this.setAdminUserCommission = this.finance.setAdminUserCommission;
     this.getInventoryWorkspace = this.finance.getInventoryWorkspace;
+    const salesPage = createSalesPageRepository(this.context);
+    this.listInventoryProducts = salesPage.listInventoryProducts;
+    this.listSalesHistoryPage = salesPage.listSalesHistoryPage;
+    this.summarizeSalesHistory = salesPage.summarizeSalesHistory;
+    this.summarizeProductSales = salesPage.summarizeProductSales;
     this.createProduct = this.finance.createProduct;
     this.createStockMovement = this.finance.createStockMovement;
     this.openPatientTab = this.finance.openPatientTab;
@@ -762,6 +768,11 @@ export class MemoryClinicRepository implements ClinicRepository {
   readonly getInventoryWorkspace: ReturnType<
     typeof createFinanceRepository
   >["getInventoryWorkspace"];
+
+  readonly listInventoryProducts: ClinicRepository["listInventoryProducts"];
+  readonly listSalesHistoryPage: ClinicRepository["listSalesHistoryPage"];
+  readonly summarizeSalesHistory: ClinicRepository["summarizeSalesHistory"];
+  readonly summarizeProductSales: ClinicRepository["summarizeProductSales"];
 
   readonly createProduct: ReturnType<
     typeof createFinanceRepository

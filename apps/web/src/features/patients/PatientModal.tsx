@@ -388,10 +388,8 @@ export function PatientModal({
     if (productsRequested.current) return;
     productsRequested.current = true;
     api
-      .inventoryWorkspace()
-      .then((workspace) =>
-        setProducts(workspace.products.filter((item) => item.active)),
-      )
+      .inventoryProducts()
+      .then((items) => setProducts(items.filter((item) => item.active)))
       .catch((cause: Error) => setProductsError(cause.message));
   }
   // Chave Pix da clínica para a cobrança do plano vendido no cadastro; `null` enquanto carrega.

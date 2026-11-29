@@ -102,7 +102,8 @@ export function SaleDetailsModal({
 }: {
   sale: PatientTab;
   onClose: () => void;
-  onChanged: () => Promise<void>;
+  /** Venda cancelada: recebe a venda atualizada devolvida pela API. */
+  onChanged: (sale: PatientTab) => Promise<void>;
 }) {
   const { can } = useAuthorization();
   const [confirming, setConfirming] = useState(false);
@@ -242,13 +243,13 @@ export function SaleDetailsModal({
             setError("");
             setNotice("");
             const refundPayment = Boolean(paid) && canRefund && refund;
-            await api.cancelPatientTab(sale.id, {
+            const cancelled = await api.cancelPatientTab(sale.id, {
               refundPayment,
               reason: reason.trim(),
             });
             setConfirming(false);
             try {
-              await onChanged();
+              await onChanged(cancelled);
               setNotice(
                 refundPayment
                   ? "Venda cancelada; pagamento estornado e estoque restituído."

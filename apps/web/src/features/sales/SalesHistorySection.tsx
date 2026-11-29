@@ -1,21 +1,24 @@
-import type { InventoryWorkspace, PatientTab } from "@crm/contracts";
+import type { PatientTab, SalesHistorySummary } from "@crm/contracts";
 import { Eye, ReceiptText, Search, X } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { allBranches, api } from "../../api";
 import { EmptyState } from "../../shared/components/EmptyState";
+import { ErrorBanner } from "../../shared/components/ErrorBanner";
+import { ListPagination } from "../../shared/components/ListPagination";
+import { LoadingBlock } from "../../shared/components/LoadingBlock";
 import { MoneyInput } from "../../shared/components/MoneyInput";
+import { usePagedList } from "../../shared/hooks/usePagedList";
 import { currency, shortDate } from "../../shared/lib/formatting";
 import { SaleDetailsModal } from "./SaleDetailsModal";
 import {
   emptySalesHistoryFilters,
-  filterSalesHistory,
   hasSalesHistoryFilters,
   monthPeriod,
-  productSales,
   productsTotalInCents,
   saleItemsLabel,
   saleStatusFilterLabels,
   saleStatusLabel,
-  salesHistoryOptions,
+  salesHistoryParams,
   type SaleStatusFilter,
   type SalesHistoryFilters,
   type SalesPeriod,
@@ -28,31 +31,73 @@ const statusClass = (tab: PatientTab) =>
       ? "completed"
       : "scheduled";
 
+type SalesHistoryCriteria = {
+  period: SalesPeriod;
+  filters: SalesHistoryFilters;
+};
+
 /**
  * Sub-aba "Vendas realizadas": vendas de produtos do período, com filtros por cliente,
- * vendedor, produto (e tamanho do produto escolhido), situação e faixa de valor.
+ * vendedor, produto (e tamanho do produto escolhido), situação e faixa de valor. Período,
+ * busca, filtros, página, contagens e total vêm do servidor (`GET /sales/history/*`).
  */
 export function SalesHistorySection({
-  workspace,
   onChanged,
+  version,
 }: {
-  workspace: InventoryWorkspace;
+  /** Venda cancelada: a página recarrega o estoque. */
   onChanged: () => Promise<void>;
+  /** Muda quando vendas ou estoque mudam (`useDataVersion`): refaz a consulta. */
+  version?: unknown;
 }) {
   const [period, setPeriod] = useState<SalesPeriod>(() => monthPeriod());
   const [search, setSearch] = useState("");
   const [filters, setFilters] = useState<SalesHistoryFilters>(
     emptySalesHistoryFilters,
   );
-  const [selected, setSelected] = useState<string | null>(null);
-  const periodSales = productSales(workspace.tabs, period, search);
-  const options = salesHistoryOptions(
-    periodSales,
-    workspace.products,
-    filters.product,
+  const [selected, setSelected] = useState<PatientTab | null>(null);
+  const [reloads, setReloads] = useState(0);
+  const list = usePagedList<PatientTab, SalesHistoryCriteria>({
+    fetchPage: ({ filter, search: term, offset, limit }) =>
+      api.salesHistoryPage(
+        salesHistoryParams(filter.period, term, filter.filters),
+        { offset, limit },
+        allBranches,
+      ),
+    filter: { period, filters },
+    search,
+    version,
+  });
+  // Mesmos filtros da página, com a busca já aplicada (depois da digitação).
+  const summaryQuery = JSON.stringify(
+    salesHistoryParams(period, list.search.trim(), filters),
   );
+  const versionKey = JSON.stringify([version ?? null, reloads]);
+  const [summary, setSummary] = useState<SalesHistorySummary | null>(null);
+  const [summaryError, setSummaryError] = useState("");
+  useEffect(() => {
+    let active = true;
+    api
+      .salesHistorySummary(
+        JSON.parse(summaryQuery) as Parameters<
+          typeof api.salesHistorySummary
+        >[0],
+        allBranches,
+      )
+      .then((result) => {
+        if (!active) return;
+        setSummary(result);
+        setSummaryError("");
+      })
+      .catch((cause: Error) => {
+        if (active) setSummaryError(cause.message);
+      });
+    return () => {
+      active = false;
+    };
+  }, [summaryQuery, versionKey]);
+  const options = summary ?? { sellers: [], products: [], sizes: [] };
   const hasSizes = options.sizes.some((option) => option.value !== "none");
-  const sales = filterSalesHistory(periodSales, filters);
   const filtered = hasSalesHistoryFilters(filters);
   const rangeInvalid =
     filters.minInCents !== null &&
@@ -60,25 +105,30 @@ export function SalesHistorySection({
     filters.minInCents > filters.maxInCents;
   const update = (patch: Partial<SalesHistoryFilters>) =>
     setFilters((current) => ({ ...current, ...patch }));
-  const selectedTab = workspace.tabs.find((item) => item.id === selected);
-  const totalInCents = sales.reduce(
-    (sum, tab) => sum + productsTotalInCents(tab),
-    0,
-  );
+  const error = list.error || summaryError;
+  async function changed(sale: PatientTab) {
+    // A venda aberta mostra o cancelamento na hora; lista e resumo recarregam do servidor.
+    setSelected((current) => (current ? { ...current, ...sale } : current));
+    list.reload();
+    setReloads((value) => value + 1);
+    await onChanged();
+  }
   return (
     <section className="panel" aria-label="Vendas realizadas">
       <div className="panel-head">
         <div>
           <h2>Vendas realizadas</h2>
-          <p className="panel-context">
-            {sales.length === 1 ? "1 venda" : `${sales.length} vendas`}
-            {filtered ? ` de ${periodSales.length}` : ""} no período
-          </p>
+          {summary && (
+            <p className="panel-context">
+              {summary.count === 1 ? "1 venda" : `${summary.count} vendas`}
+              {filtered ? ` de ${summary.periodCount}` : ""} no período
+            </p>
+          )}
         </div>
-        {sales.length > 0 && (
+        {summary && summary.count > 0 && (
           <p className="sales-history-total">
             <span>Total no período</span>
-            <strong>{currency.format(totalInCents / 100)}</strong>
+            <strong>{currency.format(summary.totalInCents / 100)}</strong>
           </p>
         )}
       </div>
@@ -212,7 +262,16 @@ export function SalesHistorySection({
           O valor mínimo é maior que o máximo.
         </p>
       )}
-      {!sales.length ? (
+      {error && (
+        <div className="sales-ranking-body">
+          <ErrorBanner error={error} />
+        </div>
+      )}
+      {list.loading && !list.items.length ? (
+        <div className="sales-ranking-body">
+          <LoadingBlock />
+        </div>
+      ) : error ? null : list.empty ? (
         filtered ? (
           <EmptyState
             icon={ReceiptText}
@@ -247,7 +306,7 @@ export function SalesHistorySection({
               </tr>
             </thead>
             <tbody>
-              {sales.map((tab) => (
+              {list.items.map((tab) => (
                 <tr key={tab.id}>
                   <td className="sales-date-cell" data-label="Data">
                     {shortDate.format(new Date(tab.closedAt ?? tab.openedAt))}
@@ -270,7 +329,7 @@ export function SalesHistorySection({
                       type="button"
                       className="secondary-button button-sm"
                       aria-label={`Ver venda de ${tab.patientName}`}
-                      onClick={() => setSelected(tab.id)}
+                      onClick={() => setSelected(tab)}
                     >
                       <Eye size={15} aria-hidden="true" />
                       Ver
@@ -282,11 +341,19 @@ export function SalesHistorySection({
           </table>
         </div>
       )}
-      {selectedTab && (
+      <ListPagination
+        page={list.page}
+        pageSize={list.pageSize}
+        total={list.total}
+        onPageChange={list.setPage}
+        label="Paginação das vendas"
+        itemLabel={["venda", "vendas"]}
+      />
+      {selected && (
         <SaleDetailsModal
-          sale={selectedTab}
+          sale={selected}
           onClose={() => setSelected(null)}
-          onChanged={onChanged}
+          onChanged={changed}
         />
       )}
     </section>

@@ -44,16 +44,19 @@ export function SalesPage() {
   const [error, setError] = useState("");
   const canView = can("patients.inventory_view");
   async function reload() {
-    setData(await api.inventoryWorkspace(allBranches));
+    if (tab === "new" || data)
+      setData(await api.inventoryWorkspace(allBranches));
   }
   function openInventory() {
     setTab("inventory");
     inventoryTabRef.current?.focus();
   }
-  // Recarrega em silêncio quando uma venda ou ajuste muda o estoque (QC6).
+  // Recarrega em silêncio quando uma venda ou ajuste muda o estoque (QC6). O workspace
+  // (produtos e estoque) só serve à "Nova venda"; histórico e resumo pedem as próprias rotas.
   const version = useDataVersion("inventory");
+  const needsWorkspace = tab === "new";
   useEffect(() => {
-    if (!canView) return;
+    if (!canView || !needsWorkspace) return;
     let alive = true;
     api
       .inventoryWorkspace(allBranches)
@@ -66,7 +69,7 @@ export function SalesPage() {
     return () => {
       alive = false;
     };
-  }, [canView, version]);
+  }, [canView, needsWorkspace, version]);
   return (
     <>
       <PageHeader
@@ -111,14 +114,14 @@ export function SalesPage() {
             <ProductCatalogsSection />
           ) : tab === "suppliers" ? (
             <SalesSuppliersSection />
+          ) : tab === "history" ? (
+            <SalesHistorySection onChanged={reload} version={version} />
+          ) : tab === "summary" ? (
+            <SalesSummarySection version={version} />
           ) : !data ? (
             !error && <LoadingBlock />
-          ) : tab === "new" ? (
-            <NewSaleSection workspace={data} onOpenInventory={openInventory} />
-          ) : tab === "history" ? (
-            <SalesHistorySection workspace={data} onChanged={reload} />
           ) : (
-            <SalesSummarySection workspace={data} />
+            <NewSaleSection workspace={data} onOpenInventory={openInventory} />
           )}
         </>
       )}

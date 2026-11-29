@@ -1,40 +1,15 @@
-import type { PatientTab, Product } from "@crm/contracts";
+import type { Product } from "@crm/contracts";
 import { describe, expect, it } from "vitest";
 import {
   emptySalesHistoryFilters,
-  filterSalesHistory,
   hasSalesHistoryFilters,
   monthPeriod,
-  productSales,
-  salesHistoryOptions,
+  salesHistoryParams,
   salesTabFromParam,
   sizeStockSummary,
   sizeStockText,
-  summarizeProductSales,
 } from "./model";
 
-const tab = (overrides: Partial<PatientTab>): PatientTab => ({
-  id: "t",
-  clinicId: "c",
-  patientId: "p",
-  patientName: "Ana Souza",
-  status: "closed",
-  paymentStatus: "paid",
-  totalInCents: 0,
-  items: [],
-  openedAt: "2026-10-10T12:00:00.000Z",
-  closedAt: "2026-10-10T12:30:00.000Z",
-  ...overrides,
-});
-const item = (productId: string, quantity: number, unit: number) => ({
-  id: `${productId}-${quantity}`,
-  productId,
-  productName: productId === "a" ? "Creme" : "Óleo",
-  quantity,
-  unitPriceInCents: unit,
-  unitCostInCents: 0,
-  totalInCents: quantity * unit,
-});
 const october = { from: "2026-10-01", to: "2026-10-31" };
 
 describe("vendas de produtos", () => {
@@ -54,48 +29,6 @@ describe("vendas de produtos", () => {
       from: "2025-12-01",
       to: "2025-12-31",
     });
-  });
-
-  it("lista vendas com produto no período, sem comandas abertas", () => {
-    const tabs = [
-      tab({ id: "1", items: [item("a", 1, 1000)] }),
-      tab({ id: "2", status: "open", items: [item("a", 1, 1000)] }),
-      tab({ id: "3", items: [] }),
-      tab({
-        id: "4",
-        items: [item("a", 1, 1000)],
-        closedAt: "2026-09-10T12:00:00.000Z",
-      }),
-      tab({ id: "5", patientName: "Bruno", items: [item("b", 1, 500)] }),
-    ];
-    expect(productSales(tabs, october).map((sale) => sale.id)).toEqual([
-      "1",
-      "5",
-    ]);
-    expect(productSales(tabs, october, "brun").map((sale) => sale.id)).toEqual([
-      "5",
-    ]);
-  });
-
-  it("resume o período ignorando canceladas e ordena por receita", () => {
-    const summary = summarizeProductSales(
-      [
-        tab({ id: "1", items: [item("a", 2, 1000), item("b", 1, 3000)] }),
-        tab({ id: "2", items: [item("b", 1, 3000)] }),
-        tab({ id: "3", status: "cancelled", items: [item("a", 9, 1000)] }),
-      ],
-      october,
-    );
-    expect(summary).toMatchObject({
-      totalInCents: 8000,
-      salesCount: 2,
-      itemsCount: 4,
-      averageTicketInCents: 4000,
-    });
-    expect(summary.topProducts.map((entry) => entry.productId)).toEqual([
-      "b",
-      "a",
-    ]);
   });
 });
 
@@ -145,69 +78,39 @@ describe("estoque por tamanho", () => {
       true,
     );
   });
+});
 
-  it("filtra vendas por vendedor, produto e tamanho, situação e faixa de valor", () => {
-    const sized = (size: "p" | "m") => ({ ...item("b", 1, 2000), size });
-    const sales = [
-      tab({
-        id: "1",
-        soldByUserId: "u1",
-        soldByName: "Carla",
-        items: [item("a", 2, 1000)],
-      }),
-      tab({
-        id: "2",
-        soldByUserId: "u2",
-        soldByName: "Bruno",
-        paymentStatus: "receivable",
-        items: [sized("p")],
-      }),
-      tab({
-        id: "3",
-        status: "cancelled",
-        paymentStatus: "cancelled",
-        items: [sized("m")],
-      }),
-    ];
-    const ids = (filters: Partial<typeof emptySalesHistoryFilters>) =>
-      filterSalesHistory(sales, {
+describe("filtros de vendas realizadas", () => {
+  it("leva período, busca e filtros para a query do servidor", () => {
+    expect(
+      salesHistoryParams(october, "ana", {
         ...emptySalesHistoryFilters,
-        ...filters,
-      }).map((sale) => sale.id);
-    expect(ids({})).toEqual(["1", "2", "3"]);
-    expect(ids({ seller: "u1" })).toEqual(["1"]);
-    expect(ids({ seller: "none" })).toEqual(["3"]);
-    expect(ids({ status: "receivable" })).toEqual(["2"]);
-    expect(ids({ status: "cancelled" })).toEqual(["3"]);
-    expect(ids({ product: "b" })).toEqual(["2", "3"]);
-    expect(ids({ product: "b", size: "m" })).toEqual(["3"]);
-    expect(ids({ minInCents: 2000, maxInCents: 2000 })).toEqual([
-      "1",
-      "2",
-      "3",
-    ]);
-    expect(ids({ minInCents: 2001 })).toEqual([]);
+        seller: "u1",
+        size: "m",
+        minInCents: 0,
+      }),
+    ).toEqual({
+      from: "2026-10-01",
+      to: "2026-10-31",
+      search: "ana",
+      sellerId: "u1",
+      productId: "",
+      size: "",
+      status: undefined,
+      minInCents: 0,
+      maxInCents: undefined,
+    });
+    expect(
+      salesHistoryParams(october, "", {
+        ...emptySalesHistoryFilters,
+        product: "b",
+        size: "m",
+        status: "paid",
+      }),
+    ).toMatchObject({ productId: "b", size: "m", status: "paid" });
     expect(hasSalesHistoryFilters(emptySalesHistoryFilters)).toBe(false);
     expect(
       hasSalesHistoryFilters({ ...emptySalesHistoryFilters, minInCents: 0 }),
     ).toBe(true);
-
-    const product = { id: "b", sizes: ["p", "m", "g"] } as unknown as Product;
-    const options = salesHistoryOptions(sales, [product], "b");
-    expect(options.sellers.map((option) => option.label)).toEqual([
-      "Bruno",
-      "Carla",
-      "Sem registro",
-    ]);
-    expect(options.products.map((option) => option.label)).toEqual([
-      "Creme",
-      "Óleo",
-    ]);
-    expect(options.sizes.map((option) => option.label)).toEqual([
-      "P",
-      "M",
-      "G",
-    ]);
-    expect(salesHistoryOptions(sales, [product], "").sizes).toEqual([]);
   });
 });

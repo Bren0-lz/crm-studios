@@ -91,6 +91,11 @@ import type {
   PayableListSummary,
   PayablePageFilter,
   PayablePageQuery,
+  ProductSalesSummary,
+  SalesHistoryFilter,
+  SalesHistoryQuery,
+  SalesHistorySummary,
+  SalesSummaryQuery,
 } from "@crm/contracts";
 import type { ClinicalSource } from "@crm/contracts";
 import type { ClinicalResource, ClinicalResourceInput } from "@crm/contracts";
@@ -1317,6 +1322,27 @@ export interface ClinicRepository {
     input: ReplacementBookingInput,
   ): Promise<{ attendance: GroupAttendance; credit: ReplacementCredit }>;
   getInventoryWorkspace(clinicId: string): Promise<InventoryWorkspace>;
+  /** Produtos da clínica (filiais da leitura), sem movimentos nem comandas (PG7). */
+  listInventoryProducts(clinicId: string): Promise<Product[]>;
+  /**
+   * "Vendas realizadas" paginadas (PG7): comandas fechadas ou canceladas com produto, com
+   * período, busca, vendedor, produto/tamanho, situação e faixa de valor no banco, da mais
+   * recente para a mais antiga.
+   */
+  listSalesHistoryPage(
+    clinicId: string,
+    query: SalesHistoryQuery,
+  ): Promise<ListPage<PatientTab>>;
+  /** Contagens, total e opções dos filtros de "Vendas realizadas", agregados no banco. */
+  summarizeSalesHistory(
+    clinicId: string,
+    filter: SalesHistoryFilter,
+  ): Promise<SalesHistorySummary>;
+  /** Resumo de vendas do período (aba "Resumo"), agregado no banco. */
+  summarizeProductSales(
+    clinicId: string,
+    period: SalesSummaryQuery,
+  ): Promise<ProductSalesSummary>;
   createProduct(
     clinicId: string,
     actorUserId: string,

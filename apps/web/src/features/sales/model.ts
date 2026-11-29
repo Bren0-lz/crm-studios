@@ -3,12 +3,14 @@ import type {
   PatientTab,
   Product,
   ProductSize,
+  SalesHistoryFilter,
+  SoldProductTotal,
 } from "@crm/contracts";
 import {
-  legacyProductSizeLabels,
   productItemName,
   productRestockSizes,
   productSizeLabel,
+  saleSizeOrder,
 } from "@crm/contracts";
 import { localIsoDate } from "../../shared/lib/formatting";
 
@@ -52,29 +54,6 @@ export function saleDate(tab: PatientTab) {
   return localIsoDate(new Date(tab.closedAt ?? tab.openedAt));
 }
 
-/** Comandas fechadas ou canceladas que venderam produto, mais recentes primeiro. */
-export function productSales(
-  tabs: readonly PatientTab[],
-  period: SalesPeriod,
-  search = "",
-) {
-  const term = search.trim().toLocaleLowerCase("pt-BR");
-  return tabs
-    .filter(
-      (tab) =>
-        tab.status !== "open" &&
-        tab.items.length > 0 &&
-        saleDate(tab) >= period.from &&
-        saleDate(tab) <= period.to &&
-        (!term || tab.patientName.toLocaleLowerCase("pt-BR").includes(term)),
-    )
-    .sort((left, right) =>
-      (right.closedAt ?? right.openedAt).localeCompare(
-        left.closedAt ?? left.openedAt,
-      ),
-    );
-}
-
 export type SaleStatusFilter = "" | "paid" | "receivable" | "cancelled";
 
 export const saleStatusFilterLabels: Record<
@@ -106,144 +85,37 @@ export const emptySalesHistoryFilters: SalesHistoryFilters = {
   maxInCents: null,
 };
 
-export function saleStatusKey(tab: PatientTab): Exclude<SaleStatusFilter, ""> {
-  if (tab.status === "cancelled") return "cancelled";
-  return tab.paymentStatus === "paid" ? "paid" : "receivable";
-}
-
-/** Chave do vendedor no filtro ("none" = venda sem usuário registrado). */
-export const sellerKey = (tab: PatientTab) => tab.soldByUserId ?? "none";
-
 export function hasSalesHistoryFilters(filters: SalesHistoryFilters) {
   return (Object.keys(filters) as (keyof SalesHistoryFilters)[]).some(
     (key) => filters[key] !== emptySalesHistoryFilters[key],
   );
 }
 
-/** Aplica vendedor, produto (e tamanho), situação e faixa de valor sobre as vendas do período. */
-export function filterSalesHistory(
-  sales: readonly PatientTab[],
+/** Período, busca e filtros da tela na query de `GET /sales/history/page` (e do resumo). */
+export function salesHistoryParams(
+  period: SalesPeriod,
+  search: string,
   filters: SalesHistoryFilters,
-) {
-  return sales.filter((tab) => {
-    if (filters.seller && sellerKey(tab) !== filters.seller) return false;
-    if (filters.status && saleStatusKey(tab) !== filters.status) return false;
-    if (
-      filters.product &&
-      !tab.items.some(
-        (item) =>
-          item.productId === filters.product &&
-          (!filters.size || sizeChoiceValue(item.size) === filters.size),
-      )
-    )
-      return false;
-    const total = productsTotalInCents(tab);
-    if (filters.minInCents !== null && total < filters.minInCents) return false;
-    if (filters.maxInCents !== null && total > filters.maxInCents) return false;
-    return true;
-  });
-}
-
-export type FilterOption = { value: string; label: string };
-
-/** Opções dos filtros a partir das vendas do período e do cadastro de produtos. */
-export function salesHistoryOptions(
-  sales: readonly PatientTab[],
-  products: readonly Product[],
-  productId: string,
-) {
-  const sellers = new Map<string, string>();
-  const sold = new Map<string, string>();
-  const sizes = new Map<string, string>();
-  for (const tab of sales) {
-    sellers.set(sellerKey(tab), tab.soldByName ?? "Sem registro");
-    for (const item of tab.items) {
-      sold.set(item.productId, item.productName);
-      if (item.productId === productId)
-        sizes.set(sizeChoiceValue(item.size), productSizeLabel(item.size));
-    }
-  }
-  // Tamanhos configurados no produto também aparecem, mesmo sem venda no período.
-  for (const size of products.find((item) => item.id === productId)?.sizes ??
-    [])
-    sizes.set(sizeChoiceValue(size), productSizeLabel(size));
-  const byLabel = (left: FilterOption, right: FilterOption) =>
-    left.label.localeCompare(right.label, "pt-BR");
-  const toOptions = (map: Map<string, string>) =>
-    [...map].map(([value, label]) => ({ value, label }));
+): Partial<SalesHistoryFilter> {
   return {
-    sellers: toOptions(sellers).sort(byLabel),
-    products: toOptions(sold).sort(byLabel),
-    sizes: toOptions(sizes).sort(
-      (left, right) =>
-        sizeOrder(left.value) - sizeOrder(right.value) ||
-        left.label.localeCompare(right.label, "pt-BR", { numeric: true }),
-    ),
+    from: period.from,
+    to: period.to,
+    search,
+    sellerId: filters.seller,
+    productId: filters.product,
+    size: filters.product ? filters.size : "",
+    status: filters.status || undefined,
+    minInCents: filters.minInCents ?? undefined,
+    maxInCents: filters.maxInCents ?? undefined,
   };
 }
 
-export function productsTotalInCents(tab: PatientTab) {
-  return tab.items.reduce((sum, item) => sum + item.totalInCents, 0);
-}
+export { productsTotalInCents } from "@crm/contracts";
 
 export function saleItemsLabel(tab: PatientTab) {
   return tab.items
     .map((item) => `${item.quantity}× ${productItemName(item)}`)
     .join(", ");
-}
-
-export type ProductSalesSummary = {
-  totalInCents: number;
-  salesCount: number;
-  itemsCount: number;
-  averageTicketInCents: number;
-  topProducts: {
-    productId: string;
-    productName: string;
-    quantity: number;
-    revenueInCents: number;
-  }[];
-};
-
-/** Indicadores do período: só produtos de comandas fechadas (canceladas ficam de fora). */
-export function summarizeProductSales(
-  tabs: readonly PatientTab[],
-  period: SalesPeriod,
-): ProductSalesSummary {
-  const sales = productSales(tabs, period).filter(
-    (tab) => tab.status === "closed",
-  );
-  const products = new Map<string, ProductSalesSummary["topProducts"][0]>();
-  let totalInCents = 0,
-    itemsCount = 0;
-  for (const tab of sales)
-    for (const item of tab.items) {
-      totalInCents += item.totalInCents;
-      itemsCount += item.quantity;
-      const entry = products.get(item.productId) ?? {
-        productId: item.productId,
-        productName: item.productName,
-        quantity: 0,
-        revenueInCents: 0,
-      };
-      entry.quantity += item.quantity;
-      entry.revenueInCents += item.totalInCents;
-      products.set(item.productId, entry);
-    }
-  return {
-    totalInCents,
-    salesCount: sales.length,
-    itemsCount,
-    averageTicketInCents: sales.length
-      ? Math.round(totalInCents / sales.length)
-      : 0,
-    topProducts: [...products.values()].sort(
-      (left, right) =>
-        right.revenueInCents - left.revenueInCents ||
-        right.quantity - left.quantity ||
-        left.productName.localeCompare(right.productName, "pt-BR"),
-    ),
-  };
 }
 
 export function saleStatusLabel(tab: PatientTab) {
@@ -412,32 +284,21 @@ function categoryName(
   return parent ? `${parent.name} › ${category.name}` : category.name;
 }
 
-/** Itens das vendas fechadas do período, prontos para agrupar por tipo e tamanho. */
+/** Itens vendidos do período (agrupados no servidor), com o nome do tipo para o ranking. */
 export function soldItemLines(
-  tabs: readonly PatientTab[],
-  period: SalesPeriod,
-  products: readonly Product[],
+  soldItems: readonly SoldProductTotal[],
   categories: readonly ClinicCatalogEntry[],
 ): SoldItemLine[] {
-  return productSales(tabs, period)
-    .filter((tab) => tab.status === "closed")
-    .flatMap((tab) =>
-      tab.items.map((item) => {
-        const categoryId = products.find(
-          (product) => product.id === item.productId,
-        )?.categoryId;
-        return {
-          typeKey: categoryId || "none",
-          typeName: categoryName(categories, categoryId),
-          productId: item.productId,
-          productName: item.productName,
-          sizeKey: sizeChoiceValue(item.size),
-          sizeLabel: productSizeLabel(item.size),
-          quantity: item.quantity,
-          revenueInCents: item.totalInCents,
-        };
-      }),
-    );
+  return soldItems.map((item) => ({
+    typeKey: item.categoryId || "none",
+    typeName: categoryName(categories, item.categoryId),
+    productId: item.productId,
+    productName: item.productName,
+    sizeKey: sizeChoiceValue(item.size),
+    sizeLabel: productSizeLabel(item.size),
+    quantity: item.quantity,
+    revenueInCents: item.revenueInCents,
+  }));
 }
 
 /** Ranking dos mais vendidos (quantidade, depois receita) agrupado pela visão escolhida. */
@@ -481,11 +342,7 @@ export function rankSoldItems(
 }
 
 /** Códigos antigos na ordem da escala; os demais tamanhos vêm depois, em ordem natural. */
-const legacySizeOrder = Object.keys(legacyProductSizeLabels);
-const sizeOrder = (key: string) => {
-  const index = legacySizeOrder.indexOf(key);
-  return index < 0 ? legacySizeOrder.length : index;
-};
+const sizeOrder = saleSizeOrder;
 
 /** Opções distintas (valor e rótulo) de tipo ou tamanho presentes nas vendas. */
 export function soldItemOptions(

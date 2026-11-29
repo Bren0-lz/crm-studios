@@ -26,6 +26,9 @@ import {
   commissionPageQuerySchema,
   receivableRenegotiationInputSchema,
   recurringPayableInputSchema,
+  salesHistoryFilterSchema,
+  salesHistoryQuerySchema,
+  salesSummaryQuerySchema,
   saoPauloToday,
   stockMovementInputSchema,
   type PaymentMethod,
@@ -70,6 +73,43 @@ export function registerFinanceRoutes(context: RouteContext) {
     "/inventory/workspace",
     { preHandler: authenticate },
     async (request) => repository.getInventoryWorkspace(request.user.clinicId),
+  );
+
+  // Só os produtos (PG7): cadastro guiado do cliente e pedido ao fornecedor.
+  app.get(
+    "/inventory/products",
+    { preHandler: authenticate },
+    async (request) => repository.listInventoryProducts(request.user.clinicId),
+  );
+
+  // "Vendas realizadas" paginadas (PG7): período, busca e filtros no banco.
+  app.get(
+    "/sales/history/page",
+    { preHandler: authenticate },
+    async (request) =>
+      repository.listSalesHistoryPage(
+        request.user.clinicId,
+        salesHistoryQuerySchema.parse(request.query),
+      ),
+  );
+
+  // Contagens, total e opções dos filtros de "Vendas realizadas", com os mesmos filtros.
+  app.get(
+    "/sales/history/summary",
+    { preHandler: authenticate },
+    async (request) =>
+      repository.summarizeSalesHistory(
+        request.user.clinicId,
+        salesHistoryFilterSchema.parse(request.query),
+      ),
+  );
+
+  // Resumo de vendas do período (aba "Resumo"), agregado no banco.
+  app.get("/sales/summary", { preHandler: authenticate }, async (request) =>
+    repository.summarizeProductSales(
+      request.user.clinicId,
+      salesSummaryQuerySchema.parse(request.query),
+    ),
   );
 
   app.post(

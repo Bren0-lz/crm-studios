@@ -354,7 +354,7 @@ describe("página Vendas de produtos", () => {
     const history = await screen.findByRole("region", {
       name: "Vendas realizadas",
     });
-    const rows = within(history).getAllByRole("row").slice(1);
+    const rows = (await within(history).findAllByRole("row")).slice(1);
     expect(rows).toHaveLength(2);
     expect(within(history).getByText("2× Creme relaxante")).toBeInTheDocument();
     expect(
@@ -364,16 +364,18 @@ describe("página Vendas de produtos", () => {
       target: { value: "outra pessoa" },
     });
     expect(
-      within(history).getByText("Nenhuma venda no período"),
+      await within(history).findByText("Nenhuma venda no período"),
     ).toBeInTheDocument();
 
     fireEvent.change(within(history).getByLabelText("Cliente"), {
       target: { value: "" },
     });
     fireEvent.click(
-      within(history).getAllByRole("button", {
-        name: `Ver venda de ${patient.fullName}`,
-      })[0]!,
+      (
+        await within(history).findAllByRole("button", {
+          name: `Ver venda de ${patient.fullName}`,
+        })
+      )[0]!,
     );
     const details = await screen.findByRole("dialog", {
       name: `Venda · ${patient.fullName}`,
@@ -388,9 +390,9 @@ describe("página Vendas de produtos", () => {
     const summary = await screen.findByRole("region", {
       name: "Resumo de vendas",
     });
-    const total = within(summary)
-      .getByText("Total vendido")
-      .closest<HTMLElement>(".metric-card")!;
+    const total = (
+      await within(summary).findByText("Total vendido")
+    ).closest<HTMLElement>(".metric-card")!;
     expect(total.textContent).toMatch(/110,00/);
     const ticket = within(summary)
       .getByText("Ticket médio")
@@ -454,22 +456,28 @@ describe("página Vendas de produtos", () => {
       name: "Vendas realizadas",
     });
     const rows = () => within(history).getAllByRole("row").slice(1);
-    expect(rows()).toHaveLength(4);
+    const expectRows = (count: number) =>
+      waitFor(() => expect(rows()).toHaveLength(count));
+    await expectRows(4);
     expect(
       within(within(history).getByRole("table")).getAllByText(
         "Carla Vendedora",
       ),
     ).toHaveLength(2);
 
+    // Opções dos filtros vêm do resumo do servidor (vendas do período).
     const sellerFilter = within(history).getByLabelText("Vendedor");
+    await within(sellerFilter).findByRole("option", {
+      name: "Carla Vendedora",
+    });
     fireEvent.change(sellerFilter, { target: { value: seller.id } });
-    expect(rows()).toHaveLength(2);
-    expect(within(history).getByText(/2 vendas de 4 no período/));
+    await expectRows(2);
+    expect(await within(history).findByText(/2 vendas de 4 no período/));
 
     fireEvent.change(within(history).getByLabelText("Situação"), {
       target: { value: "paid" },
     });
-    expect(rows()).toHaveLength(1);
+    await expectRows(1);
     expect(
       within(history).getByText("1× Óleo de massagem"),
     ).toBeInTheDocument();
@@ -477,7 +485,7 @@ describe("página Vendas de produtos", () => {
     fireEvent.click(
       within(history).getByRole("button", { name: "Limpar filtros" }),
     );
-    expect(rows()).toHaveLength(4);
+    await expectRows(4);
     expect(
       within(history).queryByRole("button", { name: "Limpar filtros" }),
     ).toBeNull();
@@ -486,22 +494,22 @@ describe("página Vendas de produtos", () => {
     expect(within(history).queryByLabelText("Tamanho")).toBeNull();
     const productFilter = within(history).getByLabelText("Produto");
     fireEvent.change(productFilter, { target: { value: cream.id } });
-    expect(rows()).toHaveLength(1);
+    await expectRows(1);
     expect(within(history).queryByLabelText("Tamanho")).toBeNull();
     fireEvent.change(productFilter, { target: { value: shirt.id } });
-    expect(rows()).toHaveLength(2);
-    const size = within(history).getByLabelText("Tamanho");
+    await expectRows(2);
+    const size = await within(history).findByLabelText("Tamanho");
     expect(
       within(size)
         .getAllByRole("option")
         .map((option) => option.textContent),
     ).toEqual(["Todos", "P", "M", "G"]);
     fireEvent.change(size, { target: { value: "p" } });
-    expect(rows()).toHaveLength(1);
+    await expectRows(1);
     expect(within(history).getByText("2× Camiseta · P")).toBeInTheDocument();
     fireEvent.change(size, { target: { value: "g" } });
     expect(
-      within(history).getByText("Nenhuma venda com esses filtros"),
+      await within(history).findByText("Nenhuma venda com esses filtros"),
     ).toBeInTheDocument();
 
     fireEvent.click(
@@ -510,11 +518,11 @@ describe("página Vendas de produtos", () => {
     fireEvent.change(within(history).getByLabelText("Valor mínimo (R$)"), {
       target: { value: "5000" },
     });
-    expect(rows()).toHaveLength(3);
+    await expectRows(3);
     fireEvent.change(within(history).getByLabelText("Valor máximo (R$)"), {
       target: { value: "8000" },
     });
-    expect(rows()).toHaveLength(2);
+    await expectRows(2);
     fireEvent.change(within(history).getByLabelText("Valor mínimo (R$)"), {
       target: { value: "9000" },
     });
@@ -603,7 +611,9 @@ describe("página Vendas de produtos", () => {
     const history = await screen.findByRole("region", {
       name: "Vendas realizadas",
     });
-    expect(within(history).getByText(/2× Camiseta · M/)).toBeInTheDocument();
+    expect(
+      await within(history).findByText(/2× Camiseta · M/),
+    ).toBeInTheDocument();
   });
 
   it("mostra os itens mais vendidos por tipo de item e por tamanho", async () => {
@@ -729,7 +739,7 @@ describe("página Vendas de produtos", () => {
       name: "Vendas realizadas",
     });
     fireEvent.click(
-      within(history).getByRole("button", {
+      await within(history).findByRole("button", {
         name: `Ver venda de ${patient.fullName}`,
       }),
     );
@@ -783,7 +793,7 @@ describe("página Vendas de produtos", () => {
       name: "Vendas realizadas",
     });
     fireEvent.click(
-      within(history).getByRole("button", {
+      await within(history).findByRole("button", {
         name: `Ver venda de ${patient.fullName}`,
       }),
     );
@@ -880,7 +890,7 @@ describe("página Vendas de produtos", () => {
       name: "Vendas realizadas",
     });
     fireEvent.click(
-      within(history).getByRole("button", {
+      await within(history).findByRole("button", {
         name: `Ver venda de ${patient.fullName}`,
       }),
     );

@@ -48,10 +48,9 @@ export function useSupplierOrderDraft(enabled: boolean) {
     if (!loading) return;
     let alive = true;
     api
-      .inventoryWorkspace()
-      .then((workspace) => {
-        if (alive)
-          setProducts(workspace.products.filter((item) => item.active));
+      .inventoryProducts()
+      .then((items) => {
+        if (alive) setProducts(items.filter((item) => item.active));
       })
       .catch((cause: Error) => {
         if (alive) {
