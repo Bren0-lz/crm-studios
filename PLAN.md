@@ -2382,7 +2382,7 @@ o pior é `/notifications`, chamado em toda página.
   de demanda e opções de filtro agregados no SQL. `PendingFinalizationPage` e `WaitlistPage`
   migram.
 - **Gate:** gate completo + `npm run test:mysql`
-- **Status:** TODO
+- **Status:** DONE
 
 ### PG9 — Prontuários, Eventos e Relacionamento paginados
 

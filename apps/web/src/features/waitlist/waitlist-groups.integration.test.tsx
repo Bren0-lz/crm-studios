@@ -102,21 +102,27 @@ describe("espera das turmas na Lista de espera (RE14)", () => {
     fireEvent.change(within(list).getByPlaceholderText("Buscar pelo nome"), {
       target: { value: "Carla" },
     });
-    expect(within(list).getAllByRole("row").slice(1)).toHaveLength(1);
+    await waitFor(() =>
+      expect(within(list).getAllByRole("row").slice(1)).toHaveLength(1),
+    );
     fireEvent.change(within(list).getByPlaceholderText("Buscar pelo nome"), {
       target: { value: "" },
     });
     fireEvent.change(within(list).getByLabelText("Situação"), {
       target: { value: "contacted" },
     });
-    expect(within(list).queryByText(carla.fullName)).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(within(list).queryByText(carla.fullName)).not.toBeInTheDocument(),
+    );
     fireEvent.change(within(list).getByLabelText("Situação"), {
       target: { value: "queue" },
     });
     fireEvent.change(within(list).getByLabelText("Item"), {
       target: { value: `service:${service.id}` },
     });
-    expect(within(list).getAllByRole("row").slice(1)).toHaveLength(3);
+    await waitFor(() =>
+      expect(within(list).getAllByRole("row").slice(1)).toHaveLength(3),
+    );
   });
 
   it("oferece a vaga pelo mesmo contato do alerta e remove da espera com confirmação", async () => {

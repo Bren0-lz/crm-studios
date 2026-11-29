@@ -11,6 +11,7 @@ import { describe, expect, it, vi } from "vitest";
 import App from "../../App";
 import { storedUser } from "../../test-support/legacy-fixtures";
 import "../../test-support/legacy-setup";
+import { pendingFinalizationResponse } from "../../test-support/pending-list";
 import { completedPeriodRange } from "./completed-appointments";
 
 function appointment(
@@ -76,6 +77,8 @@ function setup(path: string, initial: AutoFinalizationSettings) {
       body = settings;
     } else if (url.includes("/clinic/auto-finalization")) body = settings;
     else if (url.includes("/appointments/completed")) body = completed;
+    else if (url.includes("/appointments/pending-finalization/"))
+      body = pendingFinalizationResponse(url, []);
     else if (url.includes("/status") && init?.method === "PATCH") {
       const id = url.split("/appointments/")[1]!.split("/")[0];
       const input = JSON.parse(String(init.body)) as {
