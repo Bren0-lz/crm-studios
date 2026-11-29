@@ -171,7 +171,7 @@ export function ContractPdf({
   return (
     <Document
       title={title}
-      author={branding?.name ?? "Studios Aryana"}
+      author={branding?.name ?? ""}
       language="pt-BR"
     >
       <Page size="A4" style={styles.page}>
@@ -181,7 +181,7 @@ export function ContractPdf({
             <Image style={styles.logo} src={branding.logoDataUrl} />
           ) : (
             <Text style={styles.brand}>
-              {branding?.name ?? "Studios Aryana"}
+              {branding?.name ?? ""}
             </Text>
           )}
           <View style={styles.company}>

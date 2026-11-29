@@ -34,8 +34,14 @@ function recalculationOf(body: unknown) {
 export const PASSWORD_REVEAL_LIMIT = 20;
 
 export function registerAdministrationRoutes(context: RouteContext) {
-  const { app, authenticate, autoFinalizer, repository, visibleHistory } =
-    context;
+  const {
+    app,
+    authenticate,
+    autoFinalizer,
+    demoMode,
+    repository,
+    visibleHistory,
+  } = context;
   const passwordReveals = createRateLimiter({
     limit: PASSWORD_REVEAL_LIMIT,
     windowMs: 60_000,
@@ -218,7 +224,8 @@ export function registerAdministrationRoutes(context: RouteContext) {
   app.get("/clinic/branding", { preHandler: authenticate }, async (request) => {
     const settings = await repository.getClinicSettings(request.user.clinicId);
     return {
-      name: settings?.name ?? "Studios Aryana",
+      // Nome do estúdio cadastrado em Configurações (não o nome do produto).
+      name: settings?.name ?? "",
       logoDataUrl: settings?.logoDataUrl ?? "",
       timezone: settings?.timezone ?? "America/Sao_Paulo",
       // Dados da empresa para o cabeçalho e a prévia de contratos.
@@ -233,6 +240,8 @@ export function registerAdministrationRoutes(context: RouteContext) {
       // Alcance pré-selecionado no desconto novo do plano (RF11).
       defaultDiscountScope:
         settings?.defaultDiscountScope ?? defaultPatientDiscountScope,
+      // Selo "Demonstração" na tela só no ambiente de demonstração.
+      demoMode,
     };
   });
   // Nomes das abas do menu (o admin pode renomeá-los; a chave da aba não muda).

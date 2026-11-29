@@ -13,15 +13,18 @@ type ContactState =
   | { status: "ready"; name: string; phone: string; whatsapp: string }
   | { status: "error"; error: string };
 
+/** Mensagem ao contato de emergência, assinada com o nome do estúdio cadastrado. */
 function emergencyWhatsappMessage(
   contactName: string,
-  patientName?: string,
+  patientName: string | undefined,
+  studioName: string,
 ) {
   const greeting = contactName.trim() ? `Olá, ${contactName.trim()}!` : "Olá!";
   const subject = patientName?.trim()
     ? `referente a ${patientName.trim()}`
     : "sobre um atendimento";
-  return `${greeting} Aqui é do Studios Aryana. Estamos entrando em contato com urgência ${subject}.`;
+  const from = studioName.trim() ? ` Aqui é do ${studioName.trim()}.` : "";
+  return `${greeting}${from} Estamos entrando em contato com urgência ${subject}.`;
 }
 
 function EmergencyDialog({ onClose }: { onClose: () => void }) {
@@ -33,6 +36,20 @@ function EmergencyDialog({ onClose }: { onClose: () => void }) {
   const [contact, setContact] = useState<ContactState>({ status: "idle" });
   const [contactAttempt, setContactAttempt] = useState(0);
   const selectedPatient = patients.find((item) => item.id === patientId);
+  const [studioName, setStudioName] = useState("");
+
+  useEffect(() => {
+    let current = true;
+    api
+      .clinicBranding()
+      .then((branding) => {
+        if (current && branding?.name) setStudioName(branding.name);
+      })
+      .catch(() => undefined);
+    return () => {
+      current = false;
+    };
+  }, []);
 
   useEffect(() => {
     let current = true;
@@ -186,6 +203,7 @@ function EmergencyDialog({ onClose }: { onClose: () => void }) {
                         emergencyWhatsappMessage(
                           contact.name,
                           selectedPatient?.fullName,
+                          studioName,
                         ),
                       )}
                       target="_blank"

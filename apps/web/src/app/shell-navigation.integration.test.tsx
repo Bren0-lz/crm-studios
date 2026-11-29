@@ -61,7 +61,7 @@ beforeEach(() => {
     new TypeError("Rede desativada no teste."),
   );
   vi.spyOn(api, "clinicBranding").mockResolvedValue({
-    name: "Studios Aryana",
+    name: "Estúdio Bem-Estar",
     logoDataUrl: "",
     timezone: "America/Sao_Paulo",
   });
@@ -216,7 +216,7 @@ describe("shell navigation", () => {
     });
     expect(whatsapp).toHaveAttribute(
       "href",
-      `https://wa.me/5511988886666?text=${encodeURIComponent("Olá, Maria Almeida! Aqui é do Studios Aryana. Estamos entrando em contato com urgência referente a Helena Almeida.")}`,
+      `https://wa.me/5511988886666?text=${encodeURIComponent("Olá, Maria Almeida! Aqui é do Estúdio Bem-Estar. Estamos entrando em contato com urgência referente a Helena Almeida.")}`,
     );
     expect(whatsapp).toHaveAttribute("target", "_blank");
     expect(whatsapp).toHaveAttribute("rel", "noopener noreferrer");

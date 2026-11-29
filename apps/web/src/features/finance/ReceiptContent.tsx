@@ -30,7 +30,7 @@ export function ReceiptContent({
       );
   return (
     <div className="receipt-content">
-      <Logo />
+      <Logo studioName={receipt.clinicName} />
       <div className="receipt-clinic">
         <strong>{receipt.clinicLegalName || receipt.clinicName}</strong>
         {receipt.clinicTaxId && (

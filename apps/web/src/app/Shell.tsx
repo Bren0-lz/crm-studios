@@ -1,6 +1,11 @@
 import { EmergencyButton } from "../shared/components/EmergencyButton";
 import { RevokeSessionsButton } from "../shared/auth/RevokeSessionsButton";
-import type { NavTab, NavTabLabel, UserSummary } from "@crm/contracts";
+import {
+  type NavTab,
+  type NavTabLabel,
+  PRODUCT_NAME,
+  type UserSummary,
+} from "@crm/contracts";
 import { ChevronsUpDown, LogOut, Menu, UserRound, X } from "lucide-react";
 import {
   type ReactNode,
@@ -82,9 +87,7 @@ export function Shell({
           (pathname === item.to || pathname.startsWith(`${item.to}/`)),
       )
       .sort((a, b) => b.to.length - a.to.length)[0]?.label ??
-    (pathname === "/"
-      ? (tabLabels.dashboard ?? "Visão geral")
-      : "Studios Aryana");
+    (pathname === "/" ? (tabLabels.dashboard ?? "Visão geral") : PRODUCT_NAME);
   // Validação dos formulários abaixo de cada campo, no lugar dos balões do navegador.
   useEffect(() => installInlineValidation(document), []);
   const visibleGroups = navItems
@@ -248,7 +251,7 @@ export function Shell({
             <Menu size={20} aria-hidden="true" />
           </button>
           <div className="topbar-context">
-            <span className="clinic-label">Organiza Studios</span>
+            <span className="clinic-label">{PRODUCT_NAME}</span>
           </div>
           <NotificationsBanner
             center={notifications}
