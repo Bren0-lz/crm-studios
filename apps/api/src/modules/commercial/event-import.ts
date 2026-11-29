@@ -12,13 +12,12 @@ import {
   type ExtraFields,
 } from "@crm/contracts";
 import type { z } from "zod";
+import {
+  isBlankImportRow as blank,
+  normalizeImportHeader as key,
+  readImportSheet,
+} from "../../infrastructure/import-sheet.js";
 
-const key = (value: string) =>
-  value
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, "");
 /** "Outros" nunca é reconhecido pelo título: a pessoa escolhe na tela de mapeamento. */
 export const contactImportAliases: Record<
   Exclude<EventImportField, typeof EVENT_IMPORT_EXTRA_FIELD>,
@@ -82,30 +81,17 @@ export function validateContactImport<Field extends string, Input>(
     errors: [],
     totals: { valid: 0, error: 0 },
   };
-  const blank = (row: string[]) => row.every((value) => !value.trim());
-  const start = rows.findIndex((row) => !blank(row));
-  if (start < 0) {
+  const sheet = readImportSheet(rows);
+  if (!sheet) {
     result.errors.push(
       `O arquivo está vazio. Inclua os títulos das colunas e os ${spec.noun}.`,
     );
     return result;
   }
+  const start = sheet.headerIndex;
   const data = rows.slice(start + 1);
-  const width = rows.slice(start).reduce((max, row) => {
-    let last = row.length;
-    while (last > max && !row[last - 1]?.trim()) last--;
-    return Math.max(max, last);
-  }, 0);
   const used = new Set<Field>();
-  result.columns = Array.from({ length: width }, (_, index) => ({
-    index,
-    title: (rows[start]?.[index] ?? "").trim(),
-    samples: data
-      .map((row) => (row[index] ?? "").trim())
-      .filter(Boolean)
-      .slice(0, 3)
-      .map((value) => value.slice(0, 80)),
-  }));
+  result.columns = sheet.columns;
   result.mapping = result.columns.map(({ title, index }) => {
     if (mapping) return mapping[index] ?? null;
     const field = (Object.keys(aliases) as Field[]).find(

@@ -1,6 +1,7 @@
 import {
   matchingContactFields,
   type ContactDuplicateCandidate,
+  type EventImportAnalysis,
   type ExtraFields,
   type LeadInput,
 } from "@crm/contracts";
@@ -75,6 +76,58 @@ export function planEventParticipant(
       409,
     );
   return plan;
+}
+
+/**
+ * EV6: prévia dos duplicados antes de gravar. Cada linha válida recebe o destino da gravação
+ * (`planEventParticipants`, a mesma regra e os mesmos dados) e o motivo em `warnings`.
+ */
+export function annotateEventImportDuplicates(
+  analysis: EventImportAnalysis,
+  patients: readonly EventImportPatient[],
+  participants: readonly ContactDuplicateCandidate[],
+): EventImportAnalysis {
+  const rows = analysis.rows.filter(
+    (row) => row.status === "valid" && row.input,
+  );
+  const plans = planEventParticipants(
+    rows.map((row) => row.input!),
+    patients,
+    participants,
+  );
+  const label = (candidate?: ContactDuplicateCandidate) =>
+    candidate?.fullName.trim() || "sem nome";
+  rows.forEach((row, index) => {
+    const plan = plans[index]!;
+    row.plan = plan.kind;
+    const query = contactOf(row.input!);
+    const match = (candidate: ContactDuplicateCandidate) =>
+      matchingContactFields(query, candidate).length > 0;
+    if (plan.kind === "link")
+      row.warnings = [
+        `Já é cliente: ${label(patients.find((item) => item.id === plan.patientId))}. Entra ligado ao cadastro.`,
+      ];
+    else if (plan.kind === "skip") {
+      const participant = participants.find(match);
+      const previous = rows
+        .slice(0, index)
+        .find(
+          (other, position) =>
+            plans[position]!.kind !== "skip" &&
+            match({
+              id: "",
+              fullName: other.fullName,
+              ...contactOf(other.input!),
+            }),
+        );
+      row.warnings = [
+        participant
+          ? `Já participa do evento: ${label(participant)}. Não será importada.`
+          : `Repete a linha ${previous?.line ?? "anterior"}. Não será importada.`,
+      ];
+    }
+  });
+  return analysis;
 }
 
 export function countEventParticipantPlans(
