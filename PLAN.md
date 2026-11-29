@@ -368,7 +368,7 @@ Gate completo em todos, na ordem da tabela.
 | QV6 | Barra de progresso do plano com semântica definida e legenda "0 de 8 usadas" | DONE |
 | QV7 | Espaço entre seções em Turmas | DONE |
 | QV8 | `PageHeader` igual em Configurações; botões `button-sm` em Serviços e salas, com preço e duração | DONE |
-| QV9 | Legenda da agenda em uma linha/popover; colunas do kanban com `min-width` e indicação de rolagem | TODO |
+| QV9 | Legenda da agenda em uma linha/popover; colunas do kanban com `min-width` e indicação de rolagem | DONE |
 | QV10 | Sem borda/faixa lateral colorida em nenhum lugar do sistema, inclusive a agenda (pedido do dono, 19/10) — ver abaixo | TODO |
 
 **QV10 — detalhe.** Remover toda faixa lateral colorida (`border-left` colorido ou `box-shadow: inset Npx 0 0`).

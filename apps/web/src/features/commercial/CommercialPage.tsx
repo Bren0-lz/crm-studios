@@ -16,7 +16,14 @@ import {
   isLeadMessageSent,
   leadContactChannelLabels,
 } from "@crm/contracts";
-import { FileDown, GripVertical, Pencil, Plus } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  FileDown,
+  GripVertical,
+  Pencil,
+  Plus,
+} from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "../../api";
 import { useAuthorization } from "../../authorization-context";
@@ -37,6 +44,7 @@ import { leadStages } from "../relationship/index";
 import { LeadActivityModal } from "./LeadActivityModal";
 import { LeadAppointmentModal } from "./LeadAppointmentModal";
 import { LeadCard } from "./LeadCard";
+import { useBoardOverflow } from "./useBoardOverflow";
 import { LeadAnalysisModal } from "./LeadAnalysisModal";
 import { LeadConvertModal } from "./LeadConvertModal";
 import { LeadDetailsModal } from "./LeadDetailsModal";
@@ -377,6 +385,10 @@ export function CommercialPage() {
     (sum, column) => sum + column.total,
     0,
   );
+  const boardOverflow = useBoardOverflow(
+    boardRef,
+    `${loading || totalLeads === 0 ? "none" : "board"}|${hideLost}|${stages.map((stage) => stage.value).join(",")}`,
+  );
   const filtering = Object.keys(filter).length > 0;
   const permissions = {
     manage: canManage,
@@ -496,149 +508,173 @@ export function CommercialPage() {
               </section>
             )
           ) : (
-            <div
-              ref={boardRef}
-              className={`kanban-board${reordering ? " reordering" : ""}`}
-            >
-              {stages
-                .filter((stage) => !hideLost || stage.value !== "lost")
-                .map((stage) => {
-                  const column = columns[stage.value] ?? {
-                    stage: stage.value,
-                    total: 0,
-                    overdue: 0,
-                    leads: [],
-                  };
-                  const remaining = column.total - column.leads.length;
-                  return (
-                    <section
-                      className={`kanban-column${overStage === stage.value ? " drag-over" : ""}${draggingStage === stage.value ? " dragging" : ""}`}
-                      key={stage.value}
-                      data-stage={stage.value}
-                      aria-label={stage.label}
-                      style={stageColorStyle(stage.color)}
-                      onDragOver={(event) => {
-                        if (!draggingStage || draggingStage === stage.value)
-                          return;
-                        event.preventDefault();
-                        if (event.dataTransfer)
-                          event.dataTransfer.dropEffect = "move";
-                        if (overStage !== stage.value)
-                          setOverStage(stage.value);
-                      }}
-                      onDragLeave={(event) => {
-                        if (
-                          !event.currentTarget.contains(
-                            event.relatedTarget as Node | null,
-                          )
-                        )
-                          setOverStage((current) =>
-                            current === stage.value ? null : current,
-                          );
-                      }}
-                      onDrop={(event) => {
-                        event.preventDefault();
-                        void dropStage(stage.value);
-                      }}
-                    >
-                      <header
-                        draggable={canReorder && !savingOrder}
-                        title={
-                          canReorder
-                            ? "Arraste para mudar a posição da etapa"
-                            : undefined
-                        }
-                        onDragStart={(event) => {
-                          if (event.dataTransfer) {
-                            event.dataTransfer.setData(
-                              "text/plain",
-                              stage.value,
-                            );
-                            event.dataTransfer.effectAllowed = "move";
-                            // A imagem arrastada é a coluna inteira, não só o cabeçalho.
-                            const column = event.currentTarget.parentElement;
-                            if (column && event.dataTransfer.setDragImage)
-                              event.dataTransfer.setDragImage(column, 24, 16);
-                          }
-                          setDraggingStage(stage.value);
+            <div className="kanban-board-frame">
+              {boardOverflow.before && (
+                <button
+                  type="button"
+                  className="icon-button kanban-scroll-button kanban-scroll-before"
+                  aria-label="Etapas anteriores"
+                  title="Etapas anteriores"
+                  onClick={() => boardOverflow.scrollByColumn(-1)}
+                >
+                  <ChevronLeft size={18} aria-hidden="true" />
+                </button>
+              )}
+              <div
+                ref={boardRef}
+                className={`kanban-board${reordering ? " reordering" : ""}`}
+              >
+                {stages
+                  .filter((stage) => !hideLost || stage.value !== "lost")
+                  .map((stage) => {
+                    const column = columns[stage.value] ?? {
+                      stage: stage.value,
+                      total: 0,
+                      overdue: 0,
+                      leads: [],
+                    };
+                    const remaining = column.total - column.leads.length;
+                    return (
+                      <section
+                        className={`kanban-column${overStage === stage.value ? " drag-over" : ""}${draggingStage === stage.value ? " dragging" : ""}`}
+                        key={stage.value}
+                        data-stage={stage.value}
+                        aria-label={stage.label}
+                        style={stageColorStyle(stage.color)}
+                        onDragOver={(event) => {
+                          if (!draggingStage || draggingStage === stage.value)
+                            return;
+                          event.preventDefault();
+                          if (event.dataTransfer)
+                            event.dataTransfer.dropEffect = "move";
+                          if (overStage !== stage.value)
+                            setOverStage(stage.value);
                         }}
-                        onDragEnd={() => {
-                          setDraggingStage(null);
-                          setOverStage(null);
+                        onDragLeave={(event) => {
+                          if (
+                            !event.currentTarget.contains(
+                              event.relatedTarget as Node | null,
+                            )
+                          )
+                            setOverStage((current) =>
+                              current === stage.value ? null : current,
+                            );
+                        }}
+                        onDrop={(event) => {
+                          event.preventDefault();
+                          void dropStage(stage.value);
                         }}
                       >
-                        {canReorder && (
-                          <GripVertical
-                            className="kanban-stage-grip"
-                            size={14}
-                            aria-hidden="true"
-                          />
-                        )}
-                        <i className="kanban-stage-dot" aria-hidden="true" />
-                        <strong>{stage.label}</strong>
-                        {can("crm.stages_manage") && (
-                          <button
-                            type="button"
-                            className="icon-button button-sm kanban-stage-edit"
-                            aria-label={`Editar ${withPrefix("etapa", stage.label)}`}
-                            title="Editar etapa"
-                            onClick={() =>
-                              setStageForm(
-                                stageConfig.find(
-                                  (item) => item.stage === stage.value,
-                                ) ?? null,
-                              )
+                        <header
+                          draggable={canReorder && !savingOrder}
+                          title={
+                            canReorder
+                              ? "Arraste para mudar a posição da etapa"
+                              : undefined
+                          }
+                          onDragStart={(event) => {
+                            if (event.dataTransfer) {
+                              event.dataTransfer.setData(
+                                "text/plain",
+                                stage.value,
+                              );
+                              event.dataTransfer.effectAllowed = "move";
+                              // A imagem arrastada é a coluna inteira, não só o cabeçalho.
+                              const column = event.currentTarget.parentElement;
+                              if (column && event.dataTransfer.setDragImage)
+                                event.dataTransfer.setDragImage(column, 24, 16);
                             }
-                          >
-                            <Pencil size={13} aria-hidden="true" />
-                          </button>
+                            setDraggingStage(stage.value);
+                          }}
+                          onDragEnd={() => {
+                            setDraggingStage(null);
+                            setOverStage(null);
+                          }}
+                        >
+                          {canReorder && (
+                            <GripVertical
+                              className="kanban-stage-grip"
+                              size={14}
+                              aria-hidden="true"
+                            />
+                          )}
+                          <i className="kanban-stage-dot" aria-hidden="true" />
+                          <strong>{stage.label}</strong>
+                          {can("crm.stages_manage") && (
+                            <button
+                              type="button"
+                              className="icon-button button-sm kanban-stage-edit"
+                              aria-label={`Editar ${withPrefix("etapa", stage.label)}`}
+                              title="Editar etapa"
+                              onClick={() =>
+                                setStageForm(
+                                  stageConfig.find(
+                                    (item) => item.stage === stage.value,
+                                  ) ?? null,
+                                )
+                              }
+                            >
+                              <Pencil size={13} aria-hidden="true" />
+                            </button>
+                          )}
+                          <span>{column.total}</span>
+                        </header>
+                        {column.overdue > 0 && (
+                          <p className="kanban-column-alert">
+                            {column.overdue} com tarefa atrasada
+                          </p>
                         )}
-                        <span>{column.total}</span>
-                      </header>
-                      {column.overdue > 0 && (
-                        <p className="kanban-column-alert">
-                          {column.overdue} com tarefa atrasada
-                        </p>
-                      )}
-                      <div className="kanban-column-list">
-                        {column.leads.length === 0 && (
-                          <p className="kanban-empty-hint">{stage.hint}</p>
-                        )}
-                        {column.leads.map((lead) => (
-                          <LeadCard
-                            key={lead.id}
-                            lead={lead}
-                            contacts={leadContacts[lead.id]}
-                            permissions={permissions}
-                            stages={stages}
-                            onMove={(next) => void move(lead, next)}
-                            onOpen={() => setViewingLead(lead)}
-                            onActivity={() => setActivityLead(lead)}
-                            onEdit={() => setEditingLead(lead)}
-                            onConvert={() => setConvertingLead(lead)}
-                            onSchedule={() => {
-                              setNotice("");
-                              setTrialLead(lead);
-                            }}
-                            onMessageSent={() => void markMessageSent(lead)}
-                            sendingMessage={sendingLeadId === lead.id}
-                          />
-                        ))}
-                        {remaining > 0 && (
-                          <button
-                            className="secondary-button button-sm kanban-load-more"
-                            disabled={loadingStage === stage.value}
-                            onClick={() => void loadMore(stage.value)}
-                          >
-                            {loadingStage === stage.value
-                              ? "Carregando..."
-                              : `Carregar mais (${remaining})`}
-                          </button>
-                        )}
-                      </div>
-                    </section>
-                  );
-                })}
+                        <div className="kanban-column-list">
+                          {column.leads.length === 0 && (
+                            <p className="kanban-empty-hint">{stage.hint}</p>
+                          )}
+                          {column.leads.map((lead) => (
+                            <LeadCard
+                              key={lead.id}
+                              lead={lead}
+                              contacts={leadContacts[lead.id]}
+                              permissions={permissions}
+                              stages={stages}
+                              onMove={(next) => void move(lead, next)}
+                              onOpen={() => setViewingLead(lead)}
+                              onActivity={() => setActivityLead(lead)}
+                              onEdit={() => setEditingLead(lead)}
+                              onConvert={() => setConvertingLead(lead)}
+                              onSchedule={() => {
+                                setNotice("");
+                                setTrialLead(lead);
+                              }}
+                              onMessageSent={() => void markMessageSent(lead)}
+                              sendingMessage={sendingLeadId === lead.id}
+                            />
+                          ))}
+                          {remaining > 0 && (
+                            <button
+                              className="secondary-button button-sm kanban-load-more"
+                              disabled={loadingStage === stage.value}
+                              onClick={() => void loadMore(stage.value)}
+                            >
+                              {loadingStage === stage.value
+                                ? "Carregando..."
+                                : `Carregar mais (${remaining})`}
+                            </button>
+                          )}
+                        </div>
+                      </section>
+                    );
+                  })}
+              </div>
+              {boardOverflow.after && (
+                <button
+                  type="button"
+                  className="icon-button kanban-scroll-button kanban-scroll-after"
+                  aria-label="Próximas etapas"
+                  title="Próximas etapas"
+                  onClick={() => boardOverflow.scrollByColumn(1)}
+                >
+                  <ChevronRight size={18} aria-hidden="true" />
+                </button>
+              )}
             </div>
           )}
         </>

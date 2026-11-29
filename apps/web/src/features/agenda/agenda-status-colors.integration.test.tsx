@@ -61,6 +61,7 @@ describe("agenda status colors", () => {
     );
     await screen.findAllByText("Helena Almeida");
     fireEvent.click(screen.getByLabelText("Mostrar cancelados"));
+    fireEvent.click(screen.getByRole("button", { name: "Legenda" }));
     const legend = screen.getByRole("list", { name: "Legenda dos status" });
     expect(
       within(legend)
@@ -90,6 +91,8 @@ describe("agenda status colors", () => {
     for (const view of ["Semana", "Mês", "Dia"]) {
       fireEvent.click(screen.getByRole("button", { name: view }));
       await screen.findAllByRole("button", { name: /Detalhes de Helena/ });
+      fireEvent.keyDown(document, { key: "Escape" });
+      fireEvent.click(screen.getByRole("button", { name: "Legenda" }));
       expect(
         screen.getByRole("list", { name: "Legenda dos status" }),
       ).toBeInTheDocument();
