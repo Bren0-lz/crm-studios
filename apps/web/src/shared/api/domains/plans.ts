@@ -1,4 +1,8 @@
 import type {
+  ListPage,
+  PatientPlanPageItem,
+  PlanListFilter,
+  PlanMetrics,
   PlanPurchaseInput,
   PlanPurchaseResult,
   PatientPlan,
@@ -15,6 +19,31 @@ import type {
   SessionMovement,
 } from "@crm/contracts";
 import { request } from "../transport";
+
+/** Filtros da lista paginada de planos (PG5). */
+export interface PlanPageParams {
+  search?: string;
+  status?: PlanListFilter;
+  patientId?: string;
+}
+
+/** Query de `GET /plans/page` e `GET /plans/metrics` (sem parâmetros vazios). */
+export function planPageQuery(
+  params: PlanPageParams,
+  page?: { offset: number; limit: number },
+) {
+  const query = new URLSearchParams();
+  if (params.search?.trim()) query.set("search", params.search.trim());
+  if (params.status && params.status !== "all")
+    query.set("status", params.status);
+  if (params.patientId) query.set("patientId", params.patientId);
+  if (page) {
+    query.set("offset", String(page.offset));
+    query.set("limit", String(page.limit));
+  }
+  const text = query.toString();
+  return text ? `?${text}` : "";
+}
 
 export const plansApi = {
   purchasePlan: (input: PlanPurchaseInput) =>
@@ -48,6 +77,12 @@ export const plansApi = {
     }),
   plans: (patientId = "") =>
     request<PatientPlan[]>(`/plans?patientId=${encodeURIComponent(patientId)}`),
+  planPage: (params: PlanPageParams, page: { offset: number; limit: number }) =>
+    request<ListPage<PatientPlanPageItem>>(
+      `/plans/page${planPageQuery(params, page)}`,
+    ),
+  planMetrics: (params: Pick<PlanPageParams, "search" | "patientId">) =>
+    request<PlanMetrics>(`/plans/metrics${planPageQuery(params)}`),
   createPlan: (input: PatientPlanInput) =>
     request<PatientPlan>("/plans", {
       method: "POST",

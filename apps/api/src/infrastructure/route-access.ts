@@ -320,6 +320,8 @@ export const ROUTE_ACCESS: Record<string, RouteAccess> = {
   "PUT /plan-catalog/:id": operation("settings.plans_update"),
   "DELETE /plan-catalog/:id": operation("settings.plans_delete"),
   "GET /plans": view("plans"),
+  "GET /plans/page": view("plans"),
+  "GET /plans/metrics": view("plans"),
   "GET /plans/:id/movements": view("plans"),
   "POST /plans/purchases": operation("plans.create", "plans.purchase"),
   "POST /plans": operation("plans.create"),

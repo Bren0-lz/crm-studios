@@ -40,6 +40,7 @@ import { createPatientPageRepository } from "./storage/mysql/patient-page.js";
 import { createReceivablePageRepository } from "./storage/mysql/receivable-page.js";
 import { createPayablePageRepository } from "./storage/mysql/payable-page.js";
 import { createPlansRepository } from "./storage/mysql/plans.js";
+import { createPlanPageRepository } from "./storage/mysql/plan-page.js";
 import { createRelationshipRepository } from "./storage/mysql/relationship.js";
 import { createReportsRepository } from "./storage/mysql/reports.js";
 
@@ -539,6 +540,9 @@ export class MysqlClinicRepository implements ClinicRepository {
     this.updatePlanCatalogEntry = this.plans.updatePlanCatalogEntry;
     this.deletePlanCatalogEntry = this.plans.deletePlanCatalogEntry;
     this.listPatientPlans = this.plans.listPatientPlans;
+    const planPage = createPlanPageRepository(this.context);
+    this.listPatientPlanPage = planPage.listPatientPlanPage;
+    this.getPlanMetrics = planPage.getPlanMetrics;
     this.createPatientPlan = this.plans.createPatientPlan;
     this.renewPatientPlan = this.plans.renewPatientPlan;
     this.updatePatientPlanAutoRenew = this.plans.updatePatientPlanAutoRenew;
@@ -1157,6 +1161,8 @@ export class MysqlClinicRepository implements ClinicRepository {
   readonly listPatientPlans: ReturnType<
     typeof createPlansRepository
   >["listPatientPlans"];
+  readonly listPatientPlanPage: ClinicRepository["listPatientPlanPage"];
+  readonly getPlanMetrics: ClinicRepository["getPlanMetrics"];
 
   readonly createPatientPlan: ReturnType<
     typeof createPlansRepository

@@ -9,6 +9,7 @@ import {
   storedUser,
 } from "../test-support/legacy-fixtures";
 import "../test-support/legacy-setup";
+import { planListOr } from "../test-support/plan-list";
 
 describe("button variants", () => {
   const owner = {
@@ -225,7 +226,9 @@ describe("button variants", () => {
       createdAt: "2026-09-01T12:00:00.000Z",
       updatedAt: "2026-09-01T12:00:00.000Z",
     };
-    mockApi((url) => (url.includes("/plans") ? [plan] : undefined));
+    mockApi((url) =>
+      url.includes("/plans") ? planListOr(url, [plan]) : undefined,
+    );
     const { container } = render(
       <MemoryRouter initialEntries={["/planos"]}>
         <App />
