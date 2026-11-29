@@ -101,6 +101,8 @@ export const ROUTE_ACCESS: Record<string, RouteAccess> = {
   "PUT /admin/users/:id/professional": "admin",
   "PUT /admin/users/:id/commission": "admin",
   "GET /clinic/branding": "login",
+  // Tela de login: nome e logotipo do estúdio, sem sessão.
+  "GET /public/branding": "public",
   "GET /clinic/nav-tabs": "login",
   "PUT /admin/nav-tabs": "admin",
   "GET /admin/branches": "admin",

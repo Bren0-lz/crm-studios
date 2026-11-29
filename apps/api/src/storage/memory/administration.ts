@@ -549,6 +549,12 @@ export function createAdministrationRepository(
         : null;
     },
 
+    async getPublicBranding() {
+      // A memória guarda um estúdio só.
+      const { name, logoDataUrl } = repositoryContext.clinicSettings;
+      return { name, logoDataUrl: logoDataUrl ?? "" };
+    },
+
     async updateClinicSettings(
       clinicId: string,
       actorUserId: string,

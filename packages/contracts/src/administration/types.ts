@@ -166,6 +166,15 @@ export interface AdminUser extends UserSummary {
   salaryInCents?: number;
 }
 
+/**
+ * Marca do estúdio na tela de login (sem sessão): só o nome e o logotipo. Vazios quando
+ * não há logotipo cadastrado ou o banco não tem exatamente um estúdio.
+ */
+export interface PublicBranding {
+  name: string;
+  logoDataUrl: string;
+}
+
 /** Dados públicos da clínica para qualquer usuário logado (logo, cabeçalho de documentos). */
 export interface ClinicBranding {
   name: string;

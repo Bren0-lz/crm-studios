@@ -154,7 +154,7 @@ export function ClinicSettingsContent() {
                   <input
                     id="clinic-logo"
                     type="file"
-                    accept="image/png,image/jpeg"
+                    accept="image/png,image/jpeg,image/webp,image/svg+xml"
                     aria-describedby="clinic-logo-help"
                     disabled={saving}
                     onChange={async (event) => {
@@ -164,9 +164,16 @@ export function ClinicSettingsContent() {
                       try {
                         if (
                           file.size > 2 * 1024 * 1024 ||
-                          !["image/png", "image/jpeg"].includes(file.type)
+                          ![
+                            "image/png",
+                            "image/jpeg",
+                            "image/webp",
+                            "image/svg+xml",
+                          ].includes(file.type)
                         )
-                          throw new Error("Use PNG ou JPEG de até 2 MB.");
+                          throw new Error(
+                            "Use PNG, JPEG, WebP ou SVG de até 2 MB.",
+                          );
                         const result = await new Promise<string>(
                           (resolve, reject) => {
                             const reader = new FileReader();
@@ -189,7 +196,9 @@ export function ClinicSettingsContent() {
                       }
                     }}
                   />
-                  <p id="clinic-logo-help">PNG ou JPEG de até 2 MB.</p>
+                  <p id="clinic-logo-help">
+                    PNG, JPEG, WebP ou SVG de até 2 MB.
+                  </p>
                   {settings.logoDataUrl && (
                     <button
                       type="button"

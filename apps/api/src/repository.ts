@@ -136,6 +136,7 @@ import type {
   ClinicalRecordRevision,
   ClinicalWorkspace,
   ClinicSettings,
+  PublicBranding,
   ClinicSettingsInput,
   AutoFinalizationSettings,
   AutoFinalizationSettingsInput,
@@ -766,6 +767,8 @@ export interface ClinicRepository {
     recalculation?: CommissionRecalculationRequest,
   ): Promise<AdminUser | null>;
   getClinicSettings(clinicId: string): Promise<ClinicSettings | null>;
+  /** Nome e logotipo do único estúdio do banco (tela de login); `null` se não houver exatamente um. */
+  getPublicBranding(): Promise<PublicBranding | null>;
   updateClinicSettings(
     clinicId: string,
     actorUserId: string,
