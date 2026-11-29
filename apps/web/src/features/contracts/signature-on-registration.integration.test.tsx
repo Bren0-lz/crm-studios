@@ -282,6 +282,12 @@ describe("document signature on registration", () => {
     open(`/clientes/${patient.id}`);
     fireEvent.click(await screen.findByRole("tab", { name: "Contratos" }));
     expect(await screen.findByText("Assinado pelo link")).toBeInTheDocument();
+    // A ficha pede só os documentos do cliente (PG6), não a lista inteira.
+    const urls = vi.mocked(fetch).mock.calls.map(([url]) => String(url));
+    expect(
+      urls.some((url) => url.endsWith(`/documents?patientId=${patient.id}`)),
+    ).toBe(true);
+    expect(urls.some((url) => /\/documents$/.test(url))).toBe(false);
     fireEvent.click(
       screen.getByRole("button", { name: "Ver contrato assinado" }),
     );

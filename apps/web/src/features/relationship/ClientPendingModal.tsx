@@ -97,8 +97,8 @@ export function ClientPendingModal({
   const documents = usePendingList<IssuedDocument>(
     canView("contracts"),
     async () =>
-      (await api.documents()).filter(
-        (item) => item.patientId === patientId && item.status === "draft",
+      (await api.documents(patientId)).filter(
+        (item) => item.status === "draft",
       ),
   );
   const overdueTotal = (receivables.data ?? [])

@@ -34,6 +34,7 @@ import { createAutoCampaignsRepository } from "./storage/memory/auto-campaigns.j
 import { createCommunicationsRepository } from "./storage/memory/communications.js";
 import { MemoryRepositoryContext } from "./storage/memory/context.js";
 import { createContractsRepository } from "./storage/memory/contracts.js";
+import { createDocumentPageRepository } from "./storage/memory/document-page.js";
 import { createFinanceRepository } from "./storage/memory/finance.js";
 import { createProductSalesRepository } from "./storage/memory/product-sales.js";
 import { createPatientsRepository } from "./storage/memory/patients.js";
@@ -617,6 +618,10 @@ export class MemoryClinicRepository implements ClinicRepository {
       this.contracts.restoreDocumentTemplateVersion;
     this.deleteDocumentTemplate = this.contracts.deleteDocumentTemplate;
     this.listIssuedDocuments = this.contracts.listIssuedDocuments;
+    const documentPage = createDocumentPageRepository(this.context);
+    this.getIssuedDocument = documentPage.getIssuedDocument;
+    this.listIssuedDocumentPage = documentPage.listIssuedDocumentPage;
+    this.getDocumentFilterOptions = documentPage.getDocumentFilterOptions;
     this.createIssuedDocument = this.contracts.createIssuedDocument;
     this.previewDocument = this.contracts.previewDocument;
     this.updateDocumentDraft = this.contracts.updateDocumentDraft;
@@ -1352,6 +1357,9 @@ export class MemoryClinicRepository implements ClinicRepository {
   readonly listIssuedDocuments: ReturnType<
     typeof createContractsRepository
   >["listIssuedDocuments"];
+  readonly getIssuedDocument: ClinicRepository["getIssuedDocument"];
+  readonly listIssuedDocumentPage: ClinicRepository["listIssuedDocumentPage"];
+  readonly getDocumentFilterOptions: ClinicRepository["getDocumentFilterOptions"];
 
   readonly previewDocument: ReturnType<
     typeof createContractsRepository

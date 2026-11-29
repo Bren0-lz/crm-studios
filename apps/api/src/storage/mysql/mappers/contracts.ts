@@ -86,6 +86,18 @@ export const issuedDocumentJoins = `
   LEFT JOIN patient_plans pp ON pp.id = d.plan_id AND pp.clinic_id = d.clinic_id
 `;
 
+/** Resumo do link de assinatura do documento `d` (montado com `JSON_OBJECT`: passe por `json`). */
+export const issuedDocumentSignatureLinkColumn = `
+  (SELECT JSON_OBJECT(
+      'token', l.token, 'createdAt', ${isoText("l.created_at")}, 'expiresAt', ${isoText("l.expires_at")},
+      'createdByName', u.full_name,
+      'viewCount', l.view_count, 'firstViewedAt', ${isoText("l.first_viewed_at")},
+      'lastViewedAt', ${isoText("l.last_viewed_at")}, 'signedAt', ${isoText("l.signed_at")},
+      'signerName', JSON_VALUE(l.signature, '$.signerName'))
+    FROM document_signature_links l JOIN users u ON u.id = l.created_by
+    WHERE l.clinic_id = d.clinic_id AND l.document_id = d.id) AS "signatureLink"
+`;
+
 export const issuedDocumentColumns = `
   d.requires_patient_cpf AS "requiresPatientCpf", p.cpf AS "patientCpf",
   dt.body AS "templateBody", dt.content AS "templateContent",
@@ -98,14 +110,7 @@ export const issuedDocumentColumns = `
   d.issued_at AS "issuedAt", d.cancelled_at AS "cancelledAt",
   d.cancellation_reason AS "cancellationReason",
   d.created_at AS "createdAt", d.updated_at AS "updatedAt",
-  (SELECT JSON_OBJECT(
-      'token', l.token, 'createdAt', ${isoText("l.created_at")}, 'expiresAt', ${isoText("l.expires_at")},
-      'createdByName', u.full_name,
-      'viewCount', l.view_count, 'firstViewedAt', ${isoText("l.first_viewed_at")},
-      'lastViewedAt', ${isoText("l.last_viewed_at")}, 'signedAt', ${isoText("l.signed_at")},
-      'signerName', JSON_VALUE(l.signature, '$.signerName'))
-    FROM document_signature_links l JOIN users u ON u.id = l.created_by
-    WHERE l.clinic_id = d.clinic_id AND l.document_id = d.id) AS "signatureLink"
+  ${issuedDocumentSignatureLinkColumn}
 `;
 
 const isoDate = (value: string) => new Date(value).toISOString();

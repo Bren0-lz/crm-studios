@@ -45,6 +45,7 @@ import {
 } from "./test-support/patient-list";
 import { chooseService } from "./test-support/workflow-ui";
 import { receivableListFromWorkspace } from "./test-support/receivable-list";
+import { documentListResponse } from "./test-support/document-list";
 
 /** CV1: a conversão abre no pedido de dados; "Preencher cadastro" segue ao formulário. */
 async function conversionForm() {
@@ -3033,7 +3034,12 @@ describe("application shell", () => {
       }),
     );
     vi.mocked(fetch).mockImplementation(
-      async () => ({ ok: true, status: 200, json: async () => [] }) as Response,
+      async (input, init) =>
+        ({
+          ok: true,
+          status: 200,
+          json: async () => documentListResponse(input, init, []) ?? [],
+        }) as Response,
     );
     render(
       <MemoryRouter initialEntries={["/documentos"]}>
@@ -3298,21 +3304,24 @@ describe("application shell", () => {
       updatedAt: new Date().toISOString(),
     };
     const patched: unknown[] = [];
+    // Estado do "servidor": depois da mudança, a lista é pedida de novo.
+    let current: Record<string, unknown> = draft;
     vi.mocked(fetch).mockImplementation(async (input, init) => {
       const url = String(input);
       if (url.includes("/documents/d-1/status") && init?.method === "PATCH") {
         patched.push(JSON.parse(String(init.body)));
+        current = {
+          ...draft,
+          status: "issued",
+          issuedAt: new Date().toISOString(),
+        };
         return {
           ok: true,
           status: 200,
-          json: async () => ({
-            ...draft,
-            status: "issued",
-            issuedAt: new Date().toISOString(),
-          }),
+          json: async () => current,
         } as Response;
       }
-      const body = url.endsWith("/documents") ? [draft] : [];
+      const body = documentListResponse(input, init, [current]) ?? [];
       return { ok: true, status: 200, json: async () => body } as Response;
     });
     render(
@@ -3467,21 +3476,24 @@ describe("application shell", () => {
       updatedAt: new Date().toISOString(),
     };
     const patched: unknown[] = [];
+    // Estado do "servidor": depois da mudança, a lista é pedida de novo.
+    let current: Record<string, unknown> = draft;
     vi.mocked(fetch).mockImplementation(async (input, init) => {
       const url = String(input);
       if (url.includes("/documents/d-1/status") && init?.method === "PATCH") {
         patched.push(JSON.parse(String(init.body)));
+        current = {
+          ...draft,
+          status: "cancelled",
+          cancelledAt: new Date().toISOString(),
+        };
         return {
           ok: true,
           status: 200,
-          json: async () => ({
-            ...draft,
-            status: "cancelled",
-            cancelledAt: new Date().toISOString(),
-          }),
+          json: async () => current,
         } as Response;
       }
-      const body = url.endsWith("/documents") ? [draft] : [];
+      const body = documentListResponse(input, init, [current]) ?? [];
       return { ok: true, status: 200, json: async () => body } as Response;
     });
     render(

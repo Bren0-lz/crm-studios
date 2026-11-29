@@ -1,9 +1,16 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import App from "../../App";
 import { storedUser } from "../../test-support/legacy-fixtures";
 import "../../test-support/legacy-setup";
+import { documentListResponse } from "../../test-support/document-list";
 
 const now = new Date();
 const later = new Date(now.getTime() + 7 * 86400000).toISOString();
@@ -36,6 +43,8 @@ const documents = [
   {
     ...base,
     id: "d-2",
+    // O servidor ordena do mais recente para o mais antigo.
+    createdAt: new Date(now.getTime() - 1 * 60000).toISOString(),
     patientId: "p-2",
     patientName: "Alice Nogueira Pinto",
     title: "Contrato de prestação de serviços",
@@ -55,6 +64,8 @@ const documents = [
   {
     ...base,
     id: "d-3",
+    // O servidor ordena do mais recente para o mais antigo.
+    createdAt: new Date(now.getTime() - 2 * 60000).toISOString(),
     patientId: "p-3",
     patientName: "Lúcia Andrade",
     title: "Termo de consentimento",
@@ -84,8 +95,8 @@ describe("contracts list", () => {
         role: "owner",
       }),
     );
-    vi.mocked(fetch).mockImplementation(async (input) => {
-      const body = String(input).endsWith("/documents") ? documents : [];
+    vi.mocked(fetch).mockImplementation(async (input, init) => {
+      const body = documentListResponse(input, init, documents) ?? [];
       return { ok: true, status: 200, json: async () => body } as Response;
     });
     render(
@@ -114,7 +125,8 @@ describe("contracts list", () => {
         target: { value: "lucia" },
       },
     );
-    expect(rows()).toEqual(["Lúcia Andrade"]);
+    // A busca vai ao servidor (PG6): a lista chega depois da resposta.
+    await waitFor(() => expect(rows()).toEqual(["Lúcia Andrade"]));
     expect(screen.getByText("1 de 3")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: /Limpar filtros/ }));
@@ -125,7 +137,7 @@ describe("contracts list", () => {
         }).value,
       },
     });
-    expect(rows()).toEqual(["Ana Castro Dias"]);
+    await waitFor(() => expect(rows()).toEqual(["Ana Castro Dias"]));
 
     fireEvent.change(screen.getByLabelText("Situação"), {
       target: { value: "" },
@@ -133,7 +145,7 @@ describe("contracts list", () => {
     fireEvent.change(screen.getByLabelText("Modelo"), {
       target: { value: "Consentimento" },
     });
-    expect(rows()).toEqual(["Lúcia Andrade"]);
+    await waitFor(() => expect(rows()).toEqual(["Lúcia Andrade"]));
 
     fireEvent.change(
       screen.getByRole("searchbox", { name: "Buscar documentos" }),
@@ -141,9 +153,11 @@ describe("contracts list", () => {
         target: { value: "ana" },
       },
     );
-    expect(screen.getByText("Nenhum documento encontrado")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Nenhum documento encontrado"),
+    ).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Limpar filtros/ }));
-    expect(rows()).toHaveLength(3);
+    await waitFor(() => expect(rows()).toHaveLength(3));
 
     fireEvent.click(
       screen.getByRole("button", {

@@ -5,6 +5,8 @@ import {
   documentTemplateInputSchema,
   documentTemplateVersionInputSchema,
   documentStatusInputSchema,
+  documentPageFilterSchema,
+  documentPageQuerySchema,
   documentTransitionSchema,
   issuedDocumentInputSchema,
   publicDocumentSignInputSchema,
@@ -213,8 +215,44 @@ export function registerContractsRoutes(context: RouteContext) {
       );
     },
   );
+  // Com `patientId`, só os documentos do cliente (ficha e pendências); sem ele, a lista toda.
   app.get("/documents", { preHandler: authenticate }, async (request) =>
-    repository.listIssuedDocuments(request.user.clinicId),
+    repository.listIssuedDocuments(
+      request.user.clinicId,
+      documentPageFilterSchema.pick({ patientId: true }).parse(request.query)
+        .patientId,
+    ),
+  );
+  // Documentos paginados (PG6), sem o texto: busca, situação, modelo e cliente no banco.
+  app.get("/documents/page", { preHandler: authenticate }, async (request) =>
+    repository.listIssuedDocumentPage(
+      request.user.clinicId,
+      documentPageQuerySchema.parse(request.query),
+    ),
+  );
+  // Total sem filtros e modelos usados (filtro "Modelo") da lista de documentos.
+  app.get(
+    "/documents/filter-options",
+    { preHandler: authenticate },
+    async (request) =>
+      repository.getDocumentFilterOptions(
+        request.user.clinicId,
+        documentPageFilterSchema.pick({ patientId: true }).parse(request.query),
+      ),
+  );
+  // Documento completo (texto, conteúdo e identidade visual), ao abrir na lista.
+  app.get(
+    "/documents/:id",
+    { preHandler: authenticate },
+    async (request, reply) =>
+      (await repository.getIssuedDocument(
+        request.user.clinicId,
+        z.object({ id: z.uuid() }).parse(request.params).id,
+      )) ??
+      reply.status(404).send({
+        code: "DOCUMENT_NOT_FOUND",
+        message: "Documento não encontrado.",
+      }),
   );
 
   app.post("/documents", { preHandler: authenticate }, async (request, reply) =>
