@@ -951,7 +951,7 @@ atualizado no mesmo PR):
   - Testes API e web.
 - **Gate:** gate completo
 - **Depende de:** EV4
-- **Status:** TODO
+- **Status:** DONE
 
 ### EV6 — Importar participantes por planilha
 
