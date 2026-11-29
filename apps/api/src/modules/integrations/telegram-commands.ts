@@ -327,9 +327,10 @@ export function createTelegramCommands({
 
   /**
    * Aviso "X clientes ainda não assinaram o recibo" (RC5): sem agendador, sai no primeiro
-   * comando ou webhook depois do horário configurado na clínica (padrão provisório da RC6:
-   * diário, 18:00), no máximo uma vez por dia, para todos os chats vinculados (como o aviso
-   * de recibo assinado). Sem pendência, nada sai e o dia continua livre.
+   * comando ou webhook depois do horário configurado na clínica (periodicidade legada; sem
+   * configuração, diário às 18:00), no máximo uma vez por dia, para todos os chats vinculados
+   * (como o aviso de recibo assinado). Sem pendência, nada sai e o dia continua livre.
+   * O sino e a faixa do CRM não usam esse horário: avisam assim que o recibo é gerado (RC6).
    */
   async function receiptReminder(clinicId: string) {
     const settings = await repository.getClinicSettings(clinicId);

@@ -1073,7 +1073,7 @@ atualizado no mesmo PR):
   marcado no código como pendente).
 - **Gate:** gate completo
 - **Depende de:** RC5
-- **Status:** DOING (regra imediata definida pelo dono; validação geral bloqueada por duas migrações 0052 já na main)
+- **Status:** DONE
 
 ### RC7 — Pagamento e recibo no fim do envio do contrato
 
