@@ -11,6 +11,7 @@ import type {
   CommercialEvent,
   EventInput,
   PermissionKey,
+  ListPage,
 } from "@crm/contracts";
 import App from "../../App";
 import { api } from "../../api";
@@ -19,6 +20,7 @@ import {
   withPermissions,
 } from "../../test-support/legacy-fixtures";
 import "../../test-support/legacy-setup";
+import { pagedResponse } from "../../test-support/paged-list";
 
 const branchId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
 const pilatesId = "dddddddd-dddd-4ddd-8ddd-dddddddddddd",
@@ -113,8 +115,11 @@ function setup({
       const filter = new URL(url, "http://localhost").searchParams.get(
         "serviceId",
       );
+      const visible = filter
+        ? events.filter((item) => item.serviceId === filter)
+        : events;
       return json(
-        filter ? events.filter((item) => item.serviceId === filter) : events,
+        url.includes("/events/page") ? pagedResponse(url, visible) : visible,
       );
     }
     if (url.endsWith("/services")) return json(services);
@@ -135,8 +140,8 @@ function setup({
 
 describe("events page", () => {
   it("keeps creation disabled until the list and required options load", async () => {
-    let resolve!: (events: CommercialEvent[]) => void;
-    vi.spyOn(api, "events").mockImplementation(
+    let resolve!: (events: ListPage<CommercialEvent>) => void;
+    vi.spyOn(api, "eventPage").mockImplementation(
       () =>
         new Promise((done) => {
           resolve = done;
@@ -151,8 +156,8 @@ describe("events page", () => {
         .getByRole("region", { name: "Lista de eventos" })
         .querySelector(".loading-block"),
     ).toBeInTheDocument();
-    await waitFor(() => expect(api.events).toHaveBeenCalled());
-    resolve([]);
+    await waitFor(() => expect(api.eventPage).toHaveBeenCalled());
+    resolve({ items: [], total: 0, offset: 0, limit: 25 });
     expect(await screen.findByText("Nenhum evento cadastrado")).toBeVisible();
     expect(screen.getByRole("button", { name: "Novo evento" })).toBeEnabled();
   });
@@ -264,7 +269,7 @@ describe("events page", () => {
       vi
         .mocked(fetch)
         .mock.calls.some(([url]) =>
-          String(url).endsWith(`/events?serviceId=${dancaId}`),
+          String(url).includes(`/events/page?serviceId=${dancaId}&offset=0`),
         ),
     ).toBe(true);
     fireEvent.change(filter, { target: { value: pilatesId } });
@@ -287,9 +292,10 @@ describe("events page", () => {
       screen.getByRole("button", { name: `Excluir ${event.name}` }),
     );
     fireEvent.click(
-      within(
-        screen.getByRole("dialog", { name: "Excluir evento" }),
-      ).getByRole("button", { name: "Excluir evento" }),
+      within(screen.getByRole("dialog", { name: "Excluir evento" })).getByRole(
+        "button",
+        { name: "Excluir evento" },
+      ),
     );
     expect(await screen.findByText("Nenhum evento cadastrado")).toBeVisible();
     expect(writes.deletes).toEqual([

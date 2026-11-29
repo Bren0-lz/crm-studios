@@ -25,6 +25,7 @@ import {
   effectiveModules,
   saoPauloToday,
   type AppModule,
+  type ContactSuggestion,
   type DashboardViewSummary,
   type UserRole,
 } from "@crm/contracts";
@@ -45,6 +46,11 @@ import {
 } from "./test-support/patient-list";
 import { chooseService } from "./test-support/workflow-ui";
 import { receivableListFromWorkspace } from "./test-support/receivable-list";
+import { patientOptionsPageResponse } from "./test-support/patient-options";
+import {
+  recordSuggestionContact,
+  suggestionListResponse,
+} from "./test-support/suggestion-list";
 
 /** CV1: a conversão abre no pedido de dados; "Preencher cadastro" segue ao formulário. */
 async function conversionForm() {
@@ -2414,7 +2420,7 @@ describe("application shell", () => {
         role: "reception",
       }),
     );
-    const suggestions = [
+    const suggestions: ContactSuggestion[] = [
       {
         patientId: "99999999-9999-4999-8999-999999999999",
         patientName: "Helena Almeida",
@@ -2464,6 +2470,7 @@ describe("application shell", () => {
     vi.mocked(fetch).mockImplementation(async (input, init) => {
       const url = String(input);
       if (url.includes("/relationship/activities") && init?.method === "POST") {
+        recordSuggestionContact(suggestions, init.body);
         activityBody = JSON.parse(String(init.body));
         return {
           ok: true,
@@ -2478,7 +2485,7 @@ describe("application shell", () => {
         } as Response;
       }
       const body = url.includes("/relationship/suggestions")
-        ? suggestions
+        ? (suggestionListResponse(url, suggestions) ?? suggestions)
         : url.includes("/relationship/settings")
           ? settings
           : [];
@@ -2543,7 +2550,9 @@ describe("application shell", () => {
     fireEvent.click(
       within(filters).getByRole("button", { name: /Plano acabando\s*1/ }),
     );
-    expect(screen.queryByText("Bruno Souza")).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.queryByText("Bruno Souza")).not.toBeInTheDocument(),
+    );
     fireEvent.click(within(filters).getByRole("button", { name: /Todas/ }));
 
     fireEvent.click(
@@ -2576,7 +2585,7 @@ describe("application shell", () => {
       expect(screen.queryByText("Helena Almeida")).not.toBeInTheDocument(),
     );
     expect(activityBody).toEqual({
-      patientId: suggestions[0]!.patientId,
+      patientId: "99999999-9999-4999-8999-999999999999",
       reason: "plan_expiring",
       referenceKey: "plan-1:2026-10-05",
       outcome: "snoozed",
@@ -2600,7 +2609,7 @@ describe("application shell", () => {
         role: "reception",
       }),
     );
-    const suggestions = [
+    const suggestions: ContactSuggestion[] = [
       {
         patientId: "99999999-9999-4999-8999-999999999999",
         patientName: "Helena Almeida",
@@ -2679,6 +2688,7 @@ describe("application shell", () => {
     vi.mocked(fetch).mockImplementation(async (input, init) => {
       const url = String(input);
       if (url.includes("/relationship/activities") && init?.method === "POST") {
+        recordSuggestionContact(suggestions, init.body);
         activityBody = JSON.parse(String(init.body));
         return {
           ok: true,
@@ -2686,10 +2696,17 @@ describe("application shell", () => {
           json: async () => ({ id: "a1", ...activityBody }),
         } as Response;
       }
+      const suggestionPage = suggestionListResponse(url, suggestions);
+      if (suggestionPage)
+        return {
+          ok: true,
+          status: 200,
+          json: async () => suggestionPage,
+        } as Response;
       const body = url.includes("/relationship/birthdays/upcoming")
         ? birthdays
         : url.includes("/relationship/suggestions")
-          ? suggestions
+          ? (suggestionListResponse(url, suggestions) ?? suggestions)
           : url.includes("/relationship/settings")
             ? relationshipSettingsFixture()
             : url.includes("/dashboard")
@@ -2876,6 +2893,13 @@ describe("application shell", () => {
           json: async () => ({ id: "a1", ...activityBody }),
         } as Response;
       }
+      const suggestionPage = suggestionListResponse(url, []);
+      if (suggestionPage)
+        return {
+          ok: true,
+          status: 200,
+          json: async () => suggestionPage,
+        } as Response;
       const body = url.includes("/relationship/birthdays?month=2027-02")
         ? entries
         : url.includes("/relationship/settings")
@@ -3182,7 +3206,7 @@ describe("application shell", () => {
       const body = url.includes("/document-templates")
         ? [template]
         : url.includes("/patients")
-          ? [patient]
+          ? (patientOptionsPageResponse(url, [patient]) ?? [patient])
           : url.includes("/professionals")
             ? [professional]
             : [];
@@ -10918,6 +10942,13 @@ describe("view-only relationship", () => {
     };
     vi.mocked(fetch).mockImplementation(async (input) => {
       const url = String(input);
+      const suggestionPage = suggestionListResponse(url, []);
+      if (suggestionPage)
+        return {
+          ok: true,
+          status: 200,
+          json: async () => suggestionPage,
+        } as Response;
       const body = url.includes("/relationship/birthdays/upcoming")
         ? [upcoming]
         : url.includes("/relationship/birthdays")
@@ -11380,7 +11411,7 @@ describe("screens without loose elements", () => {
             closures: [],
           }
         : url.includes("/patients")
-          ? [patient]
+          ? (patientOptionsPageResponse(url, [patient]) ?? [patient])
           : [];
       return { ok: true, status: 200, json: async () => body } as Response;
     });

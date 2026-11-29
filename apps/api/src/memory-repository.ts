@@ -55,6 +55,7 @@ export class MemoryClinicRepository implements ClinicRepository {
   readonly updateWaitlistEntry: ClinicRepository["updateWaitlistEntry"];
   readonly deleteWaitlistEntry: ClinicRepository["deleteWaitlistEntry"];
   readonly listEvents: ClinicRepository["listEvents"];
+  readonly listEventPage: ClinicRepository["listEventPage"];
   readonly getEvent: ClinicRepository["getEvent"];
   readonly createEvent: ClinicRepository["createEvent"];
   readonly updateEvent: ClinicRepository["updateEvent"];
@@ -298,6 +299,7 @@ export class MemoryClinicRepository implements ClinicRepository {
     this.deleteWaitlistEntry = waitlist.deleteWaitlistEntry;
     const events = createEventsRepository(this.context);
     this.listEvents = events.listEvents;
+    this.listEventPage = events.listEventPage;
     this.getEvent = events.getEvent;
     this.createEvent = events.createEvent;
     this.updateEvent = events.updateEvent;

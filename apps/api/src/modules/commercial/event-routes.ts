@@ -1,6 +1,7 @@
 import {
   eventInputSchema,
   eventListQuerySchema,
+  eventPageQuerySchema,
   eventImportFileSchema,
   type EventImportResult,
 } from "@crm/contracts";
@@ -75,6 +76,13 @@ export function registerEventRoutes({
     repository.listEvents(
       request.user.clinicId,
       eventListQuerySchema.parse(request.query),
+    ),
+  );
+  // Lista paginada (PG9): filtro, total e página no banco.
+  app.get("/events/page", { preHandler: authenticate }, async (request) =>
+    repository.listEventPage(
+      request.user.clinicId,
+      eventPageQuerySchema.parse(request.query),
     ),
   );
   app.get("/events/:id", { preHandler: authenticate }, async (request) => {

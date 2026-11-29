@@ -1,6 +1,7 @@
 import {
   documentContentFromText,
   effectivePermissions,
+  paginateArray,
   permissionEditModules,
   permissionModules,
   saoPauloToday,
@@ -384,7 +385,17 @@ describe("searchable client selection across modules", () => {
           })
         : Promise.resolve(workspace(breno)),
     );
-    vi.mocked(api.patientOptions).mockResolvedValue([ana, breno]);
+    vi.spyOn(api, "patientOptionsPage").mockImplementation(
+      async (search, page) =>
+        paginateArray(
+          [ana, breno].filter(
+            (item) =>
+              !search ||
+              item.fullName.toLowerCase().includes(search.toLowerCase()),
+          ),
+          page,
+        ),
+    );
     page("/prontuarios");
     const search = await screen.findByRole("searchbox", {
       name: "Buscar cliente",
@@ -392,12 +403,14 @@ describe("searchable client selection across modules", () => {
     // Nenhum prontuário abre sozinho: a equipe escolhe o cliente na lista.
     expect(api.clinicalWorkspace).not.toHaveBeenCalled();
     fireEvent.change(search, { target: { value: "breno" } });
-    expect(
-      screen.queryByRole("button", { name: new RegExp(ana.fullName) }),
-    ).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(
+        screen.queryByRole("button", { name: new RegExp(ana.fullName) }),
+      ).not.toBeInTheDocument(),
+    );
     fireEvent.change(search, { target: { value: "" } });
     fireEvent.click(
-      screen.getByRole("button", { name: new RegExp(ana.fullName) }),
+      await screen.findByRole("button", { name: new RegExp(ana.fullName) }),
     );
     await waitFor(() =>
       expect(api.clinicalWorkspace).toHaveBeenCalledWith(ana.id),

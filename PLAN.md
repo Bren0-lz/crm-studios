@@ -2390,7 +2390,7 @@ o pior é `/notifications`, chamado em toda página.
   `patientOptions()` inteiro); `GET /events/page`; sugestões de Relacionamento paginadas, com o
   filtro de motivo no servidor (`BirthdayDashboardCard` pede só aniversários).
 - **Gate:** gate completo + `npm run test:mysql`
-- **Status:** TODO
+- **Status:** DONE
 
 ### PG10 — Ficha do cliente só com os dados dela
 

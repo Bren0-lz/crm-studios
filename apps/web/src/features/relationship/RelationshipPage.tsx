@@ -1,9 +1,9 @@
 import { usePatientContext } from "../../shared/hooks/usePatientContext";
 import { PatientContextNotice } from "../../shared/components/PatientContextNotice";
 import {
-  type ContactOutcome,
   type ContactReason,
   type ContactSuggestion,
+  type ContactSuggestionCounts,
   fillPatientMessage,
   formatPhone,
   type RelationshipSettings,
@@ -15,22 +15,20 @@ import { useAuthorization } from "../../authorization-context";
 import { EmptyState } from "../../shared/components/EmptyState";
 import { ErrorBanner } from "../../shared/components/ErrorBanner";
 import { LoadingBlock } from "../../shared/components/LoadingBlock";
+import { ListPagination } from "../../shared/components/ListPagination";
 import { PageHeader } from "../../shared/components/PageHeader";
+import { usePagedList } from "../../shared/hooks/usePagedList";
 import { shortDate } from "../../shared/lib/formatting";
 import { BirthdaysMonthPanel } from "./BirthdaysMonthPanel";
 import { ClientPendingModal } from "./ClientPendingModal";
 import { ContactActivityModal } from "./ContactActivityModal";
-import {
-  contactReasonLabels,
-  groupSuggestionsByPatient,
-  suggestionKey,
-} from "./model";
+import { contactReasonLabels, suggestionKey } from "./model";
 
 export function RelationshipPage() {
   const { can, canEdit } = useAuthorization();
   const contextPatientId = usePatientContext();
   const [view, setView] = useState<"suggestions" | "birthdays">("suggestions");
-  const [suggestions, setSuggestions] = useState<ContactSuggestion[]>([]);
+  const [counts, setCounts] = useState<ContactSuggestionCounts | null>(null);
   const [settings, setSettings] = useState<RelationshipSettings | null>(null);
   const [reasonFilter, setReasonFilter] = useState<ContactReason | "all">(
     "all",
@@ -39,37 +37,55 @@ export function RelationshipPage() {
   const [details, setDetails] = useState<ContactSuggestion[] | null>(null);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
+  const [reloads, setReloads] = useState(0);
+  // Página de clientes (um cartão por cliente) com o motivo e o cliente filtrados no servidor.
+  const list = usePagedList<
+    ContactSuggestion[],
+    { reason: string; patientId: string }
+  >({
+    fetchPage: ({ filter, offset, limit }) =>
+      api.contactSuggestionPage(filter, { offset, limit }),
+    filter: {
+      reason: reasonFilter === "all" ? "" : reasonFilter,
+      patientId: contextPatientId ?? "",
+    },
+    version: reloads,
+  });
 
   useEffect(() => {
     let active = true;
-    Promise.all([api.contactSuggestions(), api.relationshipSettings()])
-      .then(([suggestionData, settingsData]) => {
-        if (!active) return;
-        setSuggestions(suggestionData);
-        setSettings(settingsData);
-      })
-      .catch((cause: Error) => active && setError(cause.message))
-      .finally(() => active && setLoading(false));
+    api
+      .relationshipSettings()
+      .then((data) => active && setSettings(data))
+      .catch((cause: Error) => active && setError(cause.message));
     return () => {
       active = false;
     };
   }, []);
 
-  const counts = new Map<ContactReason, number>();
-  for (const suggestion of suggestions) {
-    counts.set(suggestion.reason, (counts.get(suggestion.reason) ?? 0) + 1);
-  }
+  useEffect(() => {
+    let active = true;
+    api
+      .contactSuggestionCounts({})
+      .then((data) => {
+        if (!active) return;
+        setCounts(data);
+        // O motivo escolhido acabou (ex.: depois de registrar o contato): volta a "Todas".
+        setReasonFilter((current) =>
+          current !== "all" && !data.reasons[current] ? "all" : current,
+        );
+      })
+      .catch((cause: Error) => active && setError(cause.message));
+    return () => {
+      active = false;
+    };
+  }, [reloads]);
+
   const reasonOptions = (
     Object.keys(contactReasonLabels) as ContactReason[]
-  ).filter((reason) => counts.has(reason));
-  const visible =
-    reasonFilter === "all"
-      ? suggestions
-      : suggestions.filter((suggestion) => suggestion.reason === reasonFilter);
-  const visibleClients = visible.filter(
-    (item) => !contextPatientId || item.patientId === contextPatientId,
-  );
+  ).filter((reason) => counts?.reasons[reason]);
+  const loading = !counts || (list.loading && list.items.length === 0);
+  const visibleGroups = list.items;
 
   function openDetails(group: ContactSuggestion[]) {
     setNotice("");
@@ -81,22 +97,10 @@ export function RelationshipPage() {
     return fillPatientMessage(template, suggestion.patientName);
   }
 
-  const visibleGroups = groupSuggestionsByPatient(visibleClients);
-  const clientCount = new Set(suggestions.map((item) => item.patientId)).size;
-
-  function recorded(saved: ContactSuggestion[], outcome: ContactOutcome) {
+  function recorded(saved: ContactSuggestion[]) {
     const suggestion = saved[0]!;
-    // "Não atendeu" só entra no histórico: a sugestão continua na lista.
-    const keys = new Set(
-      outcome === "no_answer" ? [] : saved.map(suggestionKey),
-    );
-    const remaining = suggestions.filter(
-      (item) => !keys.has(suggestionKey(item)),
-    );
-    setSuggestions(remaining);
-    if (!remaining.some((item) => item.reason === reasonFilter)) {
-      setReasonFilter("all");
-    }
+    // "Não atendeu" só entra no histórico: a sugestão continua na lista (o servidor decide).
+    setReloads((value) => value + 1);
     setRecording(null);
     setDetails(null);
     setNotice(`Contato com ${suggestion.patientName} registrado.`);
@@ -106,7 +110,7 @@ export function RelationshipPage() {
     <>
       <PatientContextNotice
         patientId={contextPatientId}
-        patients={suggestions.map((item) => ({
+        patients={visibleGroups.flat().map((item) => ({
           id: item.patientId,
           fullName: item.patientName,
           tags: [],
@@ -145,7 +149,7 @@ export function RelationshipPage() {
               <h2>Quem contatar</h2>
             </div>
           </div>
-          {!loading && suggestions.length > 0 && (
+          {counts && counts.clients > 0 && (
             <div className="filter-group filter-tags">
               <span className="filter-label" id="relationship-reason-filter">
                 Situação
@@ -162,7 +166,7 @@ export function RelationshipPage() {
                   onClick={() => setReasonFilter("all")}
                 >
                   Todas
-                  <small>{clientCount}</small>
+                  <small>{counts.clients}</small>
                 </button>
                 {reasonOptions.map((reason) => (
                   <button
@@ -173,15 +177,17 @@ export function RelationshipPage() {
                     onClick={() => setReasonFilter(reason)}
                   >
                     {contactReasonLabels[reason]}
-                    <small>{counts.get(reason)}</small>
+                    <small>{counts.reasons[reason]}</small>
                   </button>
                 ))}
               </div>
             </div>
           )}
-          {loading ? (
+          {list.error ? (
+            <ErrorBanner error={list.error} />
+          ) : loading ? (
             <LoadingBlock />
-          ) : visible.length === 0 ? (
+          ) : list.empty ? (
             <EmptyState
               title="Nenhum contato sugerido"
               copy="Quando algum cliente precisar de atenção, ele aparece aqui."
@@ -234,6 +240,14 @@ export function RelationshipPage() {
               })}
             </div>
           )}
+          <ListPagination
+            page={list.page}
+            pageSize={list.pageSize}
+            total={list.total}
+            onPageChange={list.setPage}
+            label="Paginação dos contatos sugeridos"
+            itemLabel={["cliente", "clientes"]}
+          />
         </section>
       )}
       {details && (
