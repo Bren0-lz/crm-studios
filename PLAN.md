@@ -1542,7 +1542,7 @@ filtros ficam no `dashboard-studios` (EN11–EN13 têm só a parte da API aqui).
   SVG/WebP.
 - **Gate:** gate completo
 - **Depende de:** EN7
-- **Status:** TODO
+- **Status:** DONE
 
 ### EN9 — "Clínica" → "Estúdio" nos textos visíveis (9)
 

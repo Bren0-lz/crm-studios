@@ -18,6 +18,7 @@ import type {
   AdminUserUpdate,
   AuditHistoryFilters,
   ClinicBranding,
+  PublicBranding,
   ClinicSettings,
   ClinicSettingsInput,
   PaymentMethodSettings,
@@ -92,6 +93,8 @@ export const administrationApi = {
   revokeAdminUserSessions: (id: string) =>
     request<void>(`/admin/users/${id}/revoke-sessions`, { method: "POST" }),
   clinicBranding: () => request<ClinicBranding>("/clinic/branding"),
+  /** Nome e logotipo do estúdio para a tela de login (sem sessão). */
+  publicBranding: () => request<PublicBranding>("/public/branding"),
   /** Nomes das abas do menu (padrão onde o admin não renomeou). */
   navTabLabels: () => request<NavTabLabel[]>("/clinic/nav-tabs"),
   saveNavTabLabels: (tabs: NavTabLabel[]) =>

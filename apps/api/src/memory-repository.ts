@@ -386,6 +386,7 @@ export class MemoryClinicRepository implements ClinicRepository {
     this.getOwnProfile = this.administration.getOwnProfile;
     this.updateOwnProfile = this.administration.updateOwnProfile;
     this.getClinicSettings = this.administration.getClinicSettings;
+    this.getPublicBranding = this.administration.getPublicBranding;
     this.updateClinicSettings = this.administration.updateClinicSettings;
     this.getAutoFinalizationSettings =
       this.administration.getAutoFinalizationSettings;
@@ -701,6 +702,10 @@ export class MemoryClinicRepository implements ClinicRepository {
   readonly getClinicSettings: ReturnType<
     typeof createAdministrationRepository
   >["getClinicSettings"];
+
+  readonly getPublicBranding: ReturnType<
+    typeof createAdministrationRepository
+  >["getPublicBranding"];
 
   readonly updateClinicSettings: ReturnType<
     typeof createAdministrationRepository
