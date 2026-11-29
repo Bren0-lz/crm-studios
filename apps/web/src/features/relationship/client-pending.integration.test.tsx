@@ -8,6 +8,7 @@ import {
   storedUser,
 } from "../../test-support/legacy-fixtures";
 import "../../test-support/legacy-setup";
+import { receivableListResponse } from "../../test-support/receivable-list";
 import { suggestionListResponse } from "../../test-support/suggestion-list";
 
 const patientId = "99999999-9999-4999-8999-999999999999";
@@ -104,13 +105,8 @@ function mockApi() {
       ? (suggestionListResponse(url, suggestions) ?? suggestions)
       : url.includes("/relationship/settings")
         ? relationshipSettingsFixture()
-        : url.includes("/finance/summary")
-          ? {
-              openInCents: 50000,
-              overdueInCents: 25000,
-              paidThisMonthInCents: 0,
-              receivables,
-            }
+        : url.includes("/finance/receivables/")
+          ? receivableListResponse(url, receivables)
           : url.includes("/plans?")
             ? plans
             : [];

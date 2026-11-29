@@ -18,6 +18,7 @@ import { useToast } from "../../shared/feedback/toast-context";
 import { currency } from "../../shared/lib/formatting";
 import {
   isReceiptSignatureShare,
+  loadReceivables,
   proofFailureMessage,
   ReceiptSignatureWhatsapp,
   receiptMessage,
@@ -77,9 +78,9 @@ export function PlanPaymentStep({
   });
   useEffect(() => {
     let active = true;
-    api
-      .financialSummary()
-      .then(({ receivables }) => {
+    // Só as parcelas do plano vendido (PG10), sem baixar o Financeiro inteiro.
+    loadReceivables({ planId: plan.id })
+      .then((receivables) => {
         if (!active) return;
         const receivable = firstOpenPlanReceivable(plan, receivables);
         if (receivable) setStep({ kind: "ask", receivable, receivables });

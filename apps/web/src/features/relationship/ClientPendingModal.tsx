@@ -20,6 +20,7 @@ import {
   formatIsoDate,
   localIsoDate,
 } from "../../shared/lib/formatting";
+import { loadReceivables } from "../finance/index";
 import { contactReasonLabels, suggestionKey } from "./model";
 
 type Loaded<T> = { data: T[] | null; error: string };
@@ -82,9 +83,16 @@ export function ClientPendingModal({
   const patientId = suggestion.patientId;
   const { canView } = useAuthorization();
   const today = localIsoDate();
+  // Só as parcelas do cliente (PG10), de todas as filiais, já em ordem de vencimento.
   const receivables = usePendingList<Receivable>(canView("finance"), async () =>
-    (await api.financialSummary(allBranches)).receivables
-      .filter((item) => item.patientId === patientId && item.status === "open")
+    (
+      await Promise.all(
+        (["overdue", "open"] as const).map((situation) =>
+          loadReceivables({ patientId, situation }, allBranches),
+        ),
+      )
+    )
+      .flat()
       .sort((a, b) => a.dueDate.localeCompare(b.dueDate)),
   );
   const plans = usePendingList<PatientPlan>(canView("plans"), async () =>

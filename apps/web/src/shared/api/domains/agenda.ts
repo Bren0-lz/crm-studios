@@ -104,9 +104,14 @@ export const agendaApi = {
   completeGroupSession: (id: string) =>
     request<GroupSession>(`/group-sessions/${id}/complete`, { method: "POST" }),
   /** `options`: `allBranches` na ficha do cliente (atendimentos de todas as filiais). */
-  appointments: (from: string, to: string, options?: RequestInit) =>
+  appointments: (
+    from: string,
+    to: string,
+    options?: RequestInit,
+    patientId?: string,
+  ) =>
     request<Appointment[]>(
-      `/appointments?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
+      `/appointments?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}${patientId ? `&patientId=${encodeURIComponent(patientId)}` : ""}`,
       options,
     ),
   /** Atendimentos passados ainda agendados/confirmados, de qualquer data (QC2). */

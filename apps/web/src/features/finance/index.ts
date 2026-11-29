@@ -13,3 +13,4 @@ export {
   receivableSettledMessage,
   receivableSettleTarget,
 } from "./settle-target";
+export { loadReceivables } from "./receivable-loader";

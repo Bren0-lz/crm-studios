@@ -102,6 +102,13 @@ describe("client record", () => {
       within(overview).getByText(`${day}${year} · 15:00`),
     ).toBeInTheDocument();
     expect(overview).toHaveTextContent("Pilates · Ana Martins");
+    // Só os atendimentos do cliente, filtrados no servidor (PG10).
+    expect(
+      vi
+        .mocked(fetch)
+        .mock.calls.map(([url]) => String(url))
+        .filter((url) => url.includes("/appointments?")),
+    ).toEqual([expect.stringContaining(`&patientId=${patient.id}`)]);
     fireEvent.click(screen.getByRole("tab", { name: "Planos" }));
     // Abas com o mesmo estilo das de Configurações (pílula na ativa) — QV2.
     const tablist = screen.getByRole("tablist", { name: "Ficha do cliente" });
