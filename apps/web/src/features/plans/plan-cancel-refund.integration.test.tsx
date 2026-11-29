@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import App from "../../App";
 import { storedUser } from "../../test-support/legacy-fixtures";
 import "../../test-support/legacy-setup";
+import { planListOr } from "../../test-support/plan-list";
 
 describe("plan cancellation with refund", () => {
   it("cancels an active plan registering the amount refunded to the client", async () => {
@@ -40,27 +41,31 @@ describe("plan cancellation with refund", () => {
       updatedAt: "2026-10-01T12:00:00.000Z",
     };
     const patches: unknown[] = [];
+    // Plano como está no servidor: a lista paginada é pedida de novo depois da mudança.
+    let current: unknown = plan;
     vi.mocked(fetch).mockImplementation(async (input, options) => {
       if (options?.method === "PATCH") {
         patches.push(JSON.parse(String(options.body)));
+        current = {
+          ...plan,
+          status: "cancelled",
+          cancelledAt: "2026-10-16T12:00:00.000Z",
+          cancelledValueInCents: 0,
+          refundedInCents: 15000,
+          refundPaymentMethod: "cash",
+          refundNote: "Pix",
+        };
         return {
           ok: true,
           status: 200,
-          json: async () => ({
-            ...plan,
-            status: "cancelled",
-            cancelledAt: "2026-10-16T12:00:00.000Z",
-            cancelledValueInCents: 0,
-            refundedInCents: 15000,
-            refundPaymentMethod: "cash",
-            refundNote: "Pix",
-          }),
+          json: async () => current,
         } as Response;
       }
       return {
         ok: true,
         status: 200,
-        json: async () => (String(input).includes("/plans") ? [plan] : []),
+        json: async () =>
+          String(input).includes("/plans") ? planListOr(input, [current]) : [],
       } as Response;
     });
     render(
