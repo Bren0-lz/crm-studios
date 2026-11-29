@@ -14,7 +14,7 @@ test("preserves a clinical attachment through keyboard navigation, an upload fai
     .getByRole("menuitem", { name: "Anexar arquivo", exact: true })
     .click();
   const dialog = page.getByRole("dialog", {
-    name: "Novo anexo clínico",
+    name: "Novo anexo do prontuário",
     exact: true,
   });
   await dialog.getByLabel("Arquivo", { exact: true }).setInputFiles({

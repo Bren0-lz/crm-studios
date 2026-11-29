@@ -870,7 +870,7 @@ export function createAdministrationRepository(
         if (!result.rowCount)
           throw new DomainError(
             "CLINIC_NOT_FOUND",
-            "Clínica não encontrada.",
+            "Estúdio não encontrado.",
             404,
           );
         await repositoryContext.addAdminAudit(
@@ -903,7 +903,7 @@ export function createAdministrationRepository(
         if (!result.rowCount)
           throw new DomainError(
             "CLINIC_NOT_FOUND",
-            "Clínica não encontrada.",
+            "Estúdio não encontrado.",
             404,
           );
         await repositoryContext.addAdminAudit(
@@ -940,7 +940,7 @@ export function createAdministrationRepository(
         if (!current.rowCount)
           throw new DomainError(
             "CLINIC_NOT_FOUND",
-            "Clínica não encontrada.",
+            "Estúdio não encontrado.",
             404,
           );
         // Formas fora da requisição mantêm o que estava gravado.
@@ -1019,7 +1019,7 @@ export function createAdministrationRepository(
         if (!result.rowCount)
           throw new DomainError(
             "CLINIC_NOT_FOUND",
-            "Clínica não encontrada.",
+            "Estúdio não encontrado.",
             404,
           );
         await repositoryContext.addAdminAudit(

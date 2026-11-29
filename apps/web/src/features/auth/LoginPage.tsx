@@ -37,7 +37,7 @@ export function LoginPage({
       <section className="login-story">
         <Logo />
         <div className="story-copy">
-          <span className="eyebrow light">Gestão clínica, sem ruído</span>
+          <span className="eyebrow light">Gestão do estúdio, sem ruído</span>
           <h1>
             Mais presença no cuidado.
             <br />
@@ -52,7 +52,7 @@ export function LoginPage({
       <section className="login-panel">
         <div className="login-card">
           <span className="eyebrow">Bem-vinda de volta</span>
-          <h2>Acesse sua clínica</h2>
+          <h2>Acesse seu estúdio</h2>
           <p>Use suas credenciais para continuar.</p>
           <form onSubmit={submit}>
             <label>

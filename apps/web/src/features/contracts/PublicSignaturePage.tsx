@@ -51,7 +51,7 @@ export function PublicSignaturePage() {
               title: expired ? "Link expirado" : "Link indisponível",
               copy:
                 loadError ||
-                "Confira se o link foi copiado por inteiro ou peça um novo à clínica.",
+                "Confira se o link foi copiado por inteiro ou peça um novo ao estúdio.",
             }
       }
     >

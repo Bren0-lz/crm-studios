@@ -157,7 +157,7 @@ export function registerClinicalRoutes(context: RouteContext) {
       if (!attachment)
         return reply.status(404).send({
           code: "CLINICAL_ATTACHMENT_NOT_FOUND",
-          message: "Anexo clínico não encontrado.",
+          message: "Anexo do prontuário não encontrado.",
         });
       return attachment;
     },
@@ -205,7 +205,7 @@ export function registerClinicalRoutes(context: RouteContext) {
       if (!archived)
         throw new DomainError(
           "CLINICAL_ALERT_NOT_FOUND",
-          "Alerta clínico não encontrado.",
+          "Alerta de saúde não encontrado.",
           404,
         );
       return reply.status(204).send();

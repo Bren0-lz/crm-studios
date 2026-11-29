@@ -61,7 +61,7 @@ export function PublicReceiptSignaturePage() {
               title: "Link indisponível",
               copy:
                 loadError ||
-                "Confira se o link foi copiado por inteiro ou peça um novo à clínica.",
+                "Confira se o link foi copiado por inteiro ou peça um novo ao estúdio.",
             }
       }
     >

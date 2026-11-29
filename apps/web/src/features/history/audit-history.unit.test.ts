@@ -21,7 +21,7 @@ describe("readable audit history", () => {
     ["users.permissions_updated", "Permissões de acesso alteradas"],
     ["users.commission_updated", "Comissão alterada"],
     ["users.professional_updated", "Vínculo com profissional alterado"],
-    ["clinic.updated", "Dados da clínica atualizados"],
+    ["clinic.updated", "Dados do estúdio atualizados"],
     ["patient_tag.created", "Etiqueta criada"],
     ["patient_tag.updated", "Etiqueta alterada"],
     ["patient_tag.deleted", "Etiqueta excluída"],

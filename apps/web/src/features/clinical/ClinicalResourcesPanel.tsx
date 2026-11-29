@@ -208,7 +208,7 @@ export function ClinicalResourcesPanel({
     setError("");
     try {
       await api.finalizeClinicalResource(finalizing.id);
-      toast.success("Registro clínico finalizado.");
+      toast.success("Registro do prontuário finalizado.");
       await load();
       setFinalizing(null);
     } catch (cause) {
@@ -294,7 +294,7 @@ export function ClinicalResourcesPanel({
           title="Nenhum registro nesta seção"
           copy={
             catalogOnly
-              ? "Os aparelhos e exercícios compartilhados da clínica aparecem aqui."
+              ? "Os aparelhos e exercícios compartilhados do estúdio aparecem aqui."
               : "Os treinos, relatórios e prescrições do cliente aparecerão aqui."
           }
         />
@@ -402,7 +402,7 @@ export function ClinicalResourcesPanel({
       )}
       {finalizing && (
         <Modal
-          title="Finalizar registro clínico"
+          title="Finalizar registro do prontuário"
           subtitle="Após finalizar, o conteúdo será preservado sem permitir alterações."
           busy={busy}
           onClose={() => setFinalizing(null)}

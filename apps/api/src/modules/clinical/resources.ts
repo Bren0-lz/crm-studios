@@ -106,7 +106,7 @@ export async function validateClinicalResource(
     if (!item || item.kind !== kind)
       throw new DomainError(
         "CLINICAL_RESOURCE_NOT_FOUND",
-        "Cadastro clínico não encontrado nesta clínica.",
+        "Cadastro não encontrado neste estúdio.",
         404,
       );
     const historical = previous?.data;
@@ -122,7 +122,7 @@ export async function validateClinicalResource(
     if (item.status === "inactive" && !historicIds.includes(id))
       throw new DomainError(
         "CLINICAL_RESOURCE_INACTIVE",
-        "Selecione um cadastro clínico ativo para um novo vínculo.",
+        "Selecione um cadastro ativo para um novo vínculo.",
         409,
       );
     return item;

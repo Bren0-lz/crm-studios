@@ -47,7 +47,7 @@ describe("Manual MCP em Configurações › Integrações (INT5)", () => {
     expect(endpoint.value).toBe("https://crm.example.com/api/mcp");
     expect(endpoint).toHaveAttribute("readonly");
     expect(
-      within(section).getByText(/não lê nem altera os dados da clínica/),
+      within(section).getByText(/não lê nem altera os dados do estúdio/),
     ).toBeInTheDocument();
     expect(
       within(section).getByText(/Adicionar conector personalizado/),

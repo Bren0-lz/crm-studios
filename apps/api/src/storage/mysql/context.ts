@@ -532,7 +532,7 @@ export class MysqlRepositoryContext {
     if (result.rowCount !== entries.length)
       throw new DomainError(
         "PLAN_TEMPLATE_SERVICE_NOT_FOUND",
-        "Serviço ativo não encontrado nesta clínica.",
+        "Serviço ativo não encontrado neste estúdio.",
         404,
       );
   }
@@ -982,7 +982,7 @@ export class MysqlRepositoryContext {
       if (!template.rows[0])
         throw new DomainError(
           "PLAN_TEMPLATE_NOT_FOUND",
-          "Selecione um plano ativo cadastrado nesta clínica.",
+          "Selecione um plano ativo cadastrado neste estúdio.",
           404,
         );
       input = { ...input, name: template.rows[0].name };

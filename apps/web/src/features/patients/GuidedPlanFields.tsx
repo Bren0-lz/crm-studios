@@ -359,7 +359,7 @@ export function GuidedPlanFields<T extends GuidedSingleForm>({
             ) : (
               <p className="span-2 muted-copy">
                 Nenhuma chave Pix cadastrada: informe a chave em Configurações ›
-                Dados da clínica para enviar a cobrança ao cliente.
+                Dados do estúdio para enviar a cobrança ao cliente.
               </p>
             ))}
           {children}

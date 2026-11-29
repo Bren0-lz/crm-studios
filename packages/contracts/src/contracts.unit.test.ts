@@ -3526,7 +3526,7 @@ describe("Telegram: assuntos por destino (TG7)", () => {
   });
 });
 
-describe("dados da clínica no contrato (E6)", () => {
+describe("dados do estúdio no contrato (E6)", () => {
   it("lista só os campos vazios que o modelo usa e monta o aviso", () => {
     const template = {
       body: "CNPJ {{clinica_cnpj}}, sede {{clinica_endereco}}, e-mail {{clinica_email}}.",
@@ -3542,7 +3542,7 @@ describe("dados da clínica no contrato (E6)", () => {
       { key: "clinica_endereco", name: "endereço" },
     ]);
     expect(documentClinicFieldsMessage(missing)).toBe(
-      "Cadastre CNPJ e endereço da clínica em Configurações › Clínica antes de emitir este contrato.",
+      "Cadastre CNPJ e endereço do estúdio em Configurações › Estúdio antes de emitir este contrato.",
     );
     expect(
       documentClinicFieldsMessage([
@@ -3550,7 +3550,7 @@ describe("dados da clínica no contrato (E6)", () => {
         { name: "telefone" },
         { name: "e-mail" },
       ]),
-    ).toContain("Cadastre CNPJ, telefone e e-mail da clínica");
+    ).toContain("Cadastre CNPJ, telefone e e-mail do estúdio");
     expect(
       documentMissingClinicFields({ body: "Cliente {{paciente_cpf}}." }, {}),
     ).toEqual([]);

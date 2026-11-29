@@ -133,7 +133,7 @@ export function EventContactModal({
               disabled={saving}
               onChange={(e) => update("occurredAt", e.target.value)}
             />
-            <small className="field-hint">Fuso da clínica: {timezone}</small>
+            <small className="field-hint">Fuso do estúdio: {timezone}</small>
           </label>
           <label className="span-2">
             Observação

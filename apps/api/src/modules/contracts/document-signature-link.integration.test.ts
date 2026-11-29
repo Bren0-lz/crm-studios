@@ -417,7 +417,7 @@ describe("document signature link", () => {
     expect(expired.statusCode).toBe(410);
     expect(expired.json()).toMatchObject({
       code: "DOCUMENT_SIGNATURE_LINK_EXPIRED",
-      message: "Este link expirou. Peça um novo à clínica.",
+      message: "Este link expirou. Peça um novo ao estúdio.",
     });
     const lateSign = await app.inject({
       method: "POST",

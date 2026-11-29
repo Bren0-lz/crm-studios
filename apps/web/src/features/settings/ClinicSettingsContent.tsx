@@ -80,7 +80,7 @@ export function ClinicSettingsContent() {
       const saved = await api.updateClinicSettings(settings);
       setSettings(saved);
       setSavedSettings(saved);
-      setNotice("Dados da clínica salvos.");
+      setNotice("Dados do estúdio salvos.");
       window.dispatchEvent(new Event("crm:branding-updated"));
     } finally {
       savingRef.current = false;
@@ -90,7 +90,7 @@ export function ClinicSettingsContent() {
   const taxIdInvalid =
     taxIdChecked && !!settings?.taxId?.trim() && !isValidTaxId(settings.taxId);
   const prompt = useUnsavedChangesPrompt({
-    section: "Dados da clínica",
+    section: "Dados do estúdio",
     dirty,
     busy: saving,
     save,
@@ -138,13 +138,13 @@ export function ClinicSettingsContent() {
                 <Building2 size={20} aria-hidden="true" />
               </span>
               <h3 id="clinic-identification-title">Identificação</h3>
-              <p>Informações utilizadas nos documentos da clínica.</p>
+              <p>Informações utilizadas nos documentos do estúdio.</p>
             </div>
             <div className="settings-clinic-section-fields">
               <div className="settings-clinic-logo">
                 <div className="settings-clinic-logo-preview">
                   {settings.logoDataUrl ? (
-                    <img src={settings.logoDataUrl} alt="Logotipo da clínica" />
+                    <img src={settings.logoDataUrl} alt="Logotipo do estúdio" />
                   ) : (
                     <Building2 size={30} aria-hidden="true" />
                   )}
@@ -272,7 +272,7 @@ export function ClinicSettingsContent() {
                 <MapPin size={20} aria-hidden="true" />
               </span>
               <h3 id="clinic-contact-title">Contato e localização</h3>
-              <p>Canais de contato e endereço da sua clínica.</p>
+              <p>Canais de contato e endereço do seu estúdio.</p>
             </div>
             <div className="form-grid">
               <label>

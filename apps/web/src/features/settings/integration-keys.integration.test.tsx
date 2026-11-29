@@ -14,7 +14,7 @@ describe("integration keys through real HTTP handlers", () => {
     const form = within(createDialog);
     change("Nome", "Dashboard de vendas", createDialog);
     expect(
-      form.getByLabelText("Consultar dados da clínica"),
+      form.getByLabelText("Consultar dados do estúdio"),
     ).toHaveAccessibleDescription(/clientes.*lista de espera/);
     expect(
       form.getByLabelText("Cadastrar e alterar leads e vendas"),
@@ -31,7 +31,7 @@ describe("integration keys through real HTTP handlers", () => {
     });
     expect(
       within(panel).getByText(
-        /Consultar dados da clínica, Cadastrar e alterar leads e vendas/,
+        /Consultar dados do estúdio, Cadastrar e alterar leads e vendas/,
       ),
     ).toBeInTheDocument();
     fireEvent.click(result.getByRole("button", { name: "Concluir" }));

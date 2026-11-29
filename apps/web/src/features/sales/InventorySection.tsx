@@ -171,7 +171,7 @@ export function InventorySection({
           <div className="inventory-body">
             <EmptyState
               title="Nenhum produto"
-              copy="Cadastre os produtos vendidos pela clínica."
+              copy="Cadastre os produtos vendidos pelo estúdio."
             />
           </div>
         ) : (

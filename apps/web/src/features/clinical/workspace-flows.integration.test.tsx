@@ -98,7 +98,7 @@ describe("clinical resource workflows through real HTTP handlers", () => {
     fireEvent.click(
       await screen.findByRole("menuitem", { name: "Anexar arquivo" }),
     );
-    const dialog = screen.getByRole("dialog", { name: "Novo anexo clínico" });
+    const dialog = screen.getByRole("dialog", { name: "Novo anexo do prontuário" });
     // Sem arquivo, o botão diz o que falta (QM14).
     expect(
       within(dialog).getByRole("button", { name: "Anexar arquivo" }),
@@ -133,7 +133,7 @@ describe("clinical resource workflows through real HTTP handlers", () => {
       },
     });
     change("Observações", "Avaliação anexada pela equipe", dialog);
-    await save("Novo anexo clínico", "Anexar arquivo");
+    await save("Novo anexo do prontuário", "Anexar arquivo");
     fireEvent.click(screen.getByRole("tab", { name: "Arquivos" }));
     expect(
       await screen.findByText("avaliacao.pdf", { exact: true }),
@@ -169,7 +169,7 @@ describe("clinical resource workflows through real HTTP handlers", () => {
         clinicalResourceInputSchema.parse({
           kind: "equipment",
           name: "Reformer de referência",
-          description: "Equipamento da clínica",
+          description: "Equipamento do estúdio",
         }),
       );
       const exercise = await repository.saveClinicalResource(
@@ -264,7 +264,7 @@ describe("clinical resource workflows through real HTTP handlers", () => {
         fireEvent.click(
           within(card).getByRole("button", { name: "Finalizar" }),
         );
-        await save("Finalizar registro clínico", "Confirmar finalização");
+        await save("Finalizar registro do prontuário", "Confirmar finalização");
         expect(
           within(card).queryByRole("button", { name: "Editar" }),
         ).not.toBeInTheDocument();

@@ -15,7 +15,7 @@ let sequence = 0;
 // E6: modelo que usa dado da clínica sem cadastro (CNPJ, endereço…) não é emitido.
 for (const storage of ["memory", "mysql"] as const) {
   describe.skipIf(storage === "mysql" && !process.env.TEST_DATABASE_URL)(
-    `${storage}: dados da clínica para emitir contratos`,
+    `${storage}: dados do estúdio para emitir contratos`,
     () => {
       let repository: ClinicRepository;
       let database: TestDatabase | undefined;
@@ -74,7 +74,7 @@ for (const storage of ["memory", "mysql"] as const) {
           code: "DOCUMENT_CLINIC_DATA_MISSING",
           statusCode: 409,
           message:
-            "Cadastre CNPJ e endereço da clínica em Configurações › Clínica antes de emitir este contrato.",
+            "Cadastre CNPJ e endereço do estúdio em Configurações › Estúdio antes de emitir este contrato.",
         });
         expect((await repository.listIssuedDocuments(clinicId)).length).toBe(
           before,

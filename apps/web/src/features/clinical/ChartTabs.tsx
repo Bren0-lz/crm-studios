@@ -44,7 +44,7 @@ export function ChartTimelineTab({
     return (
       <EmptyState
         icon={History}
-        title="Nenhum evento clínico registrado"
+        title="Nenhum evento registrado no prontuário"
         copy="Avaliações, medições e arquivos aparecem aqui em ordem."
       />
     );

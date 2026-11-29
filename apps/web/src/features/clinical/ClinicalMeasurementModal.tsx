@@ -53,7 +53,7 @@ export function ClinicalMeasurementModal({
   }
   return (
     <Modal
-      title="Nova medição clínica"
+      title="Nova medição física"
       subtitle="Registre medidas comparáveis para acompanhar a evolução ao longo do tempo."
       busy={saving}
       dirty={dirty}

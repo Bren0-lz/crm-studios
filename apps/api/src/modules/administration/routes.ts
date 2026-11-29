@@ -305,7 +305,7 @@ export function registerAdministrationRoutes(context: RouteContext) {
       if (!settings)
         return reply.status(404).send({
           code: "CLINIC_NOT_FOUND",
-          message: "Clínica não encontrada.",
+          message: "Estúdio não encontrado.",
         });
       return settings;
     },

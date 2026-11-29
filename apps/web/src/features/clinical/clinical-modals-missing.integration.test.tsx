@@ -78,10 +78,10 @@ describe("clinical modals list what is missing (QM14)", () => {
     const save = within(dialog).getByRole("button", {
       name: "Registrar encerramento",
     });
-    expectMissing(save, "Falta: Resumo clínico (pelo menos 10 caracteres).");
-    type(dialog, "Resumo clínico", "Curto");
-    expectMissing(save, "Falta: Resumo clínico (pelo menos 10 caracteres).");
-    type(dialog, "Resumo clínico", "Alta com ganho funcional completo");
+    expectMissing(save, "Falta: Resumo do tratamento (pelo menos 10 caracteres).");
+    type(dialog, "Resumo do tratamento", "Curto");
+    expectMissing(save, "Falta: Resumo do tratamento (pelo menos 10 caracteres).");
+    type(dialog, "Resumo do tratamento", "Alta com ganho funcional completo");
     expectComplete(dialog, save);
   });
 
@@ -93,7 +93,7 @@ describe("clinical modals list what is missing (QM14)", () => {
         onClose={noop}
         onSaved={noop}
       />,
-      "Nova medição clínica",
+      "Nova medição física",
     );
     const save = within(dialog).getByRole("button", {
       name: "Registrar medição",

@@ -69,7 +69,7 @@ describe("screens without loose elements", () => {
       "Nova medição",
       "Novo objetivo",
       "Anexar arquivo",
-      "Novo alerta clínico",
+      "Novo alerta de saúde",
       "Novo modelo",
       "Encerrar tratamento",
       "Histórico de acessos",

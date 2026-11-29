@@ -41,7 +41,7 @@ export function eventStartsAt(value: string, timezone: string) {
   const iso = new Date(instant).toISOString();
   if (eventDateTime(iso, timezone) !== value)
     throw new Error(
-      "Horário inválido no fuso da clínica. Escolha outro horário.",
+      "Horário inválido no fuso do estúdio. Escolha outro horário.",
     );
   return iso;
 }

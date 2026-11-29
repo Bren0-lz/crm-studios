@@ -10,11 +10,11 @@ export function DocumentClinicDataNotice({
   const { user } = useAuthorization();
   return (
     <div className="document-data-notice" role="alert">
-      <strong>Dados da clínica faltando neste contrato</strong>
+      <strong>Dados do estúdio faltando neste contrato</strong>
       <p>{documentClinicFieldsMessage(missing)}</p>
       {user?.role === "admin" && (
         <a href="/configuracoes" target="_blank" rel="noreferrer">
-          Abrir Configurações › Clínica
+          Abrir Configurações › Estúdio
         </a>
       )}
     </div>

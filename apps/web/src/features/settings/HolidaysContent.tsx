@@ -222,7 +222,7 @@ export function HolidaysContent() {
           {holidays.length === 0 ? (
             <EmptyState
               title="Nenhum feriado cadastrado"
-              copy="Adicione as datas em que a clínica não atende."
+              copy="Adicione as datas em que o estúdio não atende."
             />
           ) : (
             <div className="holiday-list">

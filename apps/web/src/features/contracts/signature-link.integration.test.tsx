@@ -371,7 +371,7 @@ describe("contract signature link", () => {
       open(`/assinar-contrato/${share!.token}`);
       expect(await screen.findByText("Link expirado")).toBeInTheDocument();
       expect(
-        screen.getByText("Este link expirou. Peça um novo à clínica."),
+        screen.getByText("Este link expirou. Peça um novo ao estúdio."),
       ).toBeInTheDocument();
       expect(
         (await repository.getDocumentSignatureLink(clinicId, draft.id))

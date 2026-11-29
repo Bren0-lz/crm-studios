@@ -29,7 +29,7 @@ export function TreatmentClosureModal({
   const missing = useMissingFields(
     form.summary.trim().length >= 10
       ? []
-      : ["Resumo clínico (pelo menos 10 caracteres)"],
+      : ["Resumo do tratamento (pelo menos 10 caracteres)"],
     "field-hint",
   );
   async function submit(event: FormEvent) {
@@ -46,7 +46,7 @@ export function TreatmentClosureModal({
   return (
     <Modal
       title="Encerramento do tratamento"
-      subtitle="O registro é permanente e compõe a linha do tempo clínica."
+      subtitle="O registro é permanente e compõe a linha do tempo do prontuário."
       busy={saving}
       dirty={dirty}
       onClose={onClose}
@@ -70,7 +70,7 @@ export function TreatmentClosureModal({
             </select>
           </label>
           <label>
-            Resumo clínico
+            Resumo do tratamento
             <textarea
               required
               minLength={10}

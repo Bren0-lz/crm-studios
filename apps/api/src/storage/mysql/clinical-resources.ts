@@ -121,7 +121,7 @@ export function createClinicalResourcesRepository(
         if (id && !previous)
           throw new DomainError(
             "CLINICAL_RESOURCE_NOT_FOUND",
-            "Registro clínico não encontrado.",
+            "Registro do prontuário não encontrado.",
             404,
           );
         const actor = await client.query<{ name: string }>(
