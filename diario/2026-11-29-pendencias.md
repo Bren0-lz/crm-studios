@@ -1,0 +1,5 @@
+- 2026-11-29 EN11 CANCELLED (dono): redundante; os serviços do CRM já são os filtros do painel e a linha Studio/Estética/Outros existe desde a PX3.
+- 2026-11-29 EN14 CANCELLED (dono): o Manual do CRM em conectores MCP (MCP1, INT5) substitui o guia dentro do sistema.
+- 2026-11-29 CM2 CANCELLED (dono): lembrete em horas não é necessário.
+- 2026-11-29 CM3 CANCELLED (dono): lembretes não serão renomeados (o nome da campanha automática já é editável).
+- 2026-11-29 Outras decisões do dono (entram no PR de cada tarefa): EN13 opção (c) — cadastrar a disponibilidade das profissionais antes; EV7 liberada — campanhas manuais e automáticas com público "Participantes de eventos" e escolha de um ou mais eventos, se ainda não existir; QM16 volta a TODO para nova tentativa; TG6 e EN5 continuam BLOCKED.

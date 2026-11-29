@@ -1248,7 +1248,7 @@ atualizado no mesmo PR):
   - O envio continua manual (wa.me + marcar como enviada).
 - **Gate:** gate completo
 - **Depende de:** CM1
-- **Status:** BLOCKED
+- **Status:** CANCELLED (decisão do dono, 29/11/2026: o lembrete em horas não é necessário)
 
 ### CM3 — Nomes dos lembretes configuráveis
 
@@ -1259,7 +1259,7 @@ atualizado no mesmo PR):
   migração e impacto na fila e no histórico, que mostram o rótulo.
 - **Gate:** gate completo
 - **Depende de:** CM2
-- **Status:** BLOCKED
+- **Status:** CANCELLED (decisão do dono, 29/11/2026: os lembretes não serão renomeados)
 
 ### NB1 — Barra de pendências com fundo vermelho e letra branca
 
@@ -1558,7 +1558,7 @@ filtros ficam no `dashboard-studios` (EN11–EN13 têm só a parte da API aqui).
   externa.
 - **Gate:** gate completo + `npm run test:mysql`
 - **Pendente com o dono:** lista fixa ou categoria cadastrável?
-- **Status:** BLOCKED
+- **Status:** CANCELLED (decisão do dono, 29/11/2026: redundante — os próprios serviços já filtram e a linha do painel já existe pela PX3)
 
 ### EN12 — Botão "Copiar" no histórico de pagamentos (12)
 
@@ -1598,7 +1598,7 @@ filtros ficam no `dashboard-studios` (EN11–EN13 têm só a parte da API aqui).
 - **Gate:** gate completo
 - **Pendente com o dono:** autorizar o guia dentro do sistema (o CLAUDE.md proíbe documentos
   novos sem autorização)?
-- **Status:** BLOCKED
+- **Status:** CANCELLED (decisão do dono, 29/11/2026: o Manual do CRM nos conectores MCP — MCP1 e INT5 — já cumpre o papel do guia)
 
 ## Pedido avulso — Senha visível para o admin (09/11/2026)
 
