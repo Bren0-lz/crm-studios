@@ -1,5 +1,6 @@
 import type {
   Appointment,
+  AvailabilityInterval,
   GroupAttendance,
   GroupClass,
   GroupEnrollment,
@@ -168,6 +169,39 @@ export const demoRooms: Room[] = [
     active: true,
   },
 ];
+
+/**
+ * Expediente semanal das profissionais da demonstração (DP1): dias úteis com pausa para o
+ * almoço; Clara também no sábado de manhã. Ids fixos: rodar a demonstração de novo não duplica.
+ */
+export const demoProfessionalAvailability: (AvailabilityInterval & {
+  id: string;
+  clinicId: string;
+  professionalId: string;
+})[] = (
+  [
+    [0, [1, 2, 3, 4, 5], ["08:00-12:00", "14:00-18:00"]],
+    [0, [6], ["08:00-12:00"]],
+    [1, [1, 3, 5], ["07:00-11:00", "15:00-20:00"]],
+    [2, [2, 4], ["09:00-13:00", "14:00-17:00"]],
+  ] satisfies [number, number[], string[]][]
+)
+  .flatMap(([professional, weekdays, intervals]) =>
+    weekdays.flatMap((weekday) =>
+      intervals.map((interval) => {
+        const [start = "", end = ""] = interval.split("-");
+        return {
+          id: "",
+          clinicId: demoClinicId,
+          professionalId: demoProfessionals[professional]!.id,
+          weekday,
+          start,
+          end,
+        };
+      }),
+    ),
+  )
+  .map((item, index) => ({ ...item, id: id(15, index + 1) }));
 
 export type DemoFinancialEvent = {
   id: string;

@@ -18,6 +18,7 @@ import {
   holidayInputSchema,
   isAppointmentStarted,
   leadAppointmentInputSchema,
+  professionalAvailabilityInputSchema,
   professionalInputSchema,
   recurringAppointmentCreateInputSchema,
   recurringOccurrenceStarts,
@@ -175,6 +176,53 @@ export function registerAgendaRoutes(context: RouteContext) {
             professionalInputSchema.parse(request.body),
           ),
         ),
+  );
+
+  // Expediente semanal (DP1): leitura de todas (filiais da leitura) e de uma profissional.
+  // Não restringe a agenda; é a fonte dos horários livres.
+  const professionalNotFound = () =>
+    new DomainError(
+      "PROFESSIONAL_NOT_FOUND",
+      "Profissional não encontrado.",
+      404,
+    );
+  const professionalParams = z.object({ id: z.uuid() });
+  app.get(
+    "/professionals/availability",
+    { preHandler: authenticate },
+    async (request) =>
+      repository.listProfessionalAvailability(request.user.clinicId),
+  );
+  app.get(
+    "/professionals/:id/availability",
+    { preHandler: authenticate },
+    async (request) => {
+      const params = professionalParams.safeParse(request.params);
+      const availability =
+        params.success &&
+        (await repository.getProfessionalAvailability(
+          request.user.clinicId,
+          params.data.id,
+        ));
+      if (!availability) throw professionalNotFound();
+      return availability;
+    },
+  );
+  app.put(
+    "/professionals/:id/availability",
+    { preHandler: authenticate },
+    async (request) => {
+      const params = professionalParams.safeParse(request.params);
+      if (!params.success) throw professionalNotFound();
+      const availability = await repository.saveProfessionalAvailability(
+        request.user.clinicId,
+        request.user.sub,
+        params.data.id,
+        professionalAvailabilityInputSchema.parse(request.body),
+      );
+      if (!availability) throw professionalNotFound();
+      return availability;
+    },
   );
 
   app.get("/rooms", { preHandler: authenticate }, async (request) =>

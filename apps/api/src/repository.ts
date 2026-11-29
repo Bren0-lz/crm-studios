@@ -267,6 +267,8 @@ import type {
   Product,
   ProductInput,
   Professional,
+  ProfessionalAvailability,
+  ProfessionalAvailabilityInput,
   ProfessionalInput,
   ReceivableRenegotiation,
   ReceivableRenegotiationInput,
@@ -1167,6 +1169,22 @@ export interface ClinicRepository {
     clinicId: string,
     input: ProfessionalInput,
   ): Promise<Professional>;
+  /** Expediente semanal (DP1) das profissionais ativas nas filiais da leitura. */
+  listProfessionalAvailability(
+    clinicId: string,
+  ): Promise<ProfessionalAvailability[]>;
+  /** Expediente de uma profissional; `null` = profissional não encontrada. */
+  getProfessionalAvailability(
+    clinicId: string,
+    professionalId: string,
+  ): Promise<ProfessionalAvailability | null>;
+  /** Substitui todo o expediente da profissional; `null` = profissional não encontrada. */
+  saveProfessionalAvailability(
+    clinicId: string,
+    actorUserId: string,
+    professionalId: string,
+    input: ProfessionalAvailabilityInput,
+  ): Promise<ProfessionalAvailability | null>;
   listRooms(clinicId: string): Promise<Room[]>;
   createRoom(clinicId: string, input: RoomInput): Promise<Room>;
   listServices(clinicId: string): Promise<Service[]>;

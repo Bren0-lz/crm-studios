@@ -1,4 +1,6 @@
 import type {
+  ProfessionalAvailability,
+  ProfessionalAvailabilityInput,
   ProfessionalInput,
   RoomInput,
   ServiceInput,
@@ -82,6 +84,22 @@ export const administrationApi = {
       method: "POST",
       body: JSON.stringify(input),
     }),
+  /** Expediente semanal das profissionais ativas (filial ativa). */
+  professionalsAvailability: () =>
+    request<ProfessionalAvailability[]>("/professionals/availability"),
+  professionalAvailability: (professionalId: string) =>
+    request<ProfessionalAvailability>(
+      `/professionals/${professionalId}/availability`,
+    ),
+  /** Substitui todo o expediente da profissional. */
+  saveProfessionalAvailability: (
+    professionalId: string,
+    input: ProfessionalAvailabilityInput,
+  ) =>
+    request<ProfessionalAvailability>(
+      `/professionals/${professionalId}/availability`,
+      { method: "PUT", body: JSON.stringify(input) },
+    ),
   createRoom: (input: RoomInput) =>
     request<Room>("/rooms", { method: "POST", body: JSON.stringify(input) }),
   createService: (input: ServiceInput) =>

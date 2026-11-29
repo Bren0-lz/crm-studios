@@ -1568,6 +1568,23 @@ filtros ficam no `dashboard-studios` (EN11–EN13 têm só a parte da API aqui).
 - **Decisão do dono (28/11/2026):** nos dois. Esta tarefa faz a parte do CRM (contratos + ficha); a parte do `dashboard-studios` fica pendente no outro repositório, usando `formatPaymentHistoryForWhatsApp` dos contratos.
 - **Status:** DONE
 
+### DP1 — Disponibilidade das profissionais (expediente semanal)
+
+- **Origem:** decisão do dono em 29/11/2026 para a EN13 (opção c): os "horários livres" da aba
+  Calendário precisam de uma fonte real, e o CRM não guardava expediente de profissional.
+- **Escopo:**
+  - Migração nova: expediente semanal por profissional (dia da semana, início e fim; vários
+    intervalos por dia; por filial quando houver filiais).
+  - contracts, repositório duplo (memória e MySQL) e rotas para ler e salvar o expediente
+    (salvar só com permissão de administração de profissionais).
+  - Tela: no cadastro do profissional em Configurações, seção "Expediente" para editar os
+    intervalos de cada dia da semana. Sem expediente cadastrado = sem horários livres (nada é
+    inventado).
+  - Não muda a agenda nem bloqueia agendamento fora do expediente.
+  - Testes de contratos, API (memória e MySQL) e web.
+- **Gate:** gate completo + `npm run test:mysql`
+- **Status:** DONE
+
 ### EN13 — Relatório e backup do dashboard em Excel (13, parte da API)
 
 - **Escopo:** `GET /reports/dashboard-backup.xlsx` com abas Turmas, Calendário e Lista de
