@@ -111,7 +111,7 @@ describe("document template editor", () => {
       name: "Prévia do documento final",
     });
     expect(preview).toHaveTextContent(
-      "Eu, Maria da Silva, aceito os termos da clínicaStudios Aryana.",
+      "Eu, Maria da Silva, aceito os termos da clínicaEstúdio Demonstração.",
     );
 
     const submit = within(form).getByRole("button", { name: "Criar modelo" });

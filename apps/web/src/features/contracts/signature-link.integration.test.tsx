@@ -88,7 +88,7 @@ describe("contract signature link", () => {
         patient.phone,
         documentSignatureMessage({
           patientName: patient.fullName,
-          clinicName: "Studios Aryana",
+          clinicName: "Estúdio Demonstração",
           link,
         }),
       ),

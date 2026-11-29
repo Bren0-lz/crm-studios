@@ -80,6 +80,7 @@ export async function createRouteContext({
   trustProxy = config.TRUST_PROXY,
   events: injectedEvents,
   telegram: injectedTelegram,
+  demoMode = config.SEED_DEMO_DATA,
 }: BuildAppOptions) {
   const app = Fastify({
     logger,
@@ -923,6 +924,7 @@ export async function createRouteContext({
     repository,
     events,
     telegram,
+    demoMode,
     toUserSummary,
     authenticate,
     autoFinalizer,

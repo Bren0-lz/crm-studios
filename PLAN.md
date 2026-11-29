@@ -1533,8 +1533,8 @@ filtros ficam no `dashboard-studios` (EN11–EN13 têm só a parte da API aqui).
 - **Escopo:** constante `PRODUCT_NAME` nos pontos listados no documento; selo "Demonstração"
   só no ambiente de demonstração; busca automática pelo nome antigo.
 - **Gate:** gate completo
-- **Pendente com o dono:** separar o nome do produto do nome do estúdio?
-- **Status:** BLOCKED
+- **Decisão do dono (28/11/2026):** o nome do produto é **"Organiza Studios"** (como já está no título da aba e no Manual MCP), não "Organiza Estúdios"; separar o nome do produto (fixo: login, menu, título da aba, autor das planilhas) do nome do estúdio (cadastrado em Configurações, usado em contratos, recibos e mensagens).
+- **Status:** DONE
 
 ### EN8 — Logo personalizado no login e favicon (8)
 

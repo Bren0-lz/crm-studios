@@ -30,7 +30,7 @@ export function DocumentLetterhead({
           )}
         </div>
       ) : (
-        <Logo />
+        <Logo studioName="" />
       )}
       {lines.length > 0 && (
         <div className="document-letterhead-company">

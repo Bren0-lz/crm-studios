@@ -120,7 +120,7 @@ export async function seedDemoData(pool: Pool) {
     await client.query("BEGIN");
     await client.query(
       `INSERT INTO clinics (id, name, legal_name, timezone)
-       VALUES ($1, 'Studios Aryana', 'Studios Aryana Ltda.', $2)
+       VALUES ($1, 'Estúdio Demonstração', 'Estúdio Demonstração Ltda.', $2)
        ON DUPLICATE KEY UPDATE id = id`,
       [demoClinicId, DEFAULT_CLINIC_TIMEZONE],
     );

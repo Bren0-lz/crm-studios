@@ -41,6 +41,12 @@
   white-space: nowrap;
 }
 
+/* Selo do ambiente de demonstração, ao lado do nome do produto. */
+.brand .demo-badge {
+  flex-shrink: 0;
+  margin-left: var(--space-2);
+}
+
 .brand-monogram,
 .revoke-sessions-button > svg {
   display: none;

@@ -84,7 +84,7 @@ describe.skipIf(!databaseUrl)("MySQL repository", () => {
       );
       expect(document).toMatchObject({ status: "draft", templateVersion: 1 });
       expect(document.snapshotBody).toBe(
-        `Versão original para ${patient!.fullName} em Studios Aryana.`,
+        `Versão original para ${patient!.fullName} em Estúdio Demonstração.`,
       );
 
       const next = await repository.createDocumentTemplateVersion(

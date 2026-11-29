@@ -468,8 +468,8 @@ export class MemoryRepositoryContext {
 
   readonly clinicSettings: ClinicSettings = {
     id: CLINIC_ID,
-    name: "Studios Aryana",
-    legalName: "Studios Aryana Ltda.",
+    name: "Estúdio Demonstração",
+    legalName: "Estúdio Demonstração Ltda.",
     taxId: "",
     phone: "",
     email: "",

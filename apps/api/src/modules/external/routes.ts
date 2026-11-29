@@ -379,7 +379,7 @@ export function registerExternalRoutes({
         version: "v1",
         clinic: {
           id: request.user.clinicId,
-          name: settings?.name ?? "Studios Aryana",
+          name: settings?.name ?? "",
         },
         key: { id: key.id, name: key.name, scopes: key.scopes },
         endpoints: externalEndpoints,
