@@ -1565,8 +1565,8 @@ filtros ficam no `dashboard-studios` (EN11–EN13 têm só a parte da API aqui).
 - **Escopo:** `formatPaymentHistoryForWhatsApp` nos contratos; filtros e "Copiar" na aba
   Financeiro da ficha.
 - **Gate:** gate completo
-- **Pendente com o dono:** "Copiar" na ficha do CRM, no `dashboard-studios` ou nos dois?
-- **Status:** BLOCKED
+- **Decisão do dono (28/11/2026):** nos dois. Esta tarefa faz a parte do CRM (contratos + ficha); a parte do `dashboard-studios` fica pendente no outro repositório, usando `formatPaymentHistoryForWhatsApp` dos contratos.
+- **Status:** DONE
 
 ### EN13 — Relatório e backup do dashboard em Excel (13, parte da API)
 

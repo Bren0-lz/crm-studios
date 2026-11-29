@@ -8,6 +8,7 @@ export * from "./external-operations.js";
 
 export * from "./entry-filters.js";
 export * from "./receivable-page.js";
+export * from "./payment-history.js";
 export * from "./payable-page.js";
 
 export * from "./commission-reconciliation.js";
