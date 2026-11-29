@@ -1,7 +1,4 @@
 import {
-  addDaysToIsoDate,
-  isTabCreditPlan,
-  nextPlanPeriod,
   patientTagKey,
   paymentMethodLabels,
   planDisplayStatus,
@@ -10,6 +7,8 @@ import {
   planTypeLabels,
   tabCreditAwaitingLabel,
   type PatientPlan,
+  type PlanListFilter,
+  type PlanRenewalInfo,
   type PlanTemplate,
   type PlanType,
 } from "@crm/contracts";
@@ -42,16 +41,6 @@ export function planTemplateCatalogKind(
   return kind === "single" ? "single" : "recurring";
 }
 
-export type PlanListFilter =
-  | "all"
-  | "active"
-  | "paused"
-  | "exhausted"
-  | "expired"
-  | "cancelled"
-  | "tab_credit"
-  | "expiring";
-
 export const planListFilterLabels: Record<PlanListFilter, string> = {
   all: "Todos",
   active: "Ativo",
@@ -62,48 +51,6 @@ export const planListFilterLabels: Record<PlanListFilter, string> = {
   tab_credit: "Pago na comanda",
   expiring: "Vencendo",
 };
-
-/**
- * Filtros que dividem a lista: cada plano entra em exatamente um, e a soma dá "Todos".
- * Crédito pago na comanda não é plano contratado: fica só em "Pago na comanda" (como no card
- * "planos ativos"). "Vencendo" fica de fora: é um recorte de "Ativo".
- */
-export const planPartitionFilters = [
-  "active",
-  "paused",
-  "exhausted",
-  "expired",
-  "cancelled",
-  "tab_credit",
-] as const satisfies readonly PlanListFilter[];
-
-/** "Vencendo" = plano ativo com validade de hoje até daqui a 15 dias. */
-export const PLAN_EXPIRING_DAYS = 15;
-
-export function planMatchesFilter(
-  plan: PatientPlan,
-  filter: PlanListFilter,
-  today: string,
-): boolean {
-  const status = planDisplayStatus(plan);
-  if (filter === "all") return true;
-  if (filter === "tab_credit") return isTabCreditPlan(plan);
-  if (isTabCreditPlan(plan)) return false;
-  if (filter === "expiring")
-    return (
-      status === "active" &&
-      !!plan.validUntil &&
-      plan.validUntil >= today &&
-      plan.validUntil <= addDaysToIsoDate(today, PLAN_EXPIRING_DAYS)
-    );
-  return status === filter;
-}
-
-/** Busca pelo nome do cliente, sem diferenciar acentos nem maiúsculas. */
-export function planMatchesSearch(plan: PatientPlan, search: string): boolean {
-  const term = patientTagKey(search);
-  return !term || patientTagKey(plan.patientName).includes(term);
-}
 
 /** Texto do selo: o crédito da comanda aguarda o atendimento até ser consumido. */
 export function planBadgeLabel(
@@ -141,20 +88,16 @@ export function planSubtitle(plan: PatientPlan): string {
   return missing.length ? `${plan.name} · ${missing.join(", ")}` : plan.name;
 }
 
-/** Texto da renovação: plano seguinte já criado, automática (com a data) ou manual. */
-export function planRenewalLabel(
-  plan: PatientPlan,
-  plans: PatientPlan[],
-): string {
-  if (plan.renewedByPlanId) {
-    const next = plans.find((item) => item.id === plan.renewedByPlanId);
-    return next
-      ? `Renovado a partir de ${shortDate.format(new Date(`${next.validFrom}T12:00:00`))}`
+/** Texto da renovação (`renewal` montado no servidor ou por `planRenewalInfo`). */
+export function planRenewalLabel(renewal: PlanRenewalInfo): string {
+  const day = (value: string) =>
+    shortDate.format(new Date(`${value}T12:00:00`));
+  if (renewal.kind === "renewed")
+    return renewal.validFrom
+      ? `Renovado a partir de ${day(renewal.validFrom)}`
       : "Renovado";
-  }
-  if (plan.autoRenew && plan.validUntil) {
-    return `Automática em ${shortDate.format(new Date(`${nextPlanPeriod(plan)!.validFrom}T12:00:00`))}`;
-  }
+  if (renewal.kind === "automatic")
+    return `Automática em ${day(renewal.validFrom)}`;
   return "Manual";
 }
 

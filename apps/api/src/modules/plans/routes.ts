@@ -9,6 +9,8 @@ import {
   planTransitionSchema,
   planCancellationDetailsSchema,
   planPauseDetailsSchema,
+  planPageFilterSchema,
+  planPageQuerySchema,
   isRecurringChargeValid,
   recurringSingleChargeIssue,
   autoRenewPaymentPartsIssue,
@@ -196,6 +198,42 @@ export function registerPlansRoutes(context: RouteContext) {
       const { paymentSummary, ...rest } = plan;
       void paymentSummary;
       return rest;
+    });
+  });
+
+  // Planos paginados (PG5): busca, situação e cliente no banco; `GET /plans` segue igual.
+  app.get("/plans/page", { preHandler: authenticate }, async (request) => {
+    const query = planPageQuerySchema.parse(request.query);
+    await repository.renewDuePatientPlans(
+      request.user.clinicId,
+      request.user.sub,
+    );
+    const page = await repository.listPatientPlanPage(
+      request.user.clinicId,
+      query,
+    );
+    // Situação das parcelas só para quem vê o Financeiro (como em `GET /plans`).
+    if (requestAccess.get(request)?.modules.includes("finance")) return page;
+    return {
+      ...page,
+      items: page.items.map((plan) => {
+        const { paymentSummary, ...rest } = plan;
+        void paymentSummary;
+        return rest;
+      }),
+    };
+  });
+
+  // Cartões da página Planos e contagens dos chips de situação (busca e cliente da tela).
+  app.get("/plans/metrics", { preHandler: authenticate }, async (request) => {
+    const filter = planPageFilterSchema.parse(request.query);
+    await repository.renewDuePatientPlans(
+      request.user.clinicId,
+      request.user.sub,
+    );
+    return repository.getPlanMetrics(request.user.clinicId, {
+      search: filter.search,
+      patientId: filter.patientId,
     });
   });
 

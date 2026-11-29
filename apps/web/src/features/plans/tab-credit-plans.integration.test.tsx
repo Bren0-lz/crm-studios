@@ -6,6 +6,7 @@ import App from "../../App";
 import { storedUser } from "../../test-support/legacy-fixtures";
 import "../../test-support/legacy-setup";
 import { planBadgeLabel } from "./model";
+import { planListOr } from "../../test-support/plan-list";
 
 function plan(overrides: Partial<PatientPlan>): PatientPlan {
   return {
@@ -72,7 +73,8 @@ describe("crédito do serviço pago na comanda", () => {
         ({
           ok: true,
           status: 200,
-          json: async () => (String(input).includes("/plans") ? plans : []),
+          json: async () =>
+            String(input).includes("/plans") ? planListOr(input, plans) : [],
         }) as Response,
     );
     render(
@@ -111,7 +113,8 @@ describe("contadores da tela Planos", () => {
         ({
           ok: true,
           status: 200,
-          json: async () => (String(input).includes("/plans") ? plans : []),
+          json: async () =>
+            String(input).includes("/plans") ? planListOr(input, plans) : [],
         }) as Response,
     );
     render(

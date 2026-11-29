@@ -43,6 +43,30 @@ import {
 } from "./helpers.js";
 
 /**
+ * Resumo das parcelas do plano (`pp`), em JSON (passe por `json()` ao ler). A parcela do
+ * resumo: o saldo de baixa parcial conta junto da parcela de origem; as parcelas de uma
+ * renegociação têm numeração própria e contam à parte.
+ */
+const installmentKey = `CONCAT(coalesce(r.renegotiation_id, ''), ':',
+        coalesce(r.balance_of_installment, r.installment_number))`;
+export const planPaymentSummaryColumn = `(SELECT CASE WHEN count(*) = 0 THEN NULL ELSE JSON_OBJECT(
+             'installmentCount', count(DISTINCT ${installmentKey}),
+             'paidCount', count(DISTINCT ${installmentKey})
+               - count(DISTINCT CASE WHEN r.status = 'open'
+                   THEN ${installmentKey} END),
+             'openCount', count(DISTINCT CASE WHEN r.status = 'open'
+               THEN ${installmentKey} END),
+             'overdueCount', count(DISTINCT CASE WHEN r.status = 'open'
+               AND r.due_date < ${localToday()}
+               THEN ${installmentKey} END),
+             'paidInCents', CAST(coalesce(SUM(CASE WHEN r.status = 'paid' THEN r.amount_in_cents END), 0) AS SIGNED),
+             'openInCents', CAST(coalesce(SUM(CASE WHEN r.status = 'open' THEN r.amount_in_cents END), 0) AS SIGNED)
+           ) END
+          FROM receivables r
+          WHERE r.clinic_id = pp.clinic_id AND r.plan_id = pp.id
+            AND r.status <> 'cancelled')`;
+
+/**
  * Lança o estorno do cancelamento como conta já paga (saída de caixa) na categoria de
  * estornos — criada na primeira vez, no grupo "Impostos e deduções" — e liga a conta ao plano.
  * Roda dentro da transação do cancelamento.
@@ -359,10 +383,6 @@ export function createPlansRepository(
     },
 
     async listPatientPlans(clinicId: string, patientId?: string) {
-      // Parcela do resumo: o saldo de baixa parcial conta junto da parcela de origem; as
-      // parcelas de uma renegociação têm numeração própria e contam à parte.
-      const installmentKey = `CONCAT(coalesce(r.renegotiation_id, ''), ':',
-        coalesce(r.balance_of_installment, r.installment_number))`;
       await repositoryContext.pool.query(
         `UPDATE patient_plans SET status = 'expired', updated_at = NOW(6)
        WHERE clinic_id = $1 AND status = 'active' AND valid_until < ${localToday()}`,
@@ -372,22 +392,7 @@ export function createPlansRepository(
         PatientPlanRow & { paymentSummary: unknown }
       >(
         `SELECT ${patientPlanColumns},
-         (SELECT CASE WHEN count(*) = 0 THEN NULL ELSE JSON_OBJECT(
-             'installmentCount', count(DISTINCT ${installmentKey}),
-             'paidCount', count(DISTINCT ${installmentKey})
-               - count(DISTINCT CASE WHEN r.status = 'open'
-                   THEN ${installmentKey} END),
-             'openCount', count(DISTINCT CASE WHEN r.status = 'open'
-               THEN ${installmentKey} END),
-             'overdueCount', count(DISTINCT CASE WHEN r.status = 'open'
-               AND r.due_date < ${localToday()}
-               THEN ${installmentKey} END),
-             'paidInCents', CAST(coalesce(SUM(CASE WHEN r.status = 'paid' THEN r.amount_in_cents END), 0) AS SIGNED),
-             'openInCents', CAST(coalesce(SUM(CASE WHEN r.status = 'open' THEN r.amount_in_cents END), 0) AS SIGNED)
-           ) END
-          FROM receivables r
-          WHERE r.clinic_id = pp.clinic_id AND r.plan_id = pp.id
-            AND r.status <> 'cancelled') AS "paymentSummary"
+         ${planPaymentSummaryColumn} AS "paymentSummary"
        FROM patient_plans pp
        JOIN patients p ON p.id = pp.patient_id
        JOIN services s ON s.id = pp.service_id
