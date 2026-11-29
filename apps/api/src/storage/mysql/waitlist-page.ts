@@ -159,11 +159,12 @@ export function createWaitlistPageRepository(context: MysqlRepositoryContext) {
         )
       : null;
     const entryById = new Map(
-      entries?.rows.map((row) => [
+      entries?.rows.map(({ position, ...row }) => [
         row.id,
         {
+          // A posição vem numa coluna à parte e não faz parte da entrada.
           entry: mapWaitlistEntry(row),
-          position: row.position === null ? null : Number(row.position),
+          position: position === null ? null : Number(position),
         },
       ]) ?? [],
     );
