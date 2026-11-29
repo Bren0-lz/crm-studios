@@ -162,6 +162,7 @@ export function AutoCampaignsTab() {
           campaign={editing.campaign}
           canSeeFinance={canView("finance")}
           canSeeLeads={canView("crm")}
+          canSeeEvents={canView("crm") && canView("events")}
           onClose={() => setEditing(null)}
           onSaved={(saved) => {
             toast.success(

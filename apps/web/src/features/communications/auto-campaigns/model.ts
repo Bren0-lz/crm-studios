@@ -137,7 +137,12 @@ export interface AutoCampaignDraft {
   includeLeads: boolean;
   /** Quais leads entram (aniversário com leads ou eventos de lead). */
   leadFilter: LeadAudienceFilter;
+  /** Leads do funil ou só participantes dos eventos de `leadFilter.eventIds` (EV7). */
+  leadSource: LeadSource;
 }
+
+/** Quem a campanha alcança entre os leads: o funil ou os participantes de eventos. */
+export type LeadSource = "leads" | "events";
 
 /** `all` = em qualquer plano/produto; `selected` = só nos marcados. */
 export type DiscountScope = "all" | "selected";
@@ -234,6 +239,7 @@ export function autoCampaignDraft(campaign?: AutoCampaign): AutoCampaignDraft {
       ...promotionDraft,
       includeLeads: false,
       leadFilter: {},
+      leadSource: "leads",
     };
   return {
     name: campaign.name,
@@ -242,6 +248,7 @@ export function autoCampaignDraft(campaign?: AutoCampaign): AutoCampaignDraft {
     ...promotionDraft,
     includeLeads: Boolean(campaign.includeLeads),
     leadFilter: campaign.leadFilter ?? {},
+    leadSource: campaign.leadFilter?.eventIds?.length ? "events" : "leads",
     // Do momento mais distante para o mais próximo do evento.
     steps: [...campaign.steps]
       .sort((a, b) =>
@@ -278,7 +285,7 @@ export function autoCampaignInput(draft: AutoCampaignDraft): AutoCampaignInput {
     active: draft.active,
     ...(includeLeads ? { includeLeads } : {}),
     ...(includeLeads || isLeadTrigger(draft.trigger)
-      ? { leadFilter: draft.leadFilter }
+      ? { leadFilter: draftLeadFilter(draft) }
       : {}),
     steps: draft.steps.map((step) => ({
       ...(step.id ? { id: step.id } : {}),
@@ -321,6 +328,26 @@ export function autoCampaignInput(draft: AutoCampaignDraft): AutoCampaignInput {
         }
       : {}),
   };
+}
+
+/** Filtro de leads gravado: os eventos só valem com "Participantes de eventos". */
+function draftLeadFilter(draft: AutoCampaignDraft): LeadAudienceFilter {
+  if (draft.leadSource === "events") return draft.leadFilter;
+  const filter = { ...draft.leadFilter };
+  delete filter.eventIds;
+  return filter;
+}
+
+/** "Participantes de eventos" sem evento marcado: mensagem para o formulário. */
+export function leadSourceError(draft: AutoCampaignDraft): string {
+  const withLeads =
+    isLeadTrigger(draft.trigger) ||
+    (triggerAcceptsLeads(draft.trigger) && draft.includeLeads);
+  return withLeads &&
+    draft.leadSource === "events" &&
+    !draft.leadFilter.eventIds?.length
+    ? "Escolha pelo menos um evento."
+    : "";
 }
 
 /** Onde o desconto vale, no formato da promoção (planos e/ou produtos, todos ou só os marcados). */

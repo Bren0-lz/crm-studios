@@ -32,6 +32,7 @@ import { Modal, ModalCancelButton } from "../../../shared/components/Modal";
 import { localIsoDate, shortDate } from "../../../shared/lib/formatting";
 import { useFormDirty } from "../../../shared/workflows/useDirtyGuard";
 import { CampaignFiltersModal } from "./CampaignFiltersModal";
+import { EventAudienceFields } from "./EventAudienceFields";
 import { LeadAudienceFields } from "./LeadAudienceFields";
 import { useTemplateImages } from "./images";
 import {
@@ -149,6 +150,7 @@ function FilterResults({
               <small>
                 {preview!.matched} {words.found(preview!.matched)}
                 {audience !== "leads" &&
+                  audience !== "event_participants" &&
                   preview!.leads > 0 &&
                   ` · ${preview!.leads} ${preview!.leads === 1 ? "lead" : "leads"}`}
                 {preview!.skipped.length > 0 &&
@@ -182,7 +184,11 @@ function FilterResults({
                 <span>
                   <strong>{row.patientName}</strong>
                   <small>
-                    {row.leadId ? "Lead · " : ""}
+                    {row.leadId
+                      ? audience === "event_participants"
+                        ? "Participante · "
+                        : "Lead · "
+                      : ""}
                     {formatPhone(row.phone)}
                   </small>
                 </span>
@@ -330,9 +336,12 @@ export function NewCampaignModal({
   const [chosen, setChosen] = useState<PatientOption[]>([]);
   const { canView } = useAuthorization();
   const canSeeLeads = canView("crm");
+  // Participantes de eventos (EV7): leads ligados aos eventos escolhidos.
+  const canSeeEvents = canSeeLeads && canView("events");
   const [audienceKind, setAudienceKind] =
     useState<CampaignAudienceKind>("patients");
   const [leadFilter, setLeadFilter] = useState<LeadAudienceFilter>({});
+  const [eventIds, setEventIds] = useState<string[]>([]);
   const [chosenLeads, setChosenLeads] = useState<Lead[]>([]);
   const leads = useLeads(canSeeLeads && mode === "patients");
   const [pickerValue, setPickerValue] = useState("");
@@ -340,6 +349,7 @@ export function NewCampaignModal({
     useState<WhatsappCampaignSegment>(emptyCampaignSegment);
   const [filterOptions, setFilterOptions] =
     useState<CampaignFilterOptions | null>(null);
+  const [optionsError, setOptionsError] = useState("");
   const template = active.find((item) => item.id === templateId);
   // Sem a mensagem escolhida (ex.: não está mais na lista), volta à escolha em
   // vez de travar o passo 2.
@@ -359,6 +369,7 @@ export function NewCampaignModal({
     segment,
     audienceKind,
     leadFilter,
+    eventIds,
     name,
     promotion,
   });
@@ -376,12 +387,20 @@ export function NewCampaignModal({
     api
       .campaignFilterOptions()
       .then((result) => active && setFilterOptions(result))
-      .catch(() => undefined);
+      .catch((cause: Error) => active && setOptionsError(cause.message));
     return () => {
       active = false;
     };
   }, [needsOptions]);
   const withLeads = canSeeLeads && audienceKind !== "patients";
+  const eventAudience = withLeads && audienceKind === "event_participants";
+  const audienceLeads = withLeads
+    ? {
+        audience: audienceKind,
+        leadFilter: eventAudience ? { ...leadFilter, eventIds } : leadFilter,
+      }
+    : undefined;
+  const eventsMissing = eventAudience && eventIds.length === 0;
   const audience: WhatsappCampaignPreviewInput["audience"] =
     mode === "patients"
       ? {
@@ -389,17 +408,15 @@ export function NewCampaignModal({
           patientIds: chosen.map((patient) => patient.id),
           leadIds: chosenLeads.map((lead) => lead.id),
         }
-      : {
-          mode,
-          segment,
-          ...(withLeads ? { audience: audienceKind, leadFilter } : {}),
-        };
+      : { mode, segment, ...audienceLeads };
 
   // Por filtros: mostra na hora quem entra no segmento aplicado.
   const matches = useSegmentPreview(
-    mode === "segment" && step === 2 && template ? template.id : "",
+    mode === "segment" && step === 2 && template && !eventsMissing
+      ? template.id
+      : "",
     segment,
-    withLeads ? { audience: audienceKind, leadFilter } : undefined,
+    audienceLeads,
   );
   const [filtersOpen, setFiltersOpen] = useState(false);
   const groupCounts = filterGroupCounts(segment);
@@ -466,7 +483,12 @@ export function NewCampaignModal({
   }
 
   const audienceMissing =
-    mode === "patients" && chosen.length + chosenLeads.length === 0;
+    mode === "patients"
+      ? chosen.length + chosenLeads.length === 0
+      : eventsMissing;
+  // Filtros de cliente só quando o público tem clientes.
+  const withPatients =
+    audienceKind === "patients" || audienceKind === "patients_and_leads";
 
   return (
     <Modal
@@ -637,22 +659,44 @@ export function NewCampaignModal({
                     Object.keys(
                       campaignAudienceKindLabels,
                     ) as CampaignAudienceKind[]
-                  ).map((kind) => (
-                    <button
-                      key={kind}
-                      type="button"
-                      className="text-button"
-                      aria-pressed={audienceKind === kind}
-                      onClick={() => change(() => setAudienceKind(kind))}
-                    >
-                      {campaignAudienceKindLabels[kind]}
-                    </button>
-                  ))}
+                  )
+                    .filter(
+                      (kind) => kind !== "event_participants" || canSeeEvents,
+                    )
+                    .map((kind) => (
+                      <button
+                        key={kind}
+                        type="button"
+                        className="text-button"
+                        aria-pressed={audienceKind === kind}
+                        onClick={() => change(() => setAudienceKind(kind))}
+                      >
+                        {campaignAudienceKindLabels[kind]}
+                      </button>
+                    ))}
                 </div>
+              )}
+              {eventAudience && (
+                <fieldset className="form-fieldset campaign-lead-filter">
+                  <legend>Quais eventos</legend>
+                  <EventAudienceFields
+                    idPrefix="campaign-events"
+                    events={
+                      filterOptions
+                        ? (filterOptions.leads?.events ?? [])
+                        : undefined
+                    }
+                    error={optionsError || undefined}
+                    selected={eventIds}
+                    onChange={(next) => change(() => setEventIds(next))}
+                  />
+                </fieldset>
               )}
               {withLeads && (
                 <fieldset className="form-fieldset campaign-lead-filter">
-                  <legend>Quais leads</legend>
+                  <legend>
+                    {eventAudience ? "Quais participantes" : "Quais leads"}
+                  </legend>
                   <LeadAudienceFields
                     idPrefix="campaign-leads"
                     value={leadFilter}
@@ -661,7 +705,7 @@ export function NewCampaignModal({
                   />
                 </fieldset>
               )}
-              {audienceKind !== "leads" && (
+              {withPatients && (
                 <div className="campaign-filter-bar">
                   <button
                     type="button"
@@ -705,12 +749,18 @@ export function NewCampaignModal({
                   )}
                 </div>
               )}
-              <FilterResults
-                loading={matches.loading}
-                error={matches.error}
-                preview={matches.preview}
-                audience={withLeads ? audienceKind : "patients"}
-              />
+              {eventsMissing ? (
+                <p className="field-hint">
+                  Escolha pelo menos um evento para ver quem recebe.
+                </p>
+              ) : (
+                <FilterResults
+                  loading={matches.loading}
+                  error={matches.error}
+                  preview={matches.preview}
+                  audience={withLeads ? audienceKind : "patients"}
+                />
+              )}
             </>
           )}
         </div>
@@ -816,9 +866,7 @@ export function NewCampaignModal({
         createPortal(
           <CampaignFiltersModal
             templateId={template.id}
-            leads={
-              withLeads ? { audience: audienceKind, leadFilter } : undefined
-            }
+            leads={audienceLeads}
             initial={segment}
             options={filterOptions}
             patients={patients}

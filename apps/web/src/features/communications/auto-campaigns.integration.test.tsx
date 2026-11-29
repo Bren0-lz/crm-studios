@@ -417,6 +417,116 @@ describe("configuração das campanhas automáticas", () => {
     );
   });
 
+  it("sends the new-lead campaign only to the participants of the chosen events (EV7)", async () => {
+    login();
+    const created: unknown[] = [];
+    vi.mocked(fetch).mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url.endsWith("/communications/auto-campaigns") && init?.method) {
+        const body = JSON.parse(String(init.body)) as { name: string };
+        created.push(body);
+        return json(
+          {
+            id: campaignId,
+            ...body,
+            steps: [],
+            createdAt: "2026-10-25T12:00:00Z",
+            updatedAt: "2026-10-25T12:00:00Z",
+            createdByName: "Aryana Dutra",
+          },
+          201,
+        );
+      }
+      if (url.includes("/communications/campaigns/filter-options"))
+        return json({
+          services: [],
+          professionals: [],
+          cities: [],
+          neighborhoods: [],
+          sources: [],
+          occupations: [],
+          interests: [],
+          levels: [],
+          finance: true,
+          leads: {
+            stages: [{ stage: "new_contact", label: "Novo contato" }],
+            sources: [],
+            interests: [],
+            tags: [],
+            responsibles: [],
+            events: [
+              {
+                id: "e1111111-1111-4111-8111-111111111111",
+                name: "Aulão na praça",
+                startsAt: "2026-10-20T12:00:00Z",
+                participantCount: 29,
+              },
+              {
+                id: "e2222222-2222-4222-8222-222222222222",
+                name: "Feira de saúde",
+                startsAt: "2026-09-10T12:00:00Z",
+                participantCount: 1,
+              },
+            ],
+          },
+        });
+      if (url.includes("/communications/auto-campaigns/queue"))
+        return json({ date: "2026-10-25", items: [], campaigns: [] });
+      if (url.includes("/notifications")) return json({ date: "2026-10-25" });
+      return json([]);
+    });
+    render(
+      <MemoryRouter initialEntries={["/comunicacoes?aba=automaticas"]}>
+        <App />
+      </MemoryRouter>,
+    );
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Nova campanha automática" }),
+    );
+    const dialog = await screen.findByRole("dialog", {
+      name: "Nova campanha automática",
+    });
+    fireEvent.change(within(dialog).getByLabelText("Nome da campanha"), {
+      target: { value: "Obrigada por vir" },
+    });
+    fireEvent.change(within(dialog).getByLabelText(/^Evento/), {
+      target: { value: "lead_new" },
+    });
+    installDocumentBrowserMocks();
+    setDocumentText(
+      within(dialog).getByRole("textbox", { name: "Mensagem 1" }),
+      "Obrigada por vir ao aulão!",
+    );
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Participantes de eventos" }),
+    );
+    expect(
+      within(dialog).getByRole("group", { name: "Quais participantes" }),
+    ).toBeInTheDocument();
+    // Sem evento marcado, não salva.
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Salvar campanha" }),
+    );
+    expect(
+      await within(dialog).findByText("Escolha pelo menos um evento."),
+    ).toBeInTheDocument();
+    expect(created).toHaveLength(0);
+    fireEvent.click(
+      await within(dialog).findByRole("button", {
+        name: /Aulão na praça.*29 participantes/,
+      }),
+    );
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Salvar campanha" }),
+    );
+    await waitFor(() =>
+      expect(created[0]).toMatchObject({
+        trigger: "lead_new",
+        leadFilter: { eventIds: ["e1111111-1111-4111-8111-111111111111"] },
+      }),
+    );
+  });
+
   it("creates a promotional campaign with validity and cooldown", async () => {
     login();
     const created: unknown[] = [];

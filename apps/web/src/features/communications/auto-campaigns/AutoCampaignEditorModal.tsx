@@ -8,6 +8,7 @@ import {
   autoCampaignTriggerLabels,
   type AutoCampaign,
   type CampaignLeadFilterOptions,
+  type CampaignEventOption,
   type PlanTemplate,
 } from "@crm/contracts";
 import { Plus, Trash2 } from "lucide-react";
@@ -19,6 +20,7 @@ import { useFormDirty } from "../../../shared/workflows/useDirtyGuard";
 import { WhatsappBubble } from "../campaigns/WhatsappBubble";
 import { MessageBodyEditor } from "../campaigns/MessageBodyEditor";
 import { LeadAudienceFields } from "../campaigns/LeadAudienceFields";
+import { EventAudienceFields } from "../campaigns/EventAudienceFields";
 import { DiscountScopeFields } from "./DiscountScopeFields";
 import {
   autoCampaignDraft,
@@ -28,6 +30,7 @@ import {
   discountScopeError,
   cooldownUnits,
   isLeadTrigger,
+  leadSourceError,
   triggerAcceptsLeads,
   newStepKey,
   offsetUnit,
@@ -42,6 +45,7 @@ export function AutoCampaignEditorModal({
   campaign,
   canSeeFinance,
   canSeeLeads = false,
+  canSeeEvents = false,
   onClose,
   onSaved,
 }: {
@@ -49,6 +53,8 @@ export function AutoCampaignEditorModal({
   canSeeFinance: boolean;
   /** Acesso ao comercial: eventos de lead e "incluir leads". */
   canSeeLeads?: boolean;
+  /** Acesso aos eventos: público "Participantes de eventos" (EV7). */
+  canSeeEvents?: boolean;
   onClose: () => void;
   onSaved: (campaign: AutoCampaign) => void;
 }) {
@@ -75,7 +81,9 @@ export function AutoCampaignEditorModal({
   const leadTrigger = isLeadTrigger(draft.trigger);
   const withLeads =
     leadTrigger || (triggerAcceptsLeads(draft.trigger) && draft.includeLeads);
-  const leadOptions = useLeadFilterOptions(canSeeLeads && withLeads);
+  const { options: leadOptions, error: leadOptionsError } =
+    useLeadFilterOptions(canSeeLeads && withLeads);
+  const eventSource = withLeads && draft.leadSource === "events";
   const variables = autoCampaignEditorVariables[draft.trigger];
   const location = useAppointmentLocation(
     draft.trigger === "appointment_upcoming",
@@ -98,7 +106,7 @@ export function AutoCampaignEditorModal({
   async function submit(event: FormEvent) {
     event.preventDefault();
     setError("");
-    const scopeError = discountScopeError(draft);
+    const scopeError = discountScopeError(draft) || leadSourceError(draft);
     if (scopeError) {
       setError(scopeError);
       return;
@@ -191,7 +199,60 @@ export function AutoCampaignEditorModal({
         )}
         {canSeeLeads && withLeads && (
           <fieldset className="form-fieldset span-2">
-            <legend>Quais leads</legend>
+            <legend>
+              {eventSource ? "Quais participantes" : "Quais leads"}
+            </legend>
+            {(canSeeEvents || eventSource) && (
+              <div
+                className="span-2 campaign-segmented compact"
+                role="group"
+                aria-label="Quem recebe"
+              >
+                <button
+                  type="button"
+                  className="text-button"
+                  aria-pressed={!eventSource}
+                  onClick={() =>
+                    setDraft((current) => ({ ...current, leadSource: "leads" }))
+                  }
+                >
+                  Leads do funil
+                </button>
+                <button
+                  type="button"
+                  className="text-button"
+                  aria-pressed={eventSource}
+                  onClick={() =>
+                    setDraft((current) => ({
+                      ...current,
+                      leadSource: "events",
+                    }))
+                  }
+                >
+                  Participantes de eventos
+                </button>
+              </div>
+            )}
+            {eventSource && (
+              <>
+                <EventAudienceFields
+                  idPrefix={`${formId}-events`}
+                  events={eventOptions(leadOptions, leadOptionsError)}
+                  error={leadOptionsError || undefined}
+                  selected={draft.leadFilter.eventIds ?? []}
+                  onChange={(eventIds) =>
+                    setDraft((current) => ({
+                      ...current,
+                      leadFilter: { ...current.leadFilter, eventIds },
+                    }))
+                  }
+                />
+                <p className="span-2 field-hint">
+                  Cada participante é um lead do evento: o cadastro conta do dia
+                  em que entrou na lista do evento.
+                </p>
+              </>
+            )}
             <LeadAudienceFields
               idPrefix={`${formId}-leads`}
               value={draft.leadFilter}
@@ -675,20 +736,39 @@ function useLeadFilterOptions(enabled: boolean) {
   const [options, setOptions] = useState<CampaignLeadFilterOptions | null>(
     null,
   );
+  const [error, setError] = useState("");
   useEffect(() => {
     if (!enabled || options) return;
     let active = true;
     api
       .campaignFilterOptions()
       .then((result) => {
-        if (active) setOptions(result.leads ?? null);
+        if (active) setOptions(result.leads ?? { ...emptyLeadOptions });
       })
-      .catch(() => {
+      .catch((cause: Error) => {
         // Sem as opções, o filtro mostra só os campos de dias.
+        if (active) setError(cause.message);
       });
     return () => {
       active = false;
     };
   }, [enabled, options]);
-  return options;
+  return { options, error };
+}
+
+const emptyLeadOptions: CampaignLeadFilterOptions = {
+  stages: [],
+  sources: [],
+  interests: [],
+  tags: [],
+  responsibles: [],
+};
+
+/** Eventos para escolher: `undefined` enquanto as opções carregam. */
+function eventOptions(
+  options: CampaignLeadFilterOptions | null,
+  error: string,
+): CampaignEventOption[] | undefined {
+  if (error) return [];
+  return options ? (options.events ?? []) : undefined;
 }
