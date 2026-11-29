@@ -601,8 +601,9 @@ describe("application shell", () => {
     ).not.toBeInTheDocument();
     fireEvent.click(within(updated).getByRole("button", { name: "Fechar" }));
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    // A lista é pedida de novo ao servidor depois do cancelamento.
     expect(
-      screen.getByText("Cancelado", { selector: ".status-pill" }),
+      await screen.findByText("Cancelado", { selector: ".status-pill" }),
     ).toBeInTheDocument();
   });
 });
