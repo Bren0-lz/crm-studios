@@ -389,7 +389,7 @@ destaque no lugar sem perguntar. Os divisores neutros de 1px entre colunas (ex.:
   crédito da comanda consumido uma vez.
 - **Gate:** gate completo e `npm run test:e2e -- --workers=1`
 - **Depende de:** QV10
-- **Status:** TODO
+- **Status:** DONE
 
 ### QR2 — Fluxo do dia a dia e itens não testados (manual)
 
