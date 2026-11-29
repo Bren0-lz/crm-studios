@@ -1,15 +1,10 @@
 import {
-  activeWaitlistStatuses,
-  groupWaitlistItemKey,
   patientFirstName,
-  waitlistItemKey,
   type GroupWaitlistItem,
   type WaitlistEntry,
   type WaitlistStatus,
+  type WaitlistStatusFilter,
 } from "@crm/contracts";
-
-/** "Na fila" junta aguardando e avisado; "Todas" mostra também quem já saiu. */
-export type WaitlistStatusFilter = "queue" | WaitlistStatus | "all";
 
 export const statusFilterLabels: Record<WaitlistStatusFilter, string> = {
   queue: "Na fila",
@@ -27,40 +22,6 @@ export const statusPillClass: Record<WaitlistStatus, string> = {
   served: "completed",
   cancelled: "cancelled",
 };
-
-export function filterWaitlist(
-  entries: readonly WaitlistEntry[],
-  filters: { search: string; item: string; status: WaitlistStatusFilter },
-) {
-  const term = filters.search.trim().toLocaleLowerCase("pt-BR");
-  return entries.filter(
-    (entry) =>
-      (filters.status === "all" ||
-        (filters.status === "queue"
-          ? activeWaitlistStatuses.includes(entry.status)
-          : entry.status === filters.status)) &&
-      (!filters.item || waitlistItemKey(entry) === filters.item) &&
-      (!term || entry.patientName.toLocaleLowerCase("pt-BR").includes(term)),
-  );
-}
-
-/**
- * Espera da turma (RE14) com os mesmos filtros: conta como "Aguardando" (na fila), o item é o
- * serviço da turma e a busca é pelo nome do cliente.
- */
-export function filterGroupWaitlist(
-  items: readonly GroupWaitlistItem[],
-  filters: { search: string; item: string; status: WaitlistStatusFilter },
-) {
-  const term = filters.search.trim().toLocaleLowerCase("pt-BR");
-  return items.filter(
-    (item) =>
-      ["all", "queue", "waiting"].includes(filters.status) &&
-      (!filters.item || groupWaitlistItemKey(item) === filters.item) &&
-      (!term ||
-        item.enrollment.patientName.toLocaleLowerCase("pt-BR").includes(term)),
-  );
-}
 
 /**
  * A vaga pode ser oferecida a este cliente da espera: a turma tem vaga e ele está dentro das

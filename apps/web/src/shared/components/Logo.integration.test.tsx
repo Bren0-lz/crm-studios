@@ -1,5 +1,5 @@
 import { PRODUCT_NAME } from "@crm/contracts";
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../../api";
 import { Logo } from "./Logo";
@@ -31,6 +31,22 @@ describe("Logo", () => {
       await screen.findByLabelText("Estúdio Bem-Estar"),
     ).toBeInTheDocument();
     expect(screen.queryByText("Demonstração")).not.toBeInTheDocument();
+  });
+
+  it("usa o logotipo do estúdio como ícone da aba", async () => {
+    const logoDataUrl = "data:image/png;base64,iVBORw0KGgo=";
+    vi.spyOn(api, "clinicBranding").mockResolvedValue({
+      ...branding(false),
+      logoDataUrl,
+    });
+    render(<Logo />);
+    await waitFor(() =>
+      expect(document.head.querySelector('link[rel="icon"]')).toHaveAttribute(
+        "href",
+        logoDataUrl,
+      ),
+    );
+    document.head.querySelector('link[rel="icon"]')?.remove();
   });
 
   it("em recibos e documentos mostra o nome do estúdio, sem o selo", async () => {

@@ -297,6 +297,26 @@ button {
   background: #153f36;
 }
 
+/* Logotipo do estúdio no login (fundo claro para logos escuros). */
+.login-studio-brand {
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.login-studio-logo {
+  display: block;
+  max-width: calc(var(--space-8) * 4);
+  height: calc(var(--space-8) + var(--space-4));
+  padding: var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  object-fit: contain;
+}
+
+.login-studio-brand .brand-name {
+  white-space: normal;
+}
+
 .story-copy {
   max-width: 520px;
   margin: auto 0;

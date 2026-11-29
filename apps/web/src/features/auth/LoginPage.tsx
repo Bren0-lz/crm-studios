@@ -1,8 +1,9 @@
-import type { UserSummary } from "@crm/contracts";
-import { useState, type FormEvent } from "react";
+import type { PublicBranding, UserSummary } from "@crm/contracts";
+import { useEffect, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
-import { login } from "../../api";
+import { api, login } from "../../api";
 import { Logo } from "../../shared/components/Logo";
+import { applyStudioFavicon } from "../../shared/lib/favicon";
 
 export function LoginPage({
   onLogin,
@@ -14,6 +15,23 @@ export function LoginPage({
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [branding, setBranding] = useState<PublicBranding | null>(null);
+
+  // Logotipo do estúdio no login e na aba; sem logotipo (ou sem resposta), fica a marca do produto.
+  useEffect(() => {
+    let alive = true;
+    api
+      .publicBranding()
+      .then((data) => {
+        if (!alive) return;
+        setBranding(data);
+        applyStudioFavicon(data.logoDataUrl);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -35,7 +53,20 @@ export function LoginPage({
   return (
     <main className="login-page">
       <section className="login-story">
-        <Logo />
+        {branding?.logoDataUrl ? (
+          <div className="brand login-studio-brand">
+            <img
+              className="login-studio-logo"
+              src={branding.logoDataUrl}
+              alt={`Logotipo ${branding.name}`.trim()}
+            />
+            {branding.name && (
+              <span className="brand-name">{branding.name}</span>
+            )}
+          </div>
+        ) : (
+          <Logo />
+        )}
         <div className="story-copy">
           <span className="eyebrow light">Gestão do estúdio, sem ruído</span>
           <h1>

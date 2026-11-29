@@ -21,6 +21,7 @@ import {
   professionalInputSchema,
   recurringAppointmentCreateInputSchema,
   recurringOccurrenceStarts,
+  pendingFinalizationPageQuerySchema,
   roomInputSchema,
   saoPauloToday,
   scheduleBlockInputSchema,
@@ -288,6 +289,36 @@ export function registerAgendaRoutes(context: RouteContext) {
           request.user.clinicId,
           new Date().toISOString(),
         ),
+        await professionalScope(request),
+      );
+    },
+  );
+
+  // Pendentes de finalização paginados (PG8): busca, filtros e página no banco.
+  app.get(
+    "/appointments/pending-finalization/page",
+    { preHandler: authenticate },
+    async (request) => {
+      const query = pendingFinalizationPageQuerySchema.parse(request.query);
+      await autoFinalizer.run(request.user.clinicId, { force: true });
+      return repository.listPendingFinalizationPage(
+        request.user.clinicId,
+        new Date().toISOString(),
+        query,
+        await professionalScope(request),
+      );
+    },
+  );
+
+  // Total sem filtros e opções de profissional e serviço da lista a finalizar.
+  app.get(
+    "/appointments/pending-finalization/options",
+    { preHandler: authenticate },
+    async (request) => {
+      await autoFinalizer.run(request.user.clinicId, { force: true });
+      return repository.getPendingFinalizationOptions(
+        request.user.clinicId,
+        new Date().toISOString(),
         await professionalScope(request),
       );
     },

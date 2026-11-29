@@ -1,6 +1,7 @@
 import { type ClinicBranding, PRODUCT_NAME } from "@crm/contracts";
 import { useEffect, useState } from "react";
 import { hasSession, api } from "../../api";
+import { applyStudioFavicon } from "../lib/favicon";
 import { initials } from "../lib/formatting";
 
 /**
@@ -26,7 +27,9 @@ export function Logo({
       api
         .clinicBranding()
         .then((data) => {
-          if (alive) setBranding(data);
+          if (!alive) return;
+          setBranding(data);
+          applyStudioFavicon(data.logoDataUrl);
         })
         .catch(() => {});
     };

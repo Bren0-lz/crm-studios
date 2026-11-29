@@ -13,7 +13,7 @@ describe("settings workflows through real HTTP handlers", () => {
         files: [new File(["texto"], "logo.txt", { type: "text/plain" })],
       },
     });
-    await screen.findByText("Use PNG ou JPEG de até 2 MB.");
+    await screen.findByText("Use PNG, JPEG, WebP ou SVG de até 2 MB.");
     const bytes = Uint8Array.from(
       atob(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=",
@@ -42,6 +42,27 @@ describe("settings workflows through real HTTP handlers", () => {
         logoDataUrl: "",
         timezone: "America/Sao_Paulo",
       }),
+    );
+  });
+  it("saves an SVG clinic logo through the API validation", async () => {
+    const { repository } = await setupApi();
+    open("/configuracoes");
+    const input = await screen.findByLabelText("Logotipo");
+    const svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>';
+    fireEvent.change(input, {
+      target: {
+        files: [new File([svg], "logo.svg", { type: "image/svg+xml" })],
+      },
+    });
+    await screen.findByRole("img", { name: "Logotipo do estúdio" });
+    fireEvent.click(
+      screen.getByRole("button", { name: "Salvar configurações" }),
+    );
+    await waitFor(async () =>
+      expect(
+        (await repository.getClinicSettings(clinicId))?.logoDataUrl,
+      ).toMatch(/^data:image\/svg\+xml;base64,/),
     );
   });
   it("creates and deactivates a supplier without losing its contact details", async () => {

@@ -12,6 +12,7 @@ import { documentSignatureMessage, whatsappLink } from "@crm/contracts";
 import App from "../../App";
 import { storedUser } from "../../test-support/legacy-fixtures";
 import "../../test-support/legacy-setup";
+import { documentListResponse } from "../../test-support/document-list";
 
 describe("issued document sharing", () => {
   it("offers the WhatsApp signing link and Save PDF only on issued documents", async () => {
@@ -50,9 +51,7 @@ describe("issued document sharing", () => {
             patientPhone: "11999991234",
             clinicName: "Studios Aryana",
           }
-        : /\/documents(\?|$)/.test(url)
-          ? documents
-          : [];
+        : (documentListResponse(input, init, documents) ?? []);
       if (url.endsWith("/signature-link")) expect(init?.method).toBe("POST");
       return { ok: true, status: 200, json: async () => body } as Response;
     });
