@@ -237,6 +237,10 @@ import type {
   PatientUpdateInput,
   PatientPlan,
   PatientPlanInput,
+  PatientPlanPageItem,
+  PlanMetrics,
+  PlanPageFilter,
+  PlanPageQuery,
   PatientTab,
   PatientTabCloseInput,
   PatientTabPayment,
@@ -1493,6 +1497,19 @@ export interface ClinicRepository {
     clinicId: string,
     patientId?: string,
   ): Promise<PatientPlan[]>;
+  /**
+   * Planos paginados (PG5): busca pelo cliente, situação e `patientId` no banco, ordem do mais
+   * recente, com o `total` dos mesmos filtros e a renovação de cada linha já resolvida.
+   */
+  listPatientPlanPage(
+    clinicId: string,
+    query: PlanPageQuery,
+  ): Promise<ListPage<PatientPlanPageItem>>;
+  /** Cartões da página Planos (clínica inteira) e contagens dos chips com busca e cliente. */
+  getPlanMetrics(
+    clinicId: string,
+    filter: Pick<PlanPageFilter, "search" | "patientId">,
+  ): Promise<PlanMetrics>;
   listExternalOperations(
     clinicId: string,
     patientId?: string,

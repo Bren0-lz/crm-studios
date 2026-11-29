@@ -6,6 +6,7 @@ import { storedUser } from "../test-support/legacy-fixtures";
 import "../test-support/legacy-setup";
 import { isLeadBoardUrl, leadBoardResponse } from "../test-support/lead-board";
 import { fillRequiredContact } from "../test-support/patient-actions";
+import { planListOr } from "../test-support/plan-list";
 
 /** CV1: a conversão abre no pedido de dados; "Preencher cadastro" segue ao formulário. */
 async function conversionForm() {
@@ -296,7 +297,7 @@ describe("action modals instead of browser dialogs", () => {
       updatedAt: "2026-09-01T12:00:00.000Z",
     };
     mockApi(
-      (url) => (url.includes("/plans") ? [plan] : undefined),
+      (url) => (url.includes("/plans") ? planListOr(url, [plan]) : undefined),
       () => ({ ...plan, status: "cancelled" }),
     );
     render(

@@ -46,6 +46,7 @@ import {
 import { chooseService } from "./test-support/workflow-ui";
 import { receivableListFromWorkspace } from "./test-support/receivable-list";
 import { documentListResponse } from "./test-support/document-list";
+import { planListOr } from "./test-support/plan-list";
 
 /** CV1: a conversão abre no pedido de dados; "Preencher cadastro" segue ao formulário. */
 async function conversionForm() {
@@ -1808,7 +1809,7 @@ describe("application shell", () => {
                 name: "Fisioterapia individual",
               },
             ]
-          : [];
+          : planListOr(url, [], []);
       return { ok: true, status: 200, json: async () => body } as Response;
     });
     render(
@@ -1874,6 +1875,8 @@ describe("application shell", () => {
       updatedAt: "2026-09-01T12:00:00.000Z",
     };
     let renewalBody: Record<string, unknown> | undefined;
+    // Lista do servidor: depois da renovação, o plano novo e o atual já renovado.
+    let plans: unknown[] = [plan];
     vi.mocked(fetch).mockImplementation(async (input, init) => {
       const url = String(input);
       if (url.includes(`/plans/${plan.id}/renew`)) {
@@ -1885,9 +1888,10 @@ describe("application shell", () => {
           remainingSessions: 8,
           renewedFromPlanId: plan.id,
         };
+        plans = [renewed, { ...plan, renewedByPlanId: renewed.id }];
         return { ok: true, status: 201, json: async () => renewed } as Response;
       }
-      const body = url.includes("/plans") ? [plan] : [];
+      const body = url.includes("/plans") ? planListOr(url, plans) : [];
       return { ok: true, status: 200, json: async () => body } as Response;
     });
     render(
@@ -11346,7 +11350,9 @@ describe("button variants", () => {
       createdAt: "2026-09-01T12:00:00.000Z",
       updatedAt: "2026-09-01T12:00:00.000Z",
     };
-    mockApi((url) => (url.includes("/plans") ? [plan] : undefined));
+    mockApi((url) =>
+      url.includes("/plans") ? planListOr(url, [plan]) : undefined,
+    );
     const { container } = render(
       <MemoryRouter initialEntries={["/planos"]}>
         <App />
@@ -11842,7 +11848,7 @@ describe("action modals instead of browser dialogs", () => {
       updatedAt: "2026-09-01T12:00:00.000Z",
     };
     mockApi(
-      (url) => (url.includes("/plans") ? [plan] : undefined),
+      (url) => (url.includes("/plans") ? planListOr(url, [plan]) : undefined),
       () => ({ ...plan, status: "cancelled" }),
     );
     render(

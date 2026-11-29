@@ -2356,7 +2356,7 @@ o pior é `/notifications`, chamado em toda página.
   sessões disponíveis, saldo baixo) no SQL; rótulo de renovação calculado no servidor por linha
   (hoje `planRenewalLabel(plan, plans)` usa a lista inteira). `PlansPage` migra.
 - **Gate:** gate completo + `npm run test:mysql`
-- **Status:** TODO
+- **Status:** DONE
 
 ### PG6 — Contratos paginados e leves
 
