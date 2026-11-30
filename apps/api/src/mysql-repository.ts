@@ -13,6 +13,7 @@ import { createTelegramRepository } from "./storage/mysql/telegram.js";
 import { createPlanPurchasesRepository } from "./storage/mysql/plan-purchases.js";
 import { createFinancialDatesRepository } from "./storage/mysql/financial-dates.js";
 import { createRegistryRepository } from "./storage/mysql/registry.js";
+import { createProfessionalAvailabilityRepository } from "./storage/mysql/professional-availability.js";
 import { createAgendaLinksRepository } from "./storage/mysql/agenda-links.js";
 import { createDocumentSignaturesRepository } from "./storage/mysql/document-signatures.js";
 import { createDocumentSignatureLinksRepository } from "./storage/mysql/document-signature-links.js";
@@ -116,6 +117,9 @@ export class MysqlClinicRepository implements ClinicRepository {
   readonly purchasePatientPlan: ClinicRepository["purchasePatientPlan"];
   readonly getAdministrativeRegistry: ClinicRepository["getAdministrativeRegistry"];
   readonly updateAdministrativeRegistry: ClinicRepository["updateAdministrativeRegistry"];
+  readonly listProfessionalAvailability: ClinicRepository["listProfessionalAvailability"];
+  readonly getProfessionalAvailability: ClinicRepository["getProfessionalAvailability"];
+  readonly saveProfessionalAvailability: ClinicRepository["saveProfessionalAvailability"];
   readonly listClinicCatalog: ClinicRepository["listClinicCatalog"];
   readonly saveClinicCatalog: ClinicRepository["saveClinicCatalog"];
   readonly getPatient: ClinicRepository["getPatient"];
@@ -265,6 +269,12 @@ export class MysqlClinicRepository implements ClinicRepository {
     const registry = createRegistryRepository(this.context);
     this.getAdministrativeRegistry = registry.getAdministrativeRegistry;
     this.updateAdministrativeRegistry = registry.updateAdministrativeRegistry;
+    const availability = createProfessionalAvailabilityRepository(this.context);
+    this.listProfessionalAvailability =
+      availability.listProfessionalAvailability;
+    this.getProfessionalAvailability = availability.getProfessionalAvailability;
+    this.saveProfessionalAvailability =
+      availability.saveProfessionalAvailability;
     const catalogs = createCatalogsRepository(this.context);
     this.listClinicCatalog = catalogs.listClinicCatalog;
     this.saveClinicCatalog = catalogs.saveClinicCatalog;

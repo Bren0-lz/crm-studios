@@ -1682,6 +1682,57 @@
   gap: var(--space-2) var(--space-4);
 }
 
+/* Expediente da profissional (Configurações › Usuários): um bloco por dia da semana. */
+.availability-editor {
+  display: grid;
+  gap: var(--space-4);
+}
+.availability-days {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.availability-day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+.availability-day > strong {
+  flex: 0 0 calc(var(--space-8) + var(--space-6));
+  padding-top: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.availability-intervals {
+  display: flex;
+  flex: 1 1 calc(var(--space-8) * 4);
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-2) var(--space-3);
+  min-width: 0;
+}
+.availability-intervals > .muted-copy {
+  align-self: center;
+  margin: 0;
+}
+.availability-interval {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+.availability-interval label {
+  display: grid;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+}
+
 .registry-settings,
 .registry-settings-list {
   display: grid;

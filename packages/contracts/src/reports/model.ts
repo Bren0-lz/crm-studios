@@ -26,6 +26,29 @@ export const salesPeriodReportFilterSchema = managementReportFilterSchema;
 /** Query de `GET /reports/campaigns` e da planilha `/reports/campaigns.xlsx`. */
 export const campaignReportFilterSchema = managementReportFilterSchema;
 
+/** Maior período, em dias (contando o primeiro e o último), do backup do painel. */
+export const DASHBOARD_BACKUP_MAX_DAYS = 31;
+
+/** Dias do período `from`…`to` (aaaa-mm-dd), contando as duas pontas. */
+export function periodDays(from: string, to: string) {
+  return (
+    Math.round(
+      (Date.parse(`${to}T00:00:00.000Z`) -
+        Date.parse(`${from}T00:00:00.000Z`)) /
+        86_400_000,
+    ) + 1
+  );
+}
+
+/** Query de `GET /reports/dashboard-backup.xlsx` (EN13): período de até 31 dias. */
+export const dashboardBackupFilterSchema = managementReportFilterSchema.refine(
+  (value) => periodDays(value.from, value.to) <= DASHBOARD_BACKUP_MAX_DAYS,
+  {
+    message: `Escolha um período de até ${DASHBOARD_BACKUP_MAX_DAYS} dias para o backup.`,
+    path: ["to"],
+  },
+);
+
 /**
  * Query de `GET /reports/retention`. Parâmetros vazios contam como ausentes:
  * `to` ausente = hoje (fuso da clínica); `from` ausente = 1º dia do mês cinco

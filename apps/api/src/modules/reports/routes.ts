@@ -4,6 +4,7 @@ import { clientDetailsFilterSchema } from "@crm/contracts";
 import {
   campaignReportFilterSchema,
   clientReportFilterSchema,
+  dashboardBackupFilterSchema,
   entryBranch,
   filterFinancialEntries,
   financialExportFilterSchema,
@@ -45,6 +46,16 @@ import { campaignReportToXlsx } from "./campaign-workbook.js";
 import { loadAutoCampaignQueue } from "../communications/auto-campaigns.js";
 import { buildTeamFinanceReport } from "./team-finance.js";
 import { buildFinancialReport } from "./financial-report.js";
+import {
+  buildCalendarRows,
+  buildWaitlistRows,
+  dashboardBackupToXlsx,
+} from "./dashboard-backup.js";
+import {
+  groupRow,
+  groupsOverview,
+  overdueByPatient,
+} from "../groups/groups-overview.js";
 
 export function registerReportsRoutes(context: RouteContext) {
   const { app, authenticate, repository, requestAccess, assertPermissions } =
@@ -127,6 +138,110 @@ export function registerReportsRoutes(context: RouteContext) {
           enrollments: groups.enrollments,
         }),
       };
+    },
+  );
+
+  /**
+   * Backup do painel (EN13): turmas, calendário das profissionais com horários livres e lista
+   * de espera, na filial ativa. Faturamento e inadimplência só com `finance.view`.
+   */
+  app.get(
+    "/reports/dashboard-backup.xlsx",
+    { preHandler: authenticate },
+    async (request, reply) => {
+      const { from, to } = dashboardBackupFilterSchema.parse(request.query);
+      const { clinicId, sub } = request.user;
+      const showFinance = (
+        requestAccess.get(request)?.permissions ?? []
+      ).includes("finance.view");
+      const settings = await repository.getClinicSettings(clinicId);
+      const timeZone = settings?.timezone || DEFAULT_CLINIC_TIMEZONE;
+      // Janela folgada de um dia em cada ponta; o calendário corta pela data da clínica.
+      const day = 86_400_000;
+      const windowFrom = new Date(
+          Date.parse(`${from}T00:00:00.000Z`) - day,
+        ).toISOString(),
+        windowTo = new Date(
+          Date.parse(`${to}T00:00:00.000Z`) + 2 * day,
+        ).toISOString();
+      const overview = await groupsOverview(repository, clinicId, sub, true);
+      const [
+        availability,
+        professionals,
+        appointments,
+        sessions,
+        blocks,
+        holidays,
+        waitlist,
+        summary,
+      ] = await Promise.all([
+        repository.listProfessionalAvailability(clinicId),
+        repository.listProfessionals(clinicId),
+        repository.listAppointments(clinicId, windowFrom, windowTo),
+        repository.listGroupSessions(clinicId, windowFrom, windowTo),
+        repository.listScheduleBlocks(clinicId, windowFrom, windowTo),
+        repository.listHolidays(clinicId, from, to),
+        repository.listWaitlist(clinicId),
+        showFinance ? repository.getFinancialSummary(clinicId) : undefined,
+      ]);
+      const overdue = summary
+        ? overdueByPatient(summary.receivables, overview.today)
+        : undefined;
+      const sessionsInPeriod = new Map<string, number>();
+      for (const session of sessions) {
+        const date = clinicDateOf(session.startsAt, timeZone);
+        if (session.status === "cancelled" || date < from || date > to)
+          continue;
+        sessionsInPeriod.set(
+          session.groupId,
+          (sessionsInPeriod.get(session.groupId) ?? 0) + 1,
+        );
+      }
+      const backup = {
+        showFinance,
+        groups: overview.rows.map((row) => ({
+          ...groupRow(row, overview.businessLines, overdue),
+          sessionsInPeriod: sessionsInPeriod.get(row.group.id) ?? 0,
+        })),
+        calendar: buildCalendarRows({
+          from,
+          to,
+          timeZone,
+          availability,
+          professionals,
+          appointments,
+          sessions,
+          blocks,
+          holidays,
+        }),
+        waitlist: buildWaitlistRows(
+          waitlist,
+          overview.workspace.groups,
+          overview.workspace.enrollments,
+          clinicDateOf(new Date(), timeZone),
+          timeZone,
+        ),
+      };
+      await repository.recordAdminAuditEvent(
+        clinicId,
+        sub,
+        "reports.dashboard_backup_exported",
+        "report",
+        {
+          from,
+          to,
+          groups: backup.groups.length,
+          calendar: backup.calendar.length,
+          waitlist: backup.waitlist.length,
+        },
+      );
+      return reply
+        .header("Content-Type", xlsxContentType)
+        .header(
+          "Content-Disposition",
+          `attachment; filename="backup-painel-${from}-${to}.xlsx"`,
+        )
+        .send(await dashboardBackupToXlsx(backup));
     },
   );
 
