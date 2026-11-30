@@ -33,21 +33,17 @@ if (process.argv.includes("--write")) {
   if (!tutorials) throw new Error("Tutoriais não encontrados");
   for (const block of tutorials.split(/^## /m).slice(1)) {
     const title = block.split("\n")[0].trim();
-    const paths = [
-      ...new Set(
-        [
-          ...block.matchAll(
-            new RegExp(`/blob/${originalRevision}/([^\\s)]+)`, "g"),
-          ),
-        ].map((m) => m[1]),
+    const sources = [
+      ...block.matchAll(
+        /https:\/\/github\.com\/Bren0-lz\/crm-studios\/blob\/([a-f0-9]{40})\/([^\s)#]+)/g,
       ),
     ];
     if (
-      !paths.length ||
-      paths.some(
-        (path) =>
+      !sources.length ||
+      sources.some(
+        ([, sourceRevision, path]) =>
           read(path) !==
-          execFileSync("git", ["show", `${originalRevision}:${path}`], {
+          execFileSync("git", ["show", `${sourceRevision}:${path}`], {
             cwd: root,
             encoding: "utf8",
           }),
@@ -56,6 +52,7 @@ if (process.argv.includes("--write")) {
       excluded.push(title);
       continue;
     }
+    const paths = [...new Set(sources.map(([, , path]) => path))];
     for (const path of paths) sourceHashes[path] = sha(read(path));
     const text = `## ${block}`
       .replaceAll(originalRevision, revision)

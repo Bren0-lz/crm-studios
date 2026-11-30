@@ -4,10 +4,12 @@ import {
   DEFAULT_CLINIC_TIMEZONE,
 } from "./modules/finance/daily-cash.js";
 import { insertRows } from "./storage/mysql/sql.js";
+import { availabilityMinutes } from "@crm/contracts";
 import {
   buildDemoScenarios,
   demoMessageTemplates,
   demoPlanTemplates,
+  demoProfessionalAvailability,
   demoProfessionals,
   demoRooms,
   demoServices,
@@ -34,6 +36,19 @@ export async function seedDemoScenarios(client: PoolClient, branchId: string) {
       specialty: item.specialty,
       color: item.color,
       active: item.active,
+    })),
+    ignore,
+  );
+  await insertRows(
+    client,
+    "professional_availability",
+    demoProfessionalAvailability.map((item) => ({
+      id: item.id,
+      clinic_id: item.clinicId,
+      professional_id: item.professionalId,
+      weekday: item.weekday,
+      start_minute: availabilityMinutes(item.start),
+      end_minute: availabilityMinutes(item.end),
     })),
     ignore,
   );

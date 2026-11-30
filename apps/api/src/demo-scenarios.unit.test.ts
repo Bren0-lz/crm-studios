@@ -1,14 +1,34 @@
-import { isAppointmentStarted, serviceAvailableFor } from "@crm/contracts";
+import {
+  isAppointmentStarted,
+  professionalAvailabilityInputSchema,
+  serviceAvailableFor,
+} from "@crm/contracts";
 import { describe, expect, it } from "vitest";
 import { demoPatients } from "./demo-patients.js";
 import {
   buildDemoScenarios,
+  demoProfessionalAvailability,
   demoProfessionals,
   demoRooms,
   demoServices,
 } from "./demo-scenarios.js";
 
 describe("demonstration scenarios", () => {
+  it("gives every demo professional a valid weekly availability with unique ids", () => {
+    for (const professional of demoProfessionals) {
+      const intervals = demoProfessionalAvailability
+        .filter((item) => item.professionalId === professional.id)
+        .map(({ weekday, start, end }) => ({ weekday, start, end }));
+      expect(intervals.length).toBeGreaterThan(0);
+      expect(
+        professionalAvailabilityInputSchema.safeParse({ intervals }).success,
+      ).toBe(true);
+    }
+    expect(
+      new Set(demoProfessionalAvailability.map((item) => item.id)).size,
+    ).toBe(demoProfessionalAvailability.length);
+  });
+
   it("keeps balances, invoices, visits and group attendance coherent", () => {
     const data = buildDemoScenarios();
     expect(data.plans).toHaveLength(56);
@@ -29,8 +49,7 @@ describe("demonstration scenarios", () => {
         (item) =>
           /^[A-Za-z0-9_-]{43}$/.test(item.token) &&
           item.amountInCents ===
-            paid.find((entry) => entry.id === item.receivableId)!
-              .amountInCents,
+            paid.find((entry) => entry.id === item.receivableId)!.amountInCents,
       ),
     ).toBe(true);
     expect(

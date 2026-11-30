@@ -56,7 +56,9 @@ for (const viewport of phones) {
       await expect(toggle).toHaveAttribute("aria-expanded", "false");
       for (const name of ["Mostrar notas", "Mostrar cancelados"])
         await expect(page.getByRole("checkbox", { name })).toBeHidden();
-      await expect(page.getByLabel("Legenda dos status")).toBeHidden();
+      await expect(
+        page.getByRole("button", { name: "Legenda", exact: true }),
+      ).toBeHidden();
       await expect(page.getByLabel("Legenda dos profissionais")).toBeHidden();
       await expect(
         page.getByRole("combobox", { name: "Profissional" }),
@@ -135,7 +137,11 @@ for (const viewport of phones) {
       name: "Mostrar cancelados",
     });
     await expect(cancelled).toBeVisible();
+    const legend = page.getByRole("button", { name: "Legenda", exact: true });
+    await expect(legend).toBeVisible();
+    await legend.click();
     await expect(page.getByLabel("Legenda dos status")).toBeVisible();
+    await legend.click();
     await expect(page.getByLabel("Legenda dos profissionais")).toBeVisible();
     const professional = page.getByRole("combobox", { name: "Profissional" });
     await expect(professional).toBeVisible();
@@ -183,7 +189,7 @@ test("desktop: agenda filters stay in view without the Filtros button", async ({
   for (const element of [
     notes,
     cancelled,
-    page.getByLabel("Legenda dos status"),
+    page.getByRole("button", { name: "Legenda", exact: true }),
     page.getByLabel("Legenda dos profissionais"),
     page.getByRole("combobox", { name: "Profissional" }),
   ])

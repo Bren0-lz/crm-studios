@@ -325,7 +325,7 @@ const areaNames: Record<string, string> = {
   AG: "Agenda",
   CL: "Clientes",
   PR: "Prontuário",
-  LX: "Lixeira de clientes",
+  LX: "Lixeira",
   PL: "Planos e sessões",
   GR: "Turmas",
   LE: "Lista de espera",
@@ -587,10 +587,18 @@ export function createManualCatalog(
             : new Set(strongOnes.map((item) => item.area)).size > 1
               ? ("varias_interpretacoes" as const)
               : undefined;
-    const options = (strongOnes.length > 1 ? strongOnes : candidates).slice(
-      0,
-      4,
-    );
+    const options = strongOnes.length > 1 ? strongOnes : [...candidates];
+    if (motivo === "sem_guia_exato") {
+      // Para esclarecer a tarefa, o assunto no título pesa mais que só o canal ou a ação.
+      const subjects = words.filter(
+        (word) => !actions.has(word) && word !== "whatsapp",
+      );
+      const subjectsInTitle = (title: string) =>
+        tokens(title).filter((word) => subjects.includes(word)).length;
+      options.sort(
+        (a, b) => subjectsInTitle(b.titulo) - subjectsInTitle(a.titulo),
+      );
+    }
     return {
       status,
       revisao: revision(),
@@ -611,7 +619,7 @@ export function createManualCatalog(
             opcoes:
               motivo === "nenhum_guia"
                 ? []
-                : options.map((item) => ({
+                : options.slice(0, 4).map((item) => ({
                     id: item.id,
                     titulo: item.titulo,
                     pergunta: `Você quer ${item.titulo.charAt(0).toLowerCase()}${item.titulo.slice(1)}?`,

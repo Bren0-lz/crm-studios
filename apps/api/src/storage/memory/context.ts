@@ -4,6 +4,7 @@ import {
   starterAssessmentTemplates,
 } from "@crm/contracts";
 import type {
+  AvailabilityInterval,
   ExternalOperation,
   PaymentProof,
   ReceiptSignature,
@@ -135,6 +136,7 @@ import { demoCpf, demoPatients } from "../../demo-patients.js";
 import {
   buildDemoScenarios,
   demoMessageTemplates,
+  demoProfessionalAvailability,
   demoProfessionals,
   demoRooms,
   demoServices,
@@ -702,6 +704,12 @@ export class MemoryRepositoryContext {
     },
   ];
 
+  /** Expediente semanal das profissionais (DP1); no MySQL, `professional_availability`. */
+  readonly professionalAvailability: (AvailabilityInterval & {
+    clinicId: string;
+    professionalId: string;
+  })[] = [];
+
   readonly rooms: Room[] = [
     {
       id: "55555555-5555-4555-8555-555555555555",
@@ -868,6 +876,17 @@ export class MemoryRepositoryContext {
     });
     const data = buildDemoScenarios();
     this.professionals.push(...demoProfessionals);
+    this.professionalAvailability.push(
+      ...demoProfessionalAvailability.map(
+        ({ clinicId, professionalId, weekday, start, end }) => ({
+          clinicId,
+          professionalId,
+          weekday,
+          start,
+          end,
+        }),
+      ),
+    );
     this.rooms.push(...demoRooms);
     this.services.push(...demoServices);
     this.planTemplates.push(...demoPlanTemplates);

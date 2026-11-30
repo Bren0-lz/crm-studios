@@ -1,5 +1,6 @@
 import { UserAgendaFields } from "./UserAgendaFields";
 import { useUserAgenda } from "./useUserAgenda";
+import { ProfessionalAvailabilityModal } from "./ProfessionalAvailabilityModal";
 import { CommissionRecalculationNotice } from "../finance/index";
 import {
   legacyPermissions,
@@ -73,6 +74,15 @@ export function UserFormModal({
   );
   const [salary, setSalary] = useState(user?.salaryInCents ?? 0);
   const agenda = useUserAgenda(user, users, fullName);
+  // Expediente (DP1): editado à parte, só para o profissional já ligado e salvo.
+  const linkedProfessional =
+    user?.professional &&
+    agenda.attends &&
+    agenda.mode === "existing" &&
+    agenda.selected === user.professional.id
+      ? user.professional
+      : undefined;
+  const [editingAvailability, setEditingAvailability] = useState(false);
   // Filiais: só aparecem quando a rede tem mais de uma (admin sempre acessa todas).
   const [branches, setBranches] = useState<Branch[]>([]);
   const [allBranches, setAllBranches] = useState(user?.allBranches ?? true);
@@ -296,274 +306,308 @@ export function UserFormModal({
   }
 
   return (
-    <Modal
-      title={current ? `Editar ${current.fullName}` : "Novo usuário"}
-      subtitle={
-        current
-          ? current.email
-          : "Acesso da equipe ao sistema, com cargo e módulos."
-      }
-      eyebrow="Usuários"
-      busy={saving}
-      dirty={dirty}
-      onClose={onClose}
-    >
-      <form className="form-grid" onSubmit={(event) => void submit(event)}>
-        <label className="span-2">
-          Nome completo
-          <input
-            required
-            minLength={3}
-            maxLength={160}
-            value={fullName}
-            onChange={(event) => setFullName(event.target.value)}
-          />
-        </label>
-        {!current && (
-          <>
-            <label>
-              E-mail de acesso
-              <input
-                type="email"
-                required
-                autoComplete="off"
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
-            </label>
-            <label>
-              Senha inicial
-              <input
-                type="password"
-                required
-                maxLength={128}
-                autoComplete="new-password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-              />
-            </label>
-          </>
-        )}
-        <label>
-          Tipo
-          <select
-            value={role}
-            onChange={(event) => setRole(event.target.value as UserRole)}
-          >
-            {userRoleSchema.options.map((item) => (
-              <option value={item} key={item}>
-                {roleLabels[item]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Cargo
-          <input
-            maxLength={80}
-            placeholder="Ex.: Instrutora de Pilates"
-            value={jobTitle}
-            onChange={(event) => setJobTitle(event.target.value)}
-          />
-        </label>
-        <div className="field-with-hint">
-          <label>
-            WhatsApp
-            <PhoneInput value={whatsapp} onChange={setWhatsapp} />
+    <>
+      <Modal
+        title={current ? `Editar ${current.fullName}` : "Novo usuário"}
+        subtitle={
+          current
+            ? current.email
+            : "Acesso da equipe ao sistema, com cargo e módulos."
+        }
+        eyebrow="Usuários"
+        busy={saving}
+        inactive={editingAvailability}
+        dirty={dirty}
+        onClose={onClose}
+      >
+        <form className="form-grid" onSubmit={(event) => void submit(event)}>
+          <label className="span-2">
+            Nome completo
+            <input
+              required
+              minLength={3}
+              maxLength={160}
+              value={fullName}
+              onChange={(event) => setFullName(event.target.value)}
+            />
           </label>
-          <small className="field-hint">
-            Usado para compartilhar a agenda do profissional.
-          </small>
-        </div>
-        {!current && (
-          <p className="muted-copy span-2">
-            O cargo é só informativo: o acesso vem dos módulos abaixo.
-          </p>
-        )}
-        <fieldset className="form-fieldset span-2">
-          <legend>Permissões</legend>
-          {isAdmin ? (
-            <p className="muted-copy">
-              Acesso total: o admin vê e edita todos os módulos, além da
-              Administração.
-            </p>
-          ) : (
-            <div className="permission-editor">
-              {copySources.length > 0 && (
-                <div className="permission-editor-head">
-                  <label>
-                    Copiar permissões de…
-                    <select
-                      value=""
-                      onChange={(event) => copyPermissions(event.target.value)}
-                    >
-                      <option value="">Escolha um usuário</option>
-                      {copySources.map((item) => (
-                        <option value={item.id} key={item.id}>
-                          {item.fullName}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  {copiedFrom && (
-                    <p className="muted-copy" role="status">
-                      Permissões copiadas de {copiedFrom}. Ajuste abaixo antes
-                      de salvar, se precisar.
-                    </p>
-                  )}
-                </div>
-              )}
-              <PermissionEditor
-                value={selectedPermissions}
-                onChange={setSelectedPermissions}
-              />
-              <p className="muted-copy">
-                “Visão geral” aparece para todos; Administração (usuários,
-                feriados e dados do estúdio) é sempre só do admin.
-              </p>
-            </div>
+          {!current && (
+            <>
+              <label>
+                E-mail de acesso
+                <input
+                  type="email"
+                  required
+                  autoComplete="off"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                />
+              </label>
+              <label>
+                Senha inicial
+                <input
+                  type="password"
+                  required
+                  maxLength={128}
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                />
+              </label>
+            </>
           )}
-        </fieldset>
-        {choosesBranches && (
+          <label>
+            Tipo
+            <select
+              value={role}
+              onChange={(event) => setRole(event.target.value as UserRole)}
+            >
+              {userRoleSchema.options.map((item) => (
+                <option value={item} key={item}>
+                  {roleLabels[item]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Cargo
+            <input
+              maxLength={80}
+              placeholder="Ex.: Instrutora de Pilates"
+              value={jobTitle}
+              onChange={(event) => setJobTitle(event.target.value)}
+            />
+          </label>
+          <div className="field-with-hint">
+            <label>
+              WhatsApp
+              <PhoneInput value={whatsapp} onChange={setWhatsapp} />
+            </label>
+            <small className="field-hint">
+              Usado para compartilhar a agenda do profissional.
+            </small>
+          </div>
+          {!current && (
+            <p className="muted-copy span-2">
+              O cargo é só informativo: o acesso vem dos módulos abaixo.
+            </p>
+          )}
           <fieldset className="form-fieldset span-2">
-            <legend>Filiais</legend>
+            <legend>Permissões</legend>
+            {isAdmin ? (
+              <p className="muted-copy">
+                Acesso total: o admin vê e edita todos os módulos, além da
+                Administração.
+              </p>
+            ) : (
+              <div className="permission-editor">
+                {copySources.length > 0 && (
+                  <div className="permission-editor-head">
+                    <label>
+                      Copiar permissões de…
+                      <select
+                        value=""
+                        onChange={(event) =>
+                          copyPermissions(event.target.value)
+                        }
+                      >
+                        <option value="">Escolha um usuário</option>
+                        {copySources.map((item) => (
+                          <option value={item.id} key={item.id}>
+                            {item.fullName}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    {copiedFrom && (
+                      <p className="muted-copy" role="status">
+                        Permissões copiadas de {copiedFrom}. Ajuste abaixo antes
+                        de salvar, se precisar.
+                      </p>
+                    )}
+                  </div>
+                )}
+                <PermissionEditor
+                  value={selectedPermissions}
+                  onChange={setSelectedPermissions}
+                />
+                <p className="muted-copy">
+                  “Visão geral” aparece para todos; Administração (usuários,
+                  feriados e dados do estúdio) é sempre só do admin.
+                </p>
+              </div>
+            )}
+          </fieldset>
+          {choosesBranches && (
+            <fieldset className="form-fieldset span-2">
+              <legend>Filiais</legend>
+              <label className="checkbox-field">
+                <input
+                  type="checkbox"
+                  checked={allBranches}
+                  onChange={(event) => setAllBranches(event.target.checked)}
+                />
+                Acessa todas as filiais
+              </label>
+              {!allBranches &&
+                branches.map((branch) => (
+                  <label className="checkbox-field" key={branch.id}>
+                    <input
+                      type="checkbox"
+                      checked={branchIds.includes(branch.id)}
+                      onChange={(event) =>
+                        setBranchIds((current) =>
+                          event.target.checked
+                            ? [...current, branch.id]
+                            : current.filter((id) => id !== branch.id),
+                        )
+                      }
+                    />
+                    {branch.name}
+                  </label>
+                ))}
+            </fieldset>
+          )}
+          <fieldset className="form-fieldset span-2">
+            <legend>Painel de vendas</legend>
             <label className="checkbox-field">
               <input
                 type="checkbox"
-                checked={allBranches}
-                onChange={(event) => setAllBranches(event.target.checked)}
+                checked={dashboardAccess}
+                onChange={(event) => setDashboardAccess(event.target.checked)}
               />
-              Acessa todas as filiais
+              Acessa o painel de vendas
             </label>
-            {!allBranches &&
-              branches.map((branch) => (
-                <label className="checkbox-field" key={branch.id}>
-                  <input
-                    type="checkbox"
-                    checked={branchIds.includes(branch.id)}
-                    onChange={(event) =>
-                      setBranchIds((current) =>
-                        event.target.checked
-                          ? [...current, branch.id]
-                          : current.filter((id) => id !== branch.id),
-                      )
-                    }
-                  />
-                  {branch.name}
-                </label>
-              ))}
-          </fieldset>
-        )}
-        <fieldset className="form-fieldset span-2">
-          <legend>Painel de vendas</legend>
-          <label className="checkbox-field">
-            <input
-              type="checkbox"
-              checked={dashboardAccess}
-              onChange={(event) => setDashboardAccess(event.target.checked)}
-            />
-            Acessa o painel de vendas
-          </label>
-          <p className="muted-copy">
-            Permissão especial: vale também para o admin, que só entra no painel
-            com ela marcada. No painel, a pessoa vê e faz só o que as permissões
-            acima permitem.
-          </p>
-        </fieldset>
-        <UserAgendaFields agenda={agenda} />
-        <fieldset className="form-fieldset span-2">
-          <legend>Folha de pagamento</legend>
-          <label className="checkbox-field">
-            <input
-              type="checkbox"
-              checked={receivesSalary}
-              onChange={(event) => setReceivesSalary(event.target.checked)}
-            />
-            Recebe salário
-          </label>
-          {receivesSalary && (
-            <div className="form-fieldset-grid">
-              <CurrencyField
-                label="Salário mensal"
-                required
-                value={salary}
-                onChange={setSalary}
-              />
-            </div>
-          )}
-          <p className="muted-copy">
-            {receivesSalary
-              ? "Entra na folha de pagamento (Financeiro › Folha) com este salário e, se atende, as comissões."
-              : "Sem salário, a pessoa fica fora da folha de pagamento; só as comissões de quem atende continuam sendo pagas por ela."}
-          </p>
-        </fieldset>
-        <fieldset className="form-fieldset span-2">
-          <legend>Comissão</legend>
-          <div className="commission-editor">
-            <div className="form-fieldset-grid">
-              <label>
-                Comissão (%)
-                <input
-                  type="number"
-                  min={0}
-                  max={100}
-                  step="0.01"
-                  inputMode="decimal"
-                  placeholder="Sem comissão"
-                  value={percentage}
-                  onChange={(event) => setPercentage(event.target.value)}
-                />
-              </label>
-              <label>
-                Vale a partir de
-                <input
-                  type="date"
-                  value={effectiveFrom}
-                  onChange={(event) => setEffectiveFrom(event.target.value)}
-                />
-              </label>
-            </div>
             <p className="muted-copy">
-              {current?.commissionPercentage !== undefined
-                ? `${sentence(`Vigente hoje: ${percentageLabel.format(current.commissionPercentage)}%${current.commissionEffectiveFrom ? ` desde ${isoDateLabel(current.commissionEffectiveFrom)}` : ""}, sobre o valor pago pelo cliente`)} Um percentual ou data novos criam uma nova vigência; o histórico é mantido.`
-                : "Percentual sobre o valor que o cliente pagou em cada atendimento desta pessoa (comanda ou sessão do plano, já com desconto). Atendimento sem cobrança não gera comissão. Deixe em branco se ela não recebe comissão."}
+              Permissão especial: vale também para o admin, que só entra no
+              painel com ela marcada. No painel, a pessoa vê e faz só o que as
+              permissões acima permitem.
             </p>
-            {sameStart && (
-              <p className="muted-copy" role="status">
-                Vai corrigir o percentual desta vigência.
+          </fieldset>
+          <UserAgendaFields agenda={agenda} />
+          {agenda.attends && (
+            <fieldset className="form-fieldset span-2">
+              <legend>Expediente</legend>
+              <p className="muted-copy">
+                {linkedProfessional
+                  ? "Dias e horários em que atende. Sem expediente cadastrado, não há horários livres nos relatórios; a agenda continua aceitando atendimentos fora dele."
+                  : "Salve o usuário com o profissional da agenda para cadastrar o expediente."}
               </p>
+              {linkedProfessional && (
+                <div className="page-actions">
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    disabled={saving}
+                    onClick={() => setEditingAvailability(true)}
+                  >
+                    Editar expediente
+                  </button>
+                </div>
+              )}
+            </fieldset>
+          )}
+          <fieldset className="form-fieldset span-2">
+            <legend>Folha de pagamento</legend>
+            <label className="checkbox-field">
+              <input
+                type="checkbox"
+                checked={receivesSalary}
+                onChange={(event) => setReceivesSalary(event.target.checked)}
+              />
+              Recebe salário
+            </label>
+            {receivesSalary && (
+              <div className="form-fieldset-grid">
+                <CurrencyField
+                  label="Salário mensal"
+                  required
+                  value={salary}
+                  onChange={setSalary}
+                />
+              </div>
             )}
-            {futureStart && (
-              <p className="muted-copy" role="status">
+            <p className="muted-copy">
+              {receivesSalary
+                ? "Entra na folha de pagamento (Financeiro › Folha) com este salário e, se atende, as comissões."
+                : "Sem salário, a pessoa fica fora da folha de pagamento; só as comissões de quem atende continuam sendo pagas por ela."}
+            </p>
+          </fieldset>
+          <fieldset className="form-fieldset span-2">
+            <legend>Comissão</legend>
+            <div className="commission-editor">
+              <div className="form-fieldset-grid">
+                <label>
+                  Comissão (%)
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    step="0.01"
+                    inputMode="decimal"
+                    placeholder="Sem comissão"
+                    value={percentage}
+                    onChange={(event) => setPercentage(event.target.value)}
+                  />
+                </label>
+                <label>
+                  Vale a partir de
+                  <input
+                    type="date"
+                    value={effectiveFrom}
+                    onChange={(event) => setEffectiveFrom(event.target.value)}
+                  />
+                </label>
+              </div>
+              <p className="muted-copy">
                 {current?.commissionPercentage !== undefined
-                  ? `Data futura: o percentual atual (${percentageLabel.format(current.commissionPercentage)}%) continua valendo até ${sentence(isoDateLabel(effectiveFrom))}`
-                  : `Data futura: a comissão só passa a valer em ${sentence(isoDateLabel(effectiveFrom))}`}
+                  ? `${sentence(`Vigente hoje: ${percentageLabel.format(current.commissionPercentage)}%${current.commissionEffectiveFrom ? ` desde ${isoDateLabel(current.commissionEffectiveFrom)}` : ""}, sobre o valor pago pelo cliente`)} Um percentual ou data novos criam uma nova vigência; o histórico é mantido.`
+                  : "Percentual sobre o valor que o cliente pagou em cada atendimento desta pessoa (comanda ou sessão do plano, já com desconto). Atendimento sem cobrança não gera comissão. Deixe em branco se ela não recebe comissão."}
               </p>
-            )}
+              {sameStart && (
+                <p className="muted-copy" role="status">
+                  Vai corrigir o percentual desta vigência.
+                </p>
+              )}
+              {futureStart && (
+                <p className="muted-copy" role="status">
+                  {current?.commissionPercentage !== undefined
+                    ? `Data futura: o percentual atual (${percentageLabel.format(current.commissionPercentage)}%) continua valendo até ${sentence(isoDateLabel(effectiveFrom))}`
+                    : `Data futura: a comissão só passa a valer em ${sentence(isoDateLabel(effectiveFrom))}`}
+                </p>
+              )}
+            </div>
+          </fieldset>
+          {confirmedRecalculation && (
+            <CommissionRecalculationNotice preview={confirmedRecalculation} />
+          )}
+          {error && <div className="form-error span-2">{error}</div>}
+          {missing.hint}
+          <div className="modal-actions span-2">
+            <ModalCancelButton disabled={saving}>Cancelar</ModalCancelButton>
+            <button
+              className="primary-button"
+              disabled={saving || missing.blocked}
+              aria-describedby={missing.describedBy}
+            >
+              {saving
+                ? "Salvando…"
+                : confirmedRecalculation
+                  ? "Confirmar e recalcular"
+                  : current
+                    ? "Salvar alterações"
+                    : "Criar usuário"}
+            </button>
           </div>
-        </fieldset>
-        {confirmedRecalculation && (
-          <CommissionRecalculationNotice preview={confirmedRecalculation} />
-        )}
-        {error && <div className="form-error span-2">{error}</div>}
-        {missing.hint}
-        <div className="modal-actions span-2">
-          <ModalCancelButton disabled={saving}>Cancelar</ModalCancelButton>
-          <button
-            className="primary-button"
-            disabled={saving || missing.blocked}
-            aria-describedby={missing.describedBy}
-          >
-            {saving
-              ? "Salvando…"
-              : confirmedRecalculation
-                ? "Confirmar e recalcular"
-                : current
-                  ? "Salvar alterações"
-                  : "Criar usuário"}
-          </button>
-        </div>
-      </form>
-    </Modal>
+        </form>
+      </Modal>
+      {editingAvailability && linkedProfessional && (
+        <ProfessionalAvailabilityModal
+          professionalId={linkedProfessional.id}
+          professionalName={linkedProfessional.fullName}
+          onClose={() => setEditingAvailability(false)}
+        />
+      )}
+    </>
   );
 }
