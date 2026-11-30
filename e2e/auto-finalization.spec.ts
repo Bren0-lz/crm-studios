@@ -108,7 +108,12 @@ for (const duringEdit of [false, true]) {
       name: "Detalhes do atendimento",
     });
     const edit = details.getByRole("button", { name: "Editar", exact: true });
-    const editor = page.getByRole("dialog", { name: "Editar atendimento" });
+    const editor = page.getByRole("dialog").filter({
+      has: page.getByRole("heading", {
+        name: "Editar atendimento",
+        exact: true,
+      }),
+    });
     await expect(details.getByText("Agendado", { exact: true })).toBeVisible();
 
     if (duringEdit) {
