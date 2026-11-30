@@ -249,6 +249,10 @@ describe("GET /reports/dashboard-backup.xlsx", () => {
       "Posição na fila",
       "Observações",
     ]);
+    // A matrícula e a entrada de serviço podem ser gravadas no mesmo milissegundo,
+    // então a ordem entre as duas não é garantida aqui (a ordem por data é coberta no
+    // teste unitário de `buildWaitlistRows`).
+    expect(waitlist.rows).toHaveLength(2);
     expect(
       waitlist.rows.map((row) => [
         row["Cliente"],
@@ -257,16 +261,24 @@ describe("GET /reports/dashboard-backup.xlsx", () => {
         row["Situação"],
         row["Dias de espera"],
       ]),
-    ).toEqual([
-      [
-        "Lucas Ribeiro",
-        "Turma",
-        "Fisioterapia individual Turma A",
-        "Na fila da turma",
-        0,
-      ],
-      ["Lucas Ribeiro", "Serviço", "Fisioterapia individual", "Aguardando", 0],
-    ]);
+    ).toEqual(
+      expect.arrayContaining([
+        [
+          "Lucas Ribeiro",
+          "Turma",
+          "Fisioterapia individual Turma A",
+          "Na fila da turma",
+          0,
+        ],
+        [
+          "Lucas Ribeiro",
+          "Serviço",
+          "Fisioterapia individual",
+          "Aguardando",
+          0,
+        ],
+      ]),
+    );
 
     const audit = await repository.listAdminAuditEvents(clinicId);
     expect(
