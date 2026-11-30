@@ -35,6 +35,7 @@ import {
 } from "@crm/contracts";
 import {
   DomainError,
+  HISTORY_OPERATION_LIMIT,
   lastAdminError,
   serviceNameTakenError,
   type AuthenticatedUser,
@@ -51,6 +52,76 @@ export function createAdministrationRepository(
   repositoryContext: MemoryRepositoryContext,
 ) {
   const commissions = createMemoryCommissionRecalculation(repositoryContext);
+  /** Eventos do histórico com os filtros da listagem, mais novo primeiro. */
+  function auditEvents(
+    clinicId: string,
+    cursor: string | undefined,
+    filters: AuditHistoryFilters & { operationIds?: readonly string[] },
+  ) {
+    const allEvents = [
+      ...repositoryContext.adminAuditEvents.filter(
+        (event) => event.clinicId === clinicId,
+      ),
+      ...repositoryContext.systemHistoryEvents(clinicId),
+    ];
+    const anchor = cursor
+      ? allEvents.find((event) => event.id === cursor)
+      : undefined;
+    if (cursor && !anchor)
+      throw new DomainError(
+        "INVALID_AUDIT_CURSOR",
+        "Cursor de histórico inválido.",
+        400,
+      );
+    const words =
+      filters.search
+        ?.normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase()
+        .split(/\s+/)
+        .filter(Boolean) ?? [];
+    // Datas em formatos diferentes (Z e -03:00): compara pelo instante, não pelo texto.
+    const time = (event: { createdAt: string }) => Date.parse(event.createdAt);
+    // Evento com data futura (dado inconsistente) não entra no histórico.
+    const latest = Date.now() + 60_000;
+    return allEvents
+      .filter((event) => {
+        if (time(event) > latest) return false;
+        if (
+          filters.operationIds &&
+          !filters.operationIds.includes(event.metadata.operationId as string)
+        )
+          return false;
+        if (
+          anchor &&
+          !(
+            time(event) < time(anchor) ||
+            (time(event) === time(anchor) && event.id < anchor.id)
+          )
+        )
+          return false;
+        if (filters.module && event.module !== filters.module) return false;
+        if (filters.action && event.action !== filters.action) return false;
+        if (filters.actorUserId && event.actorUserId !== filters.actorUserId)
+          return false;
+        const day = saoPauloToday(new Date(event.createdAt));
+        if (
+          (filters.from && day < filters.from) ||
+          (filters.to && day > filters.to)
+        )
+          return false;
+        const text =
+          `${event.action} ${event.description ?? ""} ${event.module === "clinical" ? "" : JSON.stringify(event.metadata)}`
+            .normalize("NFD")
+            .replace(/[\u0300-\u036f]/g, "")
+            .toLowerCase();
+        return words.every((word) => text.includes(word));
+      })
+      .sort(
+        (a, b) => time(b) - time(a) || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0),
+      );
+  }
+
   function ownProfileOf(user: AuthenticatedUser): OwnProfile {
     const professional = repositoryContext.linkedProfessional(
       user.clinicId,
@@ -692,70 +763,24 @@ export function createAdministrationRepository(
       cursor?: string,
       filters: AuditHistoryFilters = {},
     ): Promise<AdminAuditPage> {
-      const allEvents = [
-        ...repositoryContext.adminAuditEvents.filter(
-          (event) => event.clinicId === clinicId,
-        ),
-        ...repositoryContext.systemHistoryEvents(clinicId),
-      ];
-      const anchor = cursor
-        ? allEvents.find((event) => event.id === cursor)
-        : undefined;
-      if (cursor && !anchor)
-        throw new DomainError(
-          "INVALID_AUDIT_CURSOR",
-          "Cursor de histórico inválido.",
-          400,
-        );
-      const words =
-        filters.search
-          ?.normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, "")
-          .toLowerCase()
-          .split(/\s+/)
-          .filter(Boolean) ?? [];
-      // Datas em formatos diferentes (Z e -03:00): compara pelo instante, não pelo texto.
-      const time = (event: { createdAt: string }) =>
-        Date.parse(event.createdAt);
-      // Evento com data futura (dado inconsistente) não entra no histórico.
-      const latest = Date.now() + 60_000;
-      const events = allEvents
-        .filter((event) => {
-          if (time(event) > latest) return false;
-          if (
-            anchor &&
-            !(
-              time(event) < time(anchor) ||
-              (time(event) === time(anchor) && event.id < anchor.id)
-            )
-          )
-            return false;
-          if (filters.module && event.module !== filters.module) return false;
-          if (filters.action && event.action !== filters.action) return false;
-          if (filters.actorUserId && event.actorUserId !== filters.actorUserId)
-            return false;
-          const day = saoPauloToday(new Date(event.createdAt));
-          if (
-            (filters.from && day < filters.from) ||
-            (filters.to && day > filters.to)
-          )
-            return false;
-          const text =
-            `${event.action} ${event.description ?? ""} ${event.module === "clinical" ? "" : JSON.stringify(event.metadata)}`
-              .normalize("NFD")
-              .replace(/[\u0300-\u036f]/g, "")
-              .toLowerCase();
-          return words.every((word) => text.includes(word));
-        })
-        .sort(
-          (a, b) =>
-            time(b) - time(a) || (a.id < b.id ? 1 : a.id > b.id ? -1 : 0),
-        );
+      const events = auditEvents(clinicId, cursor, filters);
       const items = events.slice(0, 50);
       return {
         items,
         nextCursor: events.length > 50 ? items.at(-1)!.id : null,
       };
+    },
+
+    async listHistoryByOperations(
+      clinicId: string,
+      operationIds: readonly string[],
+      filters: AuditHistoryFilters = {},
+    ) {
+      if (!operationIds.length) return [];
+      return auditEvents(clinicId, undefined, {
+        ...filters,
+        operationIds,
+      }).slice(0, HISTORY_OPERATION_LIMIT);
     },
 
     async recordAdminAuditEvent(

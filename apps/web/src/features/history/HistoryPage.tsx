@@ -262,7 +262,11 @@ export function HistoryPage() {
             <article className="audit-entry" key={item.id}>
               <div>
                 <h2>{summary.title}</h2>
-                <p className="audit-category">{summary.category}</p>
+                <p className="audit-category">
+                  {summary.label
+                    ? `${summary.label} · ${summary.category}`
+                    : summary.category}
+                </p>
                 <p className="audit-byline">
                   Quem realizou: {summary.actor} · Quando:{" "}
                   <time dateTime={item.createdAt}>{summary.date}</time>

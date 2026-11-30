@@ -70,9 +70,11 @@ import {
   localDayStart,
   localToday,
   sqlTimestamp,
+  operationIdSql,
 } from "./sql.js";
 import { nextClinicSequence } from "./clinic-sequences.js";
 import { historyEventsTable } from "./system-history.js";
+import { currentOperationId } from "../operation-scope.js";
 import {
   findWeeklyScheduleConflicts,
   groupScheduleConflictMessage,
@@ -383,7 +385,7 @@ export class MysqlRepositoryContext {
     clinicId: string,
     limit: number,
     cursor?: string,
-    filters: AuditHistoryFilters = {},
+    filters: AuditHistoryFilters & { operationIds?: readonly string[] } = {},
   ) {
     const values: unknown[] = [clinicId, cursor ?? null, limit];
     const predicates: string[] = [];
@@ -391,6 +393,13 @@ export class MysqlRepositoryContext {
       values.push(value);
       return `$${values.length}`;
     };
+    // Registros dos comandos informados (QM16: agrupamento do histórico por ação).
+    if (filters.operationIds)
+      predicates.push(
+        filters.operationIds.length
+          ? `ae.operation_id IN (${filters.operationIds.map(parameter).join(", ")})`
+          : "1 = 0",
+      );
     if (filters.module)
       predicates.push(`ae.module = ${parameter(filters.module)}`);
     if (filters.action)
@@ -481,8 +490,8 @@ export class MysqlRepositoryContext {
           INSERT INTO patients (
             id, clinic_id, record_number, full_name, cpf, email, phone, whatsapp, birth_date,
             emergency_contact_name, emergency_contact_phone, emergency_contact_whatsapp, notes, tags, profile, extra_fields
-          )
-          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16)
+          ,operation_id)
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16,${operationIdSql()})
         `,
         [
           id,
@@ -712,8 +721,8 @@ export class MysqlRepositoryContext {
           INSERT INTO appointments (
             clinic_id, patient_id, lead_id, professional_id, room_id,
             service_id, starts_at, ends_at, notes, visit_type, branch_id, id, patient_plan_id
-          )
-          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, ${branchOrDefault("$11", "$1")}, $12, $13)
+          ,operation_id)
+          VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, ${branchOrDefault("$11", "$1")}, $12, $13,${operationIdSql()})
         `,
         [
           clinicId,
@@ -780,8 +789,8 @@ export class MysqlRepositoryContext {
       const enrollmentId = randomUUID();
       await client.query(
         // Início em outra data que não hoje (fuso da clínica): meia-noite desse dia.
-        `INSERT INTO group_enrollments (id,clinic_id,group_id,patient_id,status,queue_position,enrolled_at,created_by_user_id)
-         VALUES ($6,$1,$2,$3,$4,$5,CASE WHEN $7 IS NULL OR $7=${localToday()} THEN NOW(6) ELSE ${localDayStart("$7")} END,$8)`,
+        `INSERT INTO group_enrollments (id,clinic_id,group_id,patient_id,status,queue_position,enrolled_at,created_by_user_id,operation_id)
+         VALUES ($6,$1,$2,$3,$4,$5,CASE WHEN $7 IS NULL OR $7=${localToday()} THEN NOW(6) ELSE ${localDayStart("$7")} END,$8,${operationIdSql()})`,
         [
           clinicId,
           input.groupId,
@@ -1055,9 +1064,9 @@ export class MysqlRepositoryContext {
          installments, first_due_date, auto_renew, renewed_from_plan_id, plan_template_id,
          branch_id, payment_method, id, discount, created_at, payment_parts,
          created_by_user_id
-       ) VALUES ($1,$2,$3,$4,$5,$6,$6,$7,$8,$9,$10,$11,$12,$13,$14,
+       ,operation_id) VALUES ($1,$2,$3,$4,$5,$6,$6,$7,$8,$9,$10,$11,$12,$13,$14,
          ${branchOrDefault("$15", "$1")}, $16, $17, $18, $19, $20, $21
-       )`,
+       ,${operationIdSql()})`,
       [
         clinicId,
         input.patientId,
@@ -1102,8 +1111,8 @@ export class MysqlRepositoryContext {
         ],
       );
       await client.query(
-        `INSERT INTO session_movements (clinic_id,plan_id,service_id,kind,quantity,reason,actor_user_id)
-        VALUES ($1,$2,$3,'credit',$4,$5,$6)`,
+        `INSERT INTO session_movements (clinic_id,plan_id,service_id,kind,quantity,reason,actor_user_id,operation_id)
+        VALUES ($1,$2,$3,'credit',$4,$5,$6,${operationIdSql()})`,
         [
           clinicId,
           planId,
@@ -1154,8 +1163,8 @@ export class MysqlRepositoryContext {
       );
       await client.query(
         `INSERT INTO financial_events
-           (clinic_id, receivable_id, actor_user_id, kind, amount_in_cents)
-         VALUES ($1, $2, $3, 'created', $4)`,
+           (clinic_id, receivable_id, actor_user_id, kind, amount_in_cents,operation_id)
+         VALUES ($1, $2, $3, 'created', $4,${operationIdSql()})`,
         [clinicId, receivableId, actorUserId, amount],
       );
     }
@@ -1299,6 +1308,10 @@ export class MysqlRepositoryContext {
     entityId?: string,
     metadata: Record<string, unknown> = {},
   ) {
+    // Comando da API em curso (QM16): o histórico agrupa os registros por ele.
+    const operationId = currentOperationId();
+    if (operationId && metadata.operationId === undefined)
+      metadata = { ...metadata, operationId };
     await client.query(
       `INSERT INTO audit_events
          (clinic_id, actor_user_id, action, entity_type, entity_id, metadata, module, description)
@@ -1697,8 +1710,8 @@ export class MysqlRepositoryContext {
           );
           await client.query(
             `INSERT INTO financial_events
-               (clinic_id, receivable_id, actor_user_id, kind, amount_in_cents, metadata)
-             VALUES ($1,$2,$3,'adjustment',$4,$5)`,
+               (clinic_id, receivable_id, actor_user_id, kind, amount_in_cents, metadata,operation_id)
+             VALUES ($1,$2,$3,'adjustment',$4,$5,${operationIdSql()})`,
             [
               clinicId,
               receivableId,
@@ -1719,8 +1732,8 @@ export class MysqlRepositoryContext {
         );
         await client.query(
           `INSERT INTO financial_events
-             (clinic_id, receivable_id, actor_user_id, kind, amount_in_cents, metadata)
-           VALUES ($1,$2,$3,'adjustment',$4,$5)`,
+             (clinic_id, receivable_id, actor_user_id, kind, amount_in_cents, metadata,operation_id)
+           VALUES ($1,$2,$3,'adjustment',$4,$5,${operationIdSql()})`,
           [
             clinicId,
             receivableId,
@@ -1789,9 +1802,9 @@ export class MysqlRepositoryContext {
         await client.query(
           `INSERT INTO financial_events
              (clinic_id, receivable_id, actor_user_id, kind, amount_in_cents, metadata,occurred_at,cash_available_at,
-              discount_in_cents, interest_in_cents, balance_receivable_id)
+              discount_in_cents, interest_in_cents, balance_receivable_id,operation_id)
            VALUES ($1, $2, $3, $4, $5, $6,coalesce($7,NOW(6)),coalesce($8,$7,NOW(6)),
-                   $9, $10, $11)`,
+                   $9, $10, $11,${operationIdSql()})`,
           [
             clinicId,
             receivableId,
@@ -2103,8 +2116,8 @@ export class MysqlRepositoryContext {
     }
     await client.query(
       `INSERT INTO session_movements
-         (clinic_id, plan_id, appointment_id, kind, quantity, reason, service_id, actor_user_id)
-       VALUES ($1, $2, $3, $4, -1, 'Atendimento finalizado', $5, $6)`,
+         (clinic_id, plan_id, appointment_id, kind, quantity, reason, service_id, actor_user_id,operation_id)
+       VALUES ($1, $2, $3, $4, -1, 'Atendimento finalizado', $5, $6,${operationIdSql()})`,
       [
         clinicId,
         plan.id,
@@ -2153,8 +2166,8 @@ export class MysqlRepositoryContext {
     if (!plan) return;
     await client.query(
       `INSERT INTO session_movements
-         (clinic_id, plan_id, appointment_id, kind, quantity, reason, service_id, actor_user_id)
-       VALUES ($1, $2, $3, $4, 1, 'Reversão do atendimento finalizado', $5, $6)`,
+         (clinic_id, plan_id, appointment_id, kind, quantity, reason, service_id, actor_user_id,operation_id)
+       VALUES ($1, $2, $3, $4, 1, 'Reversão do atendimento finalizado', $5, $6,${operationIdSql()})`,
       [
         clinicId,
         plan.id,

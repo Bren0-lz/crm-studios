@@ -102,6 +102,7 @@ import {
   localMonth,
   localToday,
   writeAndRead,
+  operationIdSql,
 } from "./sql.js";
 import { issueReceiptSignature } from "./receipt-signatures.js";
 import { changeProductStock, productStockOf } from "./product-stock.js";
@@ -211,7 +212,7 @@ async function addTabItem(
     ],
   );
   await client.query(
-    `INSERT INTO stock_movements(clinic_id,product_id,patient_tab_id,kind,quantity,balance_after,notes,actor_user_id,size) VALUES($1,$2,$3,'sale',$4,$5,$6,$7,$8)`,
+    `INSERT INTO stock_movements(clinic_id,product_id,patient_tab_id,kind,quantity,balance_after,notes,actor_user_id,size,operation_id) VALUES($1,$2,$3,'sale',$4,$5,$6,$7,$8,${operationIdSql()})`,
     [
       clinicId,
       productRow.id,
@@ -316,7 +317,7 @@ async function closeTab(
     ],
   );
   await client.query(
-    `INSERT INTO financial_events(clinic_id,receivable_id,actor_user_id,kind,amount_in_cents,metadata) VALUES($1,$2,$3,'created',$4,$5)`,
+    `INSERT INTO financial_events(clinic_id,receivable_id,actor_user_id,kind,amount_in_cents,metadata,operation_id) VALUES($1,$2,$3,'created',$4,$5,${operationIdSql()})`,
     [
       clinicId,
       receivableId,
@@ -328,7 +329,7 @@ async function closeTab(
   if (paid)
     for (const part of parts)
       await client.query(
-        `INSERT INTO financial_events(clinic_id,receivable_id,actor_user_id,kind,amount_in_cents,metadata) VALUES($1,$2,$3,'payment',$4,$5)`,
+        `INSERT INTO financial_events(clinic_id,receivable_id,actor_user_id,kind,amount_in_cents,metadata,operation_id) VALUES($1,$2,$3,'payment',$4,$5,${operationIdSql()})`,
         [
           clinicId,
           receivableId,
@@ -656,7 +657,7 @@ export function createFinanceRepository(
               quantity,
             );
             await client.query(
-              `INSERT INTO stock_movements(clinic_id,product_id,kind,quantity,balance_after,notes,actor_user_id,size) VALUES($1,$2,'initial_stock',$3,$3,'Estoque inicial',$4,$5)`,
+              `INSERT INTO stock_movements(clinic_id,product_id,kind,quantity,balance_after,notes,actor_user_id,size,operation_id) VALUES($1,$2,'initial_stock',$3,$3,'Estoque inicial',$4,$5,${operationIdSql()})`,
               [clinicId, product.id, quantity, actorUserId, stockKey(size)],
             );
           }
@@ -715,7 +716,7 @@ export function createFinanceRepository(
         );
         const movement = await writeAndRead<StockMovementRow>(
           client,
-          `INSERT INTO stock_movements(clinic_id,product_id,kind,quantity,balance_after,notes,actor_user_id, id,size) VALUES ($1,$2,$3,$4,$5,$6,$7, $9,$10)`,
+          `INSERT INTO stock_movements(clinic_id,product_id,kind,quantity,balance_after,notes,actor_user_id, id,size,operation_id) VALUES ($1,$2,$3,$4,$5,$6,$7, $9,$10,${operationIdSql()})`,
           [
             clinicId,
             row.id,
@@ -941,7 +942,7 @@ export function createFinanceRepository(
             item.quantity,
           );
           await client.query(
-            `INSERT INTO stock_movements(clinic_id,product_id,patient_tab_id,kind,quantity,balance_after,notes,actor_user_id,size) VALUES($1,$2,$3,'sale_reversal',$4,$5,$6,$7,$8)`,
+            `INSERT INTO stock_movements(clinic_id,product_id,patient_tab_id,kind,quantity,balance_after,notes,actor_user_id,size,operation_id) VALUES($1,$2,$3,'sale_reversal',$4,$5,$6,$7,$8,${operationIdSql()})`,
             [
               clinicId,
               item.productId,
@@ -965,7 +966,7 @@ export function createFinanceRepository(
             ],
           );
           await client.query(
-            `INSERT INTO financial_events(clinic_id,receivable_id,actor_user_id,kind,amount_in_cents,metadata) VALUES($1,$2,$3,'cancellation',$4,$5)`,
+            `INSERT INTO financial_events(clinic_id,receivable_id,actor_user_id,kind,amount_in_cents,metadata,operation_id) VALUES($1,$2,$3,'cancellation',$4,$5,${operationIdSql()})`,
             [
               clinicId,
               row.receivableId,
@@ -993,7 +994,7 @@ export function createFinanceRepository(
             [clinicId, balance.id],
           );
           await client.query(
-            `INSERT INTO financial_events(clinic_id,receivable_id,actor_user_id,kind,amount_in_cents,metadata) VALUES($1,$2,$3,'cancellation',$4,$5)`,
+            `INSERT INTO financial_events(clinic_id,receivable_id,actor_user_id,kind,amount_in_cents,metadata,operation_id) VALUES($1,$2,$3,'cancellation',$4,$5,${operationIdSql()})`,
             [
               clinicId,
               balance.id,
@@ -1184,8 +1185,8 @@ export function createFinanceRepository(
         );
         await client.query(
           `INSERT INTO financial_events
-           (clinic_id, receivable_id, actor_user_id, kind, amount_in_cents, metadata)
-         VALUES ($1,$2,$3,'adjustment',$4,$5)`,
+           (clinic_id, receivable_id, actor_user_id, kind, amount_in_cents, metadata,operation_id)
+         VALUES ($1,$2,$3,'adjustment',$4,$5,${operationIdSql()})`,
           [clinicId, receivableId, actorUserId, difference, { reason }],
         );
         const receivable = await repositoryContext.findReceivable(
@@ -2082,9 +2083,9 @@ export function createFinanceRepository(
         );
         await client.query(
           `INSERT INTO financial_events
-        (clinic_id, receivable_id, actor_user_id, kind, amount_in_cents, metadata)
+        (clinic_id, receivable_id, actor_user_id, kind, amount_in_cents, metadata, operation_id)
         SELECT $1, r.id, $3, 'cancellation', -r.amount_in_cents,
-               JSON_OBJECT('reason', $4, 'renegotiationId', $5)
+               JSON_OBJECT('reason', $4, 'renegotiationId', $5), ${operationIdSql()}
         FROM receivables r WHERE r.clinic_id = $1 AND JSON_CONTAINS($2, JSON_QUOTE(r.id))`,
           [clinicId, ids, actorUserId, input.reason, renegotiation.rows[0]!.id],
         );

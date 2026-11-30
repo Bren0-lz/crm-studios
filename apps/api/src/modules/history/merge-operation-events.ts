@@ -6,6 +6,32 @@ const PAIR_WINDOW_MS = 10_000;
 const isOperation = (event: AdminAuditEvent) =>
   event.action.startsWith("operation.");
 
+const operationIdOf = (event: AdminAuditEvent) =>
+  typeof event.metadata.operationId === "string"
+    ? event.metadata.operationId
+    : undefined;
+
+/**
+ * Operação com id de comando (QM16) que ficou sem nenhum registro do mesmo comando: só pode
+ * receber o registro de uma tabela sem `operation_id` quando o comando é um cadastro (POST)
+ * e o registro é o que ele criou — o id devolvido pela resposta, que não veio na rota.
+ * Assim um comando sobre um registro existente (`POST /:id/...`) nunca fica com o registro
+ * de outro comando.
+ */
+function pairable(operation: AdminAuditEvent) {
+  if (!operationIdOf(operation)) return true;
+  if (operation.groupedEvents?.length) return false;
+  const params = operation.metadata.params;
+  const routeIds =
+    typeof params === "object" && params !== null
+      ? Object.values(params as Record<string, unknown>)
+      : [];
+  return (
+    operation.metadata.method === "POST" &&
+    !routeIds.includes(operation.entityId)
+  );
+}
+
 const isEdit = (event: AdminAuditEvent) =>
   event.metadata.method === "PUT" || event.metadata.method === "PATCH";
 
@@ -31,7 +57,9 @@ function kindMismatch(operation: AdminAuditEvent, item: AdminAuditEvent) {
  * Cada comando gera dois registros: o da operação na API ("Ação realizada: …", com o
  * responsável) e o do domínio ("Cliente cadastrado", gravado pelo banco sem responsável).
  * O histórico mostra um só: o do domínio, com o responsável da operação. Operações sem
- * par continuam como estão.
+ * par continuam como estão. Desde a QM16 os registros com id de comando são agrupados por
+ * ele (`group-actions.ts`); este pareamento vale só para registros sem id (antigos, ou de
+ * tabela sem `operation_id` no MySQL) — ver `pairable`.
  */
 export function mergeOperationEvents(
   items: AdminAuditEvent[],
@@ -40,7 +68,7 @@ export function mergeOperationEvents(
   const dropped = new Set<string>();
   const merged = new Map<string, AdminAuditEvent>();
   for (const operation of items.filter(isOperation)) {
-    if (!operation.entityId) continue;
+    if (!operation.entityId || !pairable(operation)) continue;
     const time = Date.parse(operation.createdAt);
     let match: AdminAuditEvent | undefined;
     let distance = Infinity;
@@ -49,6 +77,8 @@ export function mergeOperationEvents(
       if (
         isOperation(item) ||
         paired.has(item.id) ||
+        // Registro com comando conhecido já está na ação dele (`group-actions.ts`).
+        operationIdOf(item) ||
         item.entityId !== operation.entityId ||
         (item.actorUserId && item.actorUserId !== operation.actorUserId) ||
         // Edição feita logo após o cadastro não vira o registro "… cadastrado".

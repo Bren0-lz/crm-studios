@@ -205,6 +205,7 @@ export function createGroupOperationsRepository(
       };
       movement(attendance, meeting, input.status === "present", actorUserId);
       Object.assign(attendance, input, { recordedAt: now() });
+      context.restampOperation(attendance.id);
       if (!existing) context.groupAttendance.push(attendance);
       if (input.status === "excused_absence") {
         if (!credit)
@@ -311,6 +312,7 @@ export function createGroupOperationsRepository(
       };
       attendance.outcome = "scheduled";
       attendance.recordedAt = now();
+      context.restampOperation(attendance.id);
       if (!existing) context.groupAttendance.push(attendance);
       credit.status = "used";
       credit.usedSessionId = meeting.id;
@@ -365,6 +367,7 @@ export function createGroupOperationsRepository(
       movement(attendance, meeting, status === "present", actorUserId);
       attendance.outcome = status;
       attendance.recordedAt = now();
+      context.restampOperation(attendance.id);
       if (status === "cancelled" || status === "excused_absence") {
         credit.status = "available";
         delete credit.usedAt;

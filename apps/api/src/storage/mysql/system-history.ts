@@ -330,12 +330,34 @@ const sources: HistorySource[] = [
   },
 ];
 
+/**
+ * Tabelas com `operation_id` (QM16, migração 0074): o comando da API que gravou o registro.
+ * O histórico agrupa por ele; nas outras o registro fica solto.
+ */
+const operationTables = new Set([
+  "appointments",
+  "appointment_reschedules",
+  "patients",
+  "patient_plans",
+  "financial_events",
+  "session_movements",
+  "stock_movements",
+  "group_enrollments",
+  "group_attendance",
+  "outbound_messages",
+  "issued_documents",
+  "commission_entries",
+]);
+
 const text = (value: string) => `'${value.replaceAll("'", "''")}'`;
 
 function sourceSelect(source: HistorySource, clinicParameter: string) {
   const time = `s.${source.time ?? "created_at"}`;
   const actor =
     source.actor && source.actor !== "NULL" ? `s.${source.actor}` : "NULL";
+  const operation = operationTables.has(source.table)
+    ? "s.operation_id"
+    : "NULL";
   let action = text(source.action);
   let label = text(source.label);
   if (
@@ -368,21 +390,32 @@ function sourceSelect(source: HistorySource, clinicParameter: string) {
     ...(source.table === "financial_events" || source.table === "payable_events"
       ? ["'reason', JSON_VALUE(s.metadata, '$.reason')"]
       : []),
+    // Parcela e valor do próprio registro (resumo da ação: baixa parcial = valor recebido).
+    ...(source.table === "financial_events"
+      ? [
+          "'receivableId', s.receivable_id",
+          "'amountInCents', s.amount_in_cents",
+        ]
+      : []),
+    ...(operation === "NULL" ? [] : [`'operationId', ${operation}`]),
   ];
   return `SELECT s.id, s.clinic_id, ${actor} AS actor_user_id, CAST(NULL AS CHAR) AS ip_address,
       ${text(source.module)} AS module, ${label} AS description, ${action} AS action,
       ${text(source.table)} AS entity_type, s.id AS entity_id,
-      CAST(JSON_OBJECT(${metadata.join(", ")}) AS CHAR) AS metadata, ${time} AS created_at
+      CAST(JSON_OBJECT(${metadata.join(", ")}) AS CHAR) AS metadata, ${time} AS created_at,
+      ${operation} AS operation_id
     FROM ${source.table} s WHERE s.clinic_id = ${clinicParameter} AND ${time} IS NOT NULL`;
 }
 
 /**
  * Tabela derivada com os eventos gravados (`audit_events`) e os montados das tabelas de
- * origem, com as mesmas colunas de `audit_events`.
+ * origem, com as mesmas colunas de `audit_events` e o comando que gravou cada um
+ * (`operation_id`; NULL nos registros antigos e nas tabelas sem a coluna).
  */
 export function historyEventsTable(clinicParameter: string) {
   return `(SELECT a.id, a.clinic_id, a.actor_user_id, a.ip_address, a.module, a.description,
-      a.action, a.entity_type, a.entity_id, CAST(a.metadata AS CHAR) AS metadata, a.created_at
+      a.action, a.entity_type, a.entity_id, CAST(a.metadata AS CHAR) AS metadata, a.created_at,
+      JSON_VALUE(a.metadata, '$.operationId') AS operation_id
     FROM audit_events a WHERE a.clinic_id = ${clinicParameter}
     UNION ALL ${sources
       .map((source) => sourceSelect(source, clinicParameter))

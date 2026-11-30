@@ -10,7 +10,7 @@ import { DomainError } from "../../repository.js";
 import { assertReplacementTarget } from "../../modules/groups/replacement-target.js";
 import { assertProfessionalServesGroup } from "../../modules/groups/service-professional.js";
 import type { MysqlRepositoryContext } from "./context.js";
-import { localDate, writeAndRead } from "./sql.js";
+import { localDate, writeAndRead, operationIdSql } from "./sql.js";
 import {
   groupEnrollmentCoversSessionSql,
   groupSessionColumns,
@@ -91,7 +91,7 @@ export function createGroupOperationsRepository(
     const quantity = present ? -1 : 1,
       serviceId = present ? attendance.serviceId : entry.serviceId;
     await client.query(
-      `INSERT INTO session_movements(clinic_id,plan_id,group_attendance_id,service_id,kind,quantity,reason,actor_user_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,
+      `INSERT INTO session_movements(clinic_id,plan_id,group_attendance_id,service_id,kind,quantity,reason,actor_user_id,operation_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,${operationIdSql()})`,
       [
         clinicId,
         plan.id,
@@ -174,7 +174,7 @@ export function createGroupOperationsRepository(
           );
         const inserted = await writeAndRead<{ id: string }>(
           client,
-          `INSERT INTO group_attendance(clinic_id,session_id,patient_id,status,notes,recorded_by_user_id,accounting_enabled) VALUES($1,$2,$3,$4,$5,$6,true) ON DUPLICATE KEY UPDATE status=VALUES(status),notes=VALUES(notes),recorded_by_user_id=VALUES(recorded_by_user_id),recorded_at=NOW(6)`,
+          `INSERT INTO group_attendance(clinic_id,session_id,patient_id,status,notes,recorded_by_user_id,accounting_enabled,operation_id) VALUES($1,$2,$3,$4,$5,$6,true,${operationIdSql()}) ON DUPLICATE KEY UPDATE status=VALUES(status),notes=VALUES(notes),recorded_by_user_id=VALUES(recorded_by_user_id),recorded_at=NOW(6),operation_id=VALUES(operation_id)`,
           [
             clinicId,
             sessionId,
@@ -308,7 +308,7 @@ export function createGroupOperationsRepository(
           );
         const inserted = await writeAndRead<{ id: string }>(
           client,
-          `INSERT INTO group_attendance(clinic_id,session_id,patient_id,status,recorded_by_user_id,accounting_enabled,outcome,replacement_credit_id) VALUES($1,$2,$3,'replacement',$4,true,'scheduled',$5) ON DUPLICATE KEY UPDATE outcome='scheduled',recorded_at=NOW(6),recorded_by_user_id=VALUES(recorded_by_user_id)`,
+          `INSERT INTO group_attendance(clinic_id,session_id,patient_id,status,recorded_by_user_id,accounting_enabled,outcome,replacement_credit_id,operation_id) VALUES($1,$2,$3,'replacement',$4,true,'scheduled',$5,${operationIdSql()}) ON DUPLICATE KEY UPDATE outcome='scheduled',recorded_at=NOW(6),recorded_by_user_id=VALUES(recorded_by_user_id),operation_id=VALUES(operation_id)`,
           [clinicId, meeting.id, credit.patientId, actorUserId, credit.id],
           "SELECT id FROM group_attendance WHERE session_id=$2 AND patient_id=$3",
         );
@@ -369,7 +369,7 @@ export function createGroupOperationsRepository(
           actorUserId,
         );
         await client.query(
-          "UPDATE group_attendance SET outcome=$3,recorded_by_user_id=$4,recorded_at=NOW(6) WHERE clinic_id=$1 AND id=$2",
+          `UPDATE group_attendance SET outcome=$3,recorded_by_user_id=$4,recorded_at=NOW(6),operation_id=${operationIdSql()} WHERE clinic_id=$1 AND id=$2`,
           [clinicId, attendanceId, status, actorUserId],
         );
         if (status === "cancelled" || status === "excused_absence")

@@ -26,7 +26,13 @@ import { DomainError } from "../../repository.js";
 import { randomUUID } from "node:crypto";
 import type { PoolClient } from "../../infrastructure/mysql-client.js";
 import type { MysqlRepositoryContext } from "./context.js";
-import { localDate, localMonth, localToday, writeAndRead } from "./sql.js";
+import {
+  localDate,
+  localMonth,
+  localToday,
+  writeAndRead,
+  operationIdSql,
+} from "./sql.js";
 import {
   mapPatientPlan,
   mapPlanCatalog,
@@ -702,8 +708,8 @@ export function createPlansRepository(
           for (const receivable of cancelled.rows) {
             await client.query(
               `INSERT INTO financial_events
-               (clinic_id, receivable_id, actor_user_id, kind, amount_in_cents)
-             VALUES ($1, $2, $3, 'cancellation', $4)`,
+               (clinic_id, receivable_id, actor_user_id, kind, amount_in_cents,operation_id)
+             VALUES ($1, $2, $3, 'cancellation', $4,${operationIdSql()})`,
               [clinicId, receivable.id, actorUserId, -receivable.amountInCents],
             );
           }

@@ -23,7 +23,7 @@ import {
   mapOutboundMessage,
   outboundMessageColumns,
 } from "./helpers.js";
-import { localDate, writeAndRead } from "./sql.js";
+import { localDate, writeAndRead, operationIdSql } from "./sql.js";
 
 export function createCommunicationsRepository(
   repositoryContext: MysqlRepositoryContext,
@@ -202,8 +202,8 @@ export function createCommunicationsRepository(
           client,
           `INSERT INTO outbound_messages
            (clinic_id, patient_id, channel, kind, recipient, body,
-            scheduled_for, idempotency_key, id)
-         VALUES ($1,$2,$3,'manual',$4,$5,$6,$7,$8)`,
+            scheduled_for, idempotency_key, id,operation_id)
+         VALUES ($1,$2,$3,'manual',$4,$5,$6,$7,$8,${operationIdSql()})`,
           [
             clinicId,
             input.patientId,
@@ -242,9 +242,9 @@ export function createCommunicationsRepository(
         const inserted = await client.query(
           `INSERT INTO outbound_messages
            (clinic_id, patient_id, channel, kind, recipient, body,
-            scheduled_for, idempotency_key)
+            scheduled_for, idempotency_key, operation_id)
          SELECT $1, p.id, d.channel, 'manual', d.recipient, d.body, NOW(6),
-                'broadcast:' || $2 || ':' || p.id
+                'broadcast:' || $2 || ':' || p.id, ${operationIdSql()}
          FROM JSON_TABLE($3, '$[*]' COLUMNS (
                 patient_id VARCHAR(36) PATH '$.patientId',
                 channel VARCHAR(32) PATH '$.channel',
@@ -367,18 +367,18 @@ export function createCommunicationsRepository(
           // Mesma chave já gravada (corrida com outra geração): conta como já enfileirada.
           const inserted = await client
             .query(
-            `INSERT INTO outbound_messages(clinic_id,patient_id,appointment_id,receivable_id,channel,kind,recipient,body,scheduled_for,idempotency_key) VALUES($1,$2,$3,$4,'whatsapp',$5,$6,$7,NOW(6),$8)`,
-            [
-              clinicId,
-              candidate.patient.id,
-              candidate.appointmentId ?? null,
-              candidate.receivableId ?? null,
-              candidate.kind,
-              candidate.patient.whatsapp || candidate.patient.phone,
-              candidate.body,
-              candidate.key,
-            ],
-          )
+              `INSERT INTO outbound_messages(clinic_id,patient_id,appointment_id,receivable_id,channel,kind,recipient,body,scheduled_for,idempotency_key,operation_id) VALUES($1,$2,$3,$4,'whatsapp',$5,$6,$7,NOW(6),$8,${operationIdSql()})`,
+              [
+                clinicId,
+                candidate.patient.id,
+                candidate.appointmentId ?? null,
+                candidate.receivableId ?? null,
+                candidate.kind,
+                candidate.patient.whatsapp || candidate.patient.phone,
+                candidate.body,
+                candidate.key,
+              ],
+            )
             .catch((error: unknown) => {
               if (hasDatabaseCode(error, "23505")) return { rowCount: 0 };
               throw error;

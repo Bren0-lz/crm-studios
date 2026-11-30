@@ -43,6 +43,15 @@ function permissionLabel(key: string) {
     : `${appModuleLabels[permission.module]}: ${permission.name}`;
 }
 
+/** Rótulo do registro ("Cliente cadastrado", "Atendimento agendado"…). */
+export function auditEventLabel(event: AdminAuditEvent) {
+  return (
+    historyAction(event.action)?.label ??
+    event.description ??
+    "Alteração registrada"
+  );
+}
+
 export function formatAuditEvent(event: AdminAuditEvent) {
   const details: AuditField[] = [];
   const metadata =
@@ -247,11 +256,25 @@ export function formatAuditEvent(event: AdminAuditEvent) {
       value: `${change.before ?? "(vazio)"} → ${change.after ?? "(vazio)"}`,
     });
   add("Motivo da alteração", metadata.reason);
+  // Os outros registros do mesmo comando (QM16), por rótulo: "Atendimento agendado (2); …".
+  const grouped = new Map<string, number>();
+  for (const record of event.groupedEvents ?? []) {
+    const label = auditEventLabel(record);
+    grouped.set(label, (grouped.get(label) ?? 0) + 1);
+  }
+  if (grouped.size)
+    details.push({
+      label: "Também registrado nesta ação",
+      value: [...grouped]
+        .map(([label, count]) => (count > 1 ? `${label} (${count})` : label))
+        .join("; "),
+    });
+  const label = auditEventLabel(event);
   return {
-    title:
-      historyAction(event.action)?.label ??
-      event.description ??
-      "Alteração registrada",
+    /** Resumo da ação (cliente, valor, objeto) ou, sem ele, o rótulo do registro. */
+    title: event.summary?.trim() || label,
+    /** Rótulo do registro quando o título é o resumo da ação. */
+    label: event.summary?.trim() ? label : undefined,
     category: event.module
       ? appModuleLabels[event.module]
       : labelFor(categoryLabels, event.entityType, "Outros registros"),

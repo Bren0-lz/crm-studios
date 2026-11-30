@@ -4,6 +4,7 @@ import type {
   QueryResult,
   Queryable,
 } from "../../infrastructure/mysql-client.js";
+import { currentOperationId } from "../operation-scope.js";
 
 /**
  * Trechos de SQL repetidos no repositório MySQL. As datas ficam em UTC (`DATETIME(6)`); o
@@ -97,6 +98,20 @@ export const branchOrDefault = (
 ) => `COALESCE(${branchParameter}, ${defaultBranchOf(clinicParameter)})`;
 
 type Row = Record<string, unknown>;
+
+const uuidPattern =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+/**
+ * Valor SQL da coluna `operation_id` (QM16): o comando da API em curso, como texto literal
+ * (só UUID, conferido aqui), ou `NULL` fora de requisição. O histórico agrupa por ele.
+ */
+export function operationIdSql() {
+  const operationId = currentOperationId();
+  return operationId && uuidPattern.test(operationId)
+    ? `'${operationId}'`
+    : "NULL";
+}
 
 /**
  * INSERT de várias linhas a partir de objetos (`{ coluna: valor }`). `onDuplicate: "ignore"`

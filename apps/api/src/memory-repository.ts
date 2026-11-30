@@ -425,6 +425,7 @@ export class MemoryClinicRepository implements ClinicRepository {
     this.listAdminAuditEvents = this.administration.listAdminAuditEvents;
     this.listHistoryActors = this.administration.listHistoryActors;
     this.listAdminAuditPage = this.administration.listAdminAuditPage;
+    this.listHistoryByOperations = this.administration.listHistoryByOperations;
     this.recordAdminAuditEvent = this.administration.recordAdminAuditEvent;
     this.listProfessionals = this.administration.listProfessionals;
     this.createProfessional = this.administration.createProfessional;
@@ -764,6 +765,10 @@ export class MemoryClinicRepository implements ClinicRepository {
   readonly listAdminAuditPage: ReturnType<
     typeof createAdministrationRepository
   >["listAdminAuditPage"];
+
+  readonly listHistoryByOperations: ReturnType<
+    typeof createAdministrationRepository
+  >["listHistoryByOperations"];
 
   readonly recordAdminAuditEvent: ReturnType<
     typeof createAdministrationRepository

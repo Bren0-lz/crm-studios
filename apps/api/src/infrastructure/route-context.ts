@@ -37,6 +37,7 @@ import {
   ptBrValidationError,
   validationErrorMessage,
 } from "@crm/contracts";
+import { randomUUID } from "node:crypto";
 import cors from "@fastify/cors";
 import jwt from "@fastify/jwt";
 import type { FastifyReply, FastifyRequest } from "fastify";
@@ -49,6 +50,8 @@ import { buildBroadcast } from "../modules/communications/broadcast.js";
 import { validatePatientImport } from "../modules/patients/patient-import.js";
 import { readSpreadsheetFile } from "./spreadsheet.js";
 import { type AuthenticatedUser, DomainError } from "../repository.js";
+import { operationScope } from "../storage/operation-scope.js";
+import { operationFacts } from "../modules/history/operation-facts.js";
 import {
   moduleDeniedCodes,
   type ModuleRequirement,
@@ -171,6 +174,17 @@ export async function createRouteContext({
   app.addHook("onRequest", (_request, _reply, done) =>
     repository.branchScope.open(done),
   );
+
+  /**
+   * Identidade do comando (QM16): cada requisição ganha um id, propagado ao armazenamento
+   * (`operation-scope.ts`). Tudo o que ela grava leva o id, e o histórico agrupa por ele.
+   */
+  const operationIds = new WeakMap<FastifyRequest, string>();
+  app.addHook("onRequest", (request, _reply, done) => {
+    const operationId = randomUUID();
+    operationIds.set(request, operationId);
+    operationScope.run(operationId, done);
+  });
 
   /**
    * O que mudou em cada edição (PUT/PATCH): o motivo opcional (`changeReason` no corpo) e os
@@ -646,18 +660,30 @@ export async function createRouteContext({
       params: request.params,
       statusCode: reply.statusCode,
     };
+    const operationId = operationIds.get(request);
+    if (operationId) metadata.operationId = operationId;
     const edit = editRecords.get(request);
     if (edit?.changes) metadata.changes = edit.changes;
     if (edit?.reason) metadata.reason = edit.reason;
     const params = request.params as Record<string, unknown>;
     let entityId = z.uuid().safeParse(params.id).data;
-    if (typeof payload === "string" && payload.startsWith("{")) {
+    if (
+      typeof payload === "string" &&
+      (payload.startsWith("{") || payload.startsWith("["))
+    ) {
       try {
-        const result = JSON.parse(payload);
+        const parsed: unknown = JSON.parse(payload);
+        const result = (Array.isArray(parsed) ? {} : (parsed ?? {})) as Record<
+          string,
+          unknown
+        >;
         entityId = z.uuid().safeParse(result.id).data ?? entityId;
         if (module !== "clinical") {
           const name = result.fullName ?? result.name ?? result.title;
           if (typeof name === "string") metadata.subjectName = name;
+          // Fatos do resumo da ação (cliente, valor, objeto…); nunca do módulo clínico.
+          const facts = operationFacts(request.method, route, parsed);
+          if (Object.keys(facts).length) metadata.facts = facts;
         }
       } catch {
         /* Non-JSON responses have no result ID. */

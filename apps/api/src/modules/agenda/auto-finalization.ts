@@ -1,5 +1,7 @@
 import { autoFinalizationCutoff, type Appointment } from "@crm/contracts";
+import { randomUUID } from "node:crypto";
 import { DomainError, type ClinicRepository } from "../../repository.js";
+import { operationScope } from "../../storage/operation-scope.js";
 
 /**
  * "Realizado" pedido para atendimento que a rotina automática já finalizou (RE8): sem baixar
@@ -48,7 +50,11 @@ export function createAutoFinalizer(repository: ClinicRepository) {
       )
         return Promise.resolve(0);
       lastRun.set(clinicId, Date.now());
-      const job = sweep(clinicId).finally(() => running.delete(clinicId));
+      // Ação própria no Histórico (QM16): a varredura é compartilhada pelas requisições
+      // simultâneas e não faz parte do comando de quem a disparou.
+      const job = operationScope
+        .run(randomUUID(), () => sweep(clinicId))
+        .finally(() => running.delete(clinicId));
       running.set(clinicId, job);
       return job;
     },

@@ -2,7 +2,7 @@ import { tabCreditPlanName } from "@crm/contracts";
 import type { PoolClient } from "../../infrastructure/mysql-client.js";
 import { randomUUID } from "node:crypto";
 import { DomainError } from "../../repository.js";
-import { localDate } from "./sql.js";
+import { localDate, operationIdSql } from "./sql.js";
 
 export async function createTabServiceCredits(
   client: PoolClient,
@@ -42,7 +42,7 @@ export async function createTabServiceCredits(
       );
     const planId = randomUUID();
     await client.query(
-      `INSERT INTO patient_plans(clinic_id,patient_id,service_id,name,kind,total_sessions,remaining_sessions,valid_from,total_value_in_cents,installments,first_due_date,auto_renew,source_tab_id,source_appointment_id,branch_id,id,created_by_user_id) VALUES($1,$2,$3,$4,'single',1,1,$5,$6,1,$5,false,$7,$8,(SELECT branch_id FROM patient_tabs WHERE clinic_id=$1 AND id=$7),$9,$10)`,
+      `INSERT INTO patient_plans(clinic_id,patient_id,service_id,name,kind,total_sessions,remaining_sessions,valid_from,total_value_in_cents,installments,first_due_date,auto_renew,source_tab_id,source_appointment_id,branch_id,id,created_by_user_id,operation_id) VALUES($1,$2,$3,$4,'single',1,1,$5,$6,1,$5,false,$7,$8,(SELECT branch_id FROM patient_tabs WHERE clinic_id=$1 AND id=$7),$9,$10,${operationIdSql()})`,
       [
         clinicId,
         item.patientId,
@@ -61,7 +61,7 @@ export async function createTabServiceCredits(
       [clinicId, planId, item.serviceId, item.serviceName, item.amountInCents],
     );
     await client.query(
-      `INSERT INTO session_movements(clinic_id,plan_id,service_id,kind,quantity,reason,actor_user_id) VALUES($1,$2,$3,'credit',1,'Crédito do serviço vendido na comanda',$4)`,
+      `INSERT INTO session_movements(clinic_id,plan_id,service_id,kind,quantity,reason,actor_user_id,operation_id) VALUES($1,$2,$3,'credit',1,'Crédito do serviço vendido na comanda',$4,${operationIdSql()})`,
       [clinicId, planId, item.serviceId, actorUserId],
     );
   }
@@ -92,7 +92,7 @@ export async function cancelTabServiceCredits(
         409,
       );
     await client.query(
-      `INSERT INTO session_movements(clinic_id,plan_id,service_id,kind,quantity,reason,actor_user_id) SELECT clinic_id,plan_id,service_id,'adjustment',-remaining_sessions,'Cancelamento da comanda',$3 FROM patient_plan_services WHERE clinic_id=$1 AND plan_id=$2 AND remaining_sessions>0`,
+      `INSERT INTO session_movements(clinic_id,plan_id,service_id,kind,quantity,reason,actor_user_id,operation_id) SELECT clinic_id,plan_id,service_id,'adjustment',-remaining_sessions,'Cancelamento da comanda',$3,${operationIdSql()} FROM patient_plan_services WHERE clinic_id=$1 AND plan_id=$2 AND remaining_sessions>0`,
       [clinicId, plan.id, actorUserId],
     );
     await client.query(

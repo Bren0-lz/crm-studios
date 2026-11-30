@@ -31,7 +31,7 @@ import { assertDocumentClinicFields } from "../../modules/contracts/clinic-field
 import { randomUUID } from "node:crypto";
 import type { MysqlRepositoryContext } from "./context.js";
 import { orderedItems } from "./mappers/plans.js";
-import { writeAndRead } from "./sql.js";
+import { writeAndRead, operationIdSql } from "./sql.js";
 import {
   type DocumentTemplateRow,
   type IssuedDocumentRow,
@@ -360,8 +360,8 @@ export async function createIssuedDocumentInTransaction(
     client,
     `INSERT INTO issued_documents
        (clinic_id, template_id, patient_id, plan_id, title, template_name,
-        template_version, snapshot_body, created_by_user_id, professional_id, snapshot_content, branding, id, supplier_id, requires_patient_cpf)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
+        template_version, snapshot_body, created_by_user_id, professional_id, snapshot_content, branding, id, supplier_id, requires_patient_cpf,operation_id)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,${operationIdSql()})`,
     [
       clinicId,
       input.templateId,

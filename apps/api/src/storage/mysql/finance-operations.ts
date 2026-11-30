@@ -20,6 +20,7 @@ import {
   localToday,
   patientNotTrashed,
   writeAndRead,
+  operationIdSql,
 } from "./sql.js";
 import {
   mapProduct,
@@ -239,7 +240,7 @@ export function createFinanceOperationsRepository(
               delta,
             );
             await client.query(
-              `INSERT INTO stock_movements(clinic_id,product_id,kind,quantity,balance_after,notes,actor_user_id,size) VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,
+              `INSERT INTO stock_movements(clinic_id,product_id,kind,quantity,balance_after,notes,actor_user_id,size,operation_id) VALUES($1,$2,$3,$4,$5,$6,$7,$8,${operationIdSql()})`,
               [
                 clinicId,
                 id,
@@ -323,7 +324,7 @@ export function createFinanceOperationsRepository(
         );
         if (delta)
           await client.query(
-            "INSERT INTO stock_movements(clinic_id,product_id,patient_tab_id,kind,quantity,balance_after,notes,actor_user_id,size) VALUES($1,$2,$3,$4,$5,$6,'Ajuste de item na comanda',$7,$8)",
+            `INSERT INTO stock_movements(clinic_id,product_id,patient_tab_id,kind,quantity,balance_after,notes,actor_user_id,size,operation_id) VALUES($1,$2,$3,$4,$5,$6,'Ajuste de item na comanda',$7,$8,${operationIdSql()})`,
             [
               clinicId,
               item.productId,
@@ -456,7 +457,7 @@ export function createFinanceOperationsRepository(
             404,
           );
         await client.query(
-          "INSERT INTO financial_events(clinic_id,receivable_id,actor_user_id,kind,amount_in_cents) VALUES($1,$2,$3,'created',$4)",
+          `INSERT INTO financial_events(clinic_id,receivable_id,actor_user_id,kind,amount_in_cents,operation_id) VALUES($1,$2,$3,'created',$4,${operationIdSql()})`,
           [clinicId, id, actorUserId, input.amountInCents],
         );
         await context.addAdminAudit(
