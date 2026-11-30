@@ -523,6 +523,11 @@
     gap: var(--space-1) var(--space-2);
   }
 
+  .list-pagination-status {
+    flex: 1;
+    text-wrap: balance;
+  }
+
   .list-pagination-pages {
     order: 1;
     width: 100%;
@@ -530,6 +535,20 @@
 
   .page-content:has(.list-pagination) {
     padding-bottom: calc(2 * var(--space-8) + env(safe-area-inset-bottom));
+  }
+}
+
+@media (max-width: 380px) {
+  .list-pagination-pages {
+    gap: calc(var(--space-1) / 2);
+  }
+
+  .list-pagination-pages .text-button {
+    min-width: calc(var(--space-6) - var(--space-1));
+  }
+
+  .list-pagination-pages .list-pagination-gap {
+    min-width: var(--space-5);
   }
 }
 
