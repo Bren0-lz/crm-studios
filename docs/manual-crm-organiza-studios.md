@@ -325,7 +325,7 @@ Os caminhos começam no menu lateral. O nome de uma opção pode variar se o est
 3. Em **Forma de pagamento recebida**, selecione **Pix**.
 4. Clique em **Confirmar baixa**.
 
-**Como saber se deu certo:** A janela fecha e a parcela aparece como **Paga**.
+**Como saber se deu certo:** A janela fecha. Se você estava em **Vencidas** ou **Em aberto**, clique em **Pagas** para reencontrar a parcela. Confira o selo **Paga** e o botão **Recibo** na linha certa.
 
 **Se o botão não aparecer:** Confira se a parcela está em aberto e se você tem permissão para registrar recebimentos.
 

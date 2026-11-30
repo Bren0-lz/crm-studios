@@ -1,8 +1,8 @@
 {
-  "revisao": "dec116487590bcc77576881264dc588de0405a6c",
-  "material": "b826025b82a93fb61014a797532100295c2deb1a3b2f458df22da533a67dabb6",
+  "revisao": "9b90c03a3cb51a07153521c66ba39cfdcc8c6734",
+  "material": "0b860e4e92c2a9300f841a34ac1e1d7545ae2afd0655fad91fb38d5690b384c7",
   "manualPath": "docs/manual-crm-organiza-studios.md",
-  "manualSha256": "b9b3ff872c3f7cc62654d9361ca6981c59ef5e549fd3ff14f13aecd80a851bce",
+  "manualSha256": "3ed2fb88d8e70d01dc2cfdd853eefe475bc263be1cced8f18d0b0adf25351a46",
   "sourceHashes": {
     "apps/web/src/features/agenda/AgendaCard.tsx": "0d9fdcda18fac410ce389ee5757f0243b83ff88f8c5bd6c7c78986676b5617dc",
     "apps/web/src/features/agenda/AppointmentDetailsModal.tsx": "e4302c2463bc416c98176469ce9003073f02ba50e4b456d60c10101e94774e85",
@@ -54,7 +54,7 @@
     "apps/web/src/features/reports/ReportTabs.tsx": "6a517867680123168f1769b3d3d094bcce3c3a838abd751f0bd6f0fa6dbec218",
     "apps/web/src/shared/auth/RevokeSessionsButton.tsx": "76593e80129677cbf6d7b81df17828b580a6be823f48765a7499b318179b1464",
     "apps/web/src/app/BranchSelector.tsx": "62f311d3f43963c11f5a59b924a9bff6821e4f0f747bf63e28d1f88fb748e0d6",
-    "apps/api/src/infrastructure/route-context.ts": "eaccb1cb72875f460501bb20ee8a822c7d053a34670c1fb351b1a58e35e613f2",
+    "apps/api/src/infrastructure/route-context.ts": "f110e48b5965750f19d44f093583cdc02019f42058464f20e14708a612448c74",
     "apps/web/src/app/notification-center.tsx": "937b17c27d11cf4f787fda163d0bcbde118f7e668d11a57e3ea3873dfb6a40ea",
     "apps/web/src/app/NotificationSettingsModal.tsx": "80697d6391e34b7821f9ceadda97913f260d5193a4d861f1ea73e2f8c84e717b",
     "apps/web/src/shared/components/EmergencyButton.tsx": "899a320f54162e1fe133965851bba138757427ff9ea5c41539aab0c92c1d8a04",
@@ -197,8 +197,8 @@
     "apps/web/src/features/reports/ReportsDetails.tsx": "a52cb9039f1462633394546f85ddd2ab6e5357d93cb60c0860bb6811bc0bf435",
     "apps/web/src/features/reports/dashboard-backup.integration.test.tsx": "a3d61c323326a34e89cd13c7ce9186dade44aa6f3a85f2551b3b65ba43bec250",
     "apps/api/src/modules/reports/dashboard-backup.integration.test.ts": "ae38917511fd9efc4e5a2aa9d56bbfbd5d150e597e6344a3b0328d6f0ceb1cae",
-    "apps/web/src/features/history/HistoryPage.tsx": "77dc8077049220151b3309c0dfeaf3b58f77815f4160d02d93a1813128a766bf",
-    "apps/web/src/features/history/HistoryDetailsModal.tsx": "1301196b05b046a4b3345c2c897ad0733b138482d21ec7f5e7435400f6e27518",
+    "apps/web/src/features/history/HistoryPage.tsx": "40cbdfb455843c658fffcfaab3b9c92be926b23ff36c88db0f3f5441064c41ea",
+    "apps/web/src/features/history/HistoryDetailsModal.tsx": "dc658fc3d3d5e823cbd4f76e842ba2fa43f0547d63d4ae6a37a9a0262e8db7b6",
     "apps/web/src/features/settings/SettingsPage.tsx": "82845ddf181fe80f2a56bbd7e9918d4649fca58afd9002a5607d81feb57e2215",
     "apps/web/src/features/settings/ClinicSettingsContent.tsx": "0dfaa44b60a32072882d414c00c65d5c7d9c41364b033daaa91f16cfdd33e9fa",
     "apps/web/src/features/auth/login-branding.integration.test.tsx": "b2ee159b72fe174e1b363880a6a96b15c6e85929bfa4cf6258e70d0485abf8c4",
@@ -235,7 +235,7 @@
     "apps/api/src/storage/memory/trash.ts": "3851fbf774fa1e4aad0691430f4fd6be6deecdcc3d24844c39da089e84ecd98a",
     "apps/web/src/features/trash/TrashModal.tsx": "99cf3b20c146f63a68639e3465648ae65eb2756ccec9d4c6b894f081ddf02dc2",
     "apps/web/src/features/trash/PurgeConfirmModal.tsx": "431247cc24391c5df720e8892632dfe3861addeb38ece271af4b6e83ed79d57f",
-    "docs/guias-mcp-fluxos-verificados.md": "d657cfda0f7142afcebfeb8628444c303614215cfdc4a76de363ac12865f9df0"
+    "docs/guias-mcp-fluxos-verificados.md": "b7755f0d31b621a928031521e5b153dc12a85dea0197ef1c80f0222051630bf8"
   },
   "excluidos": [
     "Agendar um atendimento",
@@ -299,23 +299,23 @@
         },
         {
           "titulo": "AgendaCard.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/dec116487590bcc77576881264dc588de0405a6c/apps/web/src/features/agenda/AgendaCard.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/apps/web/src/features/agenda/AgendaCard.tsx"
         },
         {
           "titulo": "AppointmentDetailsModal.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/dec116487590bcc77576881264dc588de0405a6c/apps/web/src/features/agenda/AppointmentDetailsModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/apps/web/src/features/agenda/AppointmentDetailsModal.tsx"
         },
         {
           "titulo": "agenda-card-menu.integration.test.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/dec116487590bcc77576881264dc588de0405a6c/apps/web/src/features/agenda/agenda-card-menu.integration.test.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/apps/web/src/features/agenda/agenda-card-menu.integration.test.tsx"
         },
         {
           "titulo": "appointment-attendance.integration.test.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/dec116487590bcc77576881264dc588de0405a6c/apps/web/src/features/agenda/appointment-attendance.integration.test.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/apps/web/src/features/agenda/appointment-attendance.integration.test.tsx"
         },
         {
           "titulo": "agenda-cancelled.integration.test.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/dec116487590bcc77576881264dc588de0405a6c/apps/web/src/features/agenda/agenda-cancelled.integration.test.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/apps/web/src/features/agenda/agenda-cancelled.integration.test.tsx"
         }
       ],
       "fontes": [
@@ -345,11 +345,11 @@
         },
         {
           "titulo": "LeadModal.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/dec116487590bcc77576881264dc588de0405a6c/apps/web/src/features/commercial/LeadModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/apps/web/src/features/commercial/LeadModal.tsx"
         },
         {
           "titulo": "lead-form-conversion.integration.test.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/dec116487590bcc77576881264dc588de0405a6c/apps/web/src/features/commercial/lead-form-conversion.integration.test.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/apps/web/src/features/commercial/lead-form-conversion.integration.test.tsx"
         }
       ],
       "fontes": [
@@ -377,15 +377,15 @@
         },
         {
           "titulo": "LeadCard.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/dec116487590bcc77576881264dc588de0405a6c/apps/web/src/features/commercial/LeadCard.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/apps/web/src/features/commercial/LeadCard.tsx"
         },
         {
           "titulo": "LeadConvertModal.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/dec116487590bcc77576881264dc588de0405a6c/apps/web/src/features/commercial/LeadConvertModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/apps/web/src/features/commercial/LeadConvertModal.tsx"
         },
         {
           "titulo": "lead-form-conversion.integration.test.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/dec116487590bcc77576881264dc588de0405a6c/apps/web/src/features/commercial/lead-form-conversion.integration.test.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/apps/web/src/features/commercial/lead-form-conversion.integration.test.tsx"
         }
       ],
       "fontes": [
@@ -410,15 +410,15 @@
         },
         {
           "titulo": "GroupsPage.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/dec116487590bcc77576881264dc588de0405a6c/apps/web/src/features/groups/GroupsPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/apps/web/src/features/groups/GroupsPage.tsx"
         },
         {
           "titulo": "GroupModal.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/dec116487590bcc77576881264dc588de0405a6c/apps/web/src/features/groups/GroupModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/apps/web/src/features/groups/GroupModal.tsx"
         },
         {
           "titulo": "groups.spec.ts",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/dec116487590bcc77576881264dc588de0405a6c/e2e/groups.spec.ts"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/e2e/groups.spec.ts"
         }
       ],
       "fontes": [
@@ -442,15 +442,15 @@
         },
         {
           "titulo": "GroupsPage.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/dec116487590bcc77576881264dc588de0405a6c/apps/web/src/features/groups/GroupsPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/apps/web/src/features/groups/GroupsPage.tsx"
         },
         {
           "titulo": "GroupDetailsModal.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/dec116487590bcc77576881264dc588de0405a6c/apps/web/src/features/groups/GroupDetailsModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/apps/web/src/features/groups/GroupDetailsModal.tsx"
         },
         {
           "titulo": "groups.spec.ts",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/dec116487590bcc77576881264dc588de0405a6c/e2e/groups.spec.ts"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/e2e/groups.spec.ts"
         }
       ],
       "fontes": [
@@ -474,11 +474,11 @@
         },
         {
           "titulo": "GroupsPage.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/dec116487590bcc77576881264dc588de0405a6c/apps/web/src/features/groups/GroupsPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/apps/web/src/features/groups/GroupsPage.tsx"
         },
         {
           "titulo": "groups.spec.ts",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/dec116487590bcc77576881264dc588de0405a6c/e2e/groups.spec.ts"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/e2e/groups.spec.ts"
         }
       ],
       "fontes": [
@@ -505,11 +505,11 @@
         },
         {
           "titulo": "PlanModal.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/dec116487590bcc77576881264dc588de0405a6c/apps/web/src/features/plans/PlanModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/apps/web/src/features/plans/PlanModal.tsx"
         },
         {
           "titulo": "plans-finance.spec.ts",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/dec116487590bcc77576881264dc588de0405a6c/e2e/plans-finance.spec.ts"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/e2e/plans-finance.spec.ts"
         }
       ],
       "fontes": [
@@ -537,7 +537,7 @@
         },
         {
           "titulo": "WaitlistEntryModal.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/dec116487590bcc77576881264dc588de0405a6c/apps/web/src/features/waitlist/WaitlistEntryModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/apps/web/src/features/waitlist/WaitlistEntryModal.tsx"
         },
         {
           "titulo": "waitlist-page.integration.test.tsx",
@@ -553,7 +553,7 @@
     {
       "id": "registrar-o-pagamento-de-uma-parcela-ja-recebida",
       "titulo": "Registrar o pagamento de uma parcela já recebida",
-      "trecho": "## Registrar o pagamento de uma parcela já recebida\n\n- **Também perguntam:** Como dou baixa em uma parcela? Como marco uma parcela como paga? Como registro o pagamento de uma parcela?\n- **Onde começar:** Menu lateral → [Financeiro](https://crm.organizastudios.com/financeiro).\n- **Antes de começar:** Tenha permissão para registrar recebimentos. A parcela precisa estar em aberto. Este exemplo cobre pagamento integral por Pix.\n\n1. Em **Contas a receber**, encontre a parcela na seção **Parcelas**.\n2. Na linha da parcela, clique em **Dar baixa**.\n3. Em **Forma de pagamento recebida**, selecione **Pix**.\n4. Clique em **Confirmar baixa**.\n\n**Como saber se deu certo:** A janela fecha e a parcela aparece como **Paga**.\n\n**Se o botão não aparecer:** Confira se a parcela está em aberto e se você tem permissão para registrar recebimentos.\n\n**Verificação:** Tela de parcelas vista na interface. Caminho da baixa e situação Paga verificados no código e no teste de ponta a ponta.",
+      "trecho": "## Registrar o pagamento de uma parcela já recebida\n\n- **Também perguntam:** Como dou baixa em uma parcela? Como marco uma parcela como paga? Como registro o pagamento de uma parcela?\n- **Onde começar:** Menu lateral → [Financeiro](https://crm.organizastudios.com/financeiro).\n- **Antes de começar:** Tenha permissão para registrar recebimentos. A parcela precisa estar em aberto. Este exemplo cobre pagamento integral por Pix.\n\n1. Em **Contas a receber**, encontre a parcela na seção **Parcelas**.\n2. Na linha da parcela, clique em **Dar baixa**.\n3. Em **Forma de pagamento recebida**, selecione **Pix**.\n4. Clique em **Confirmar baixa**.\n\n**Como saber se deu certo:** A janela fecha. Se você estava em **Vencidas** ou **Em aberto**, clique em **Pagas** para reencontrar a parcela. Confira o selo **Paga** e o botão **Recibo** na linha certa.\n\n**Se o botão não aparecer:** Confira se a parcela está em aberto e se você tem permissão para registrar recebimentos.\n\n**Verificação:** Tela de parcelas vista na interface. Caminho da baixa e situação Paga verificados no código e no teste de ponta a ponta.",
       "referencias": [
         {
           "titulo": "Financeiro",
@@ -573,11 +573,11 @@
         },
         {
           "titulo": "SettleModal.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/dec116487590bcc77576881264dc588de0405a6c/apps/web/src/features/finance/SettleModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/apps/web/src/features/finance/SettleModal.tsx"
         },
         {
           "titulo": "plans-finance.spec.ts",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/dec116487590bcc77576881264dc588de0405a6c/e2e/plans-finance.spec.ts"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/e2e/plans-finance.spec.ts"
         }
       ],
       "fontes": [
@@ -1156,7 +1156,7 @@
         },
         {
           "titulo": "Escolha da filial de gravação no modo consolidado",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/api/src/infrastructure/route-context.ts"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/apps/api/src/infrastructure/route-context.ts"
         },
         {
           "titulo": "Atualização da tela na troca de filial",
@@ -1431,7 +1431,7 @@
     {
       "id": "AG06",
       "titulo": "Editar os dados de um atendimento na Agenda",
-      "trecho": "## Editar os dados de um atendimento na Agenda\n\n1. Abra [**Agenda**](https://crm.organizastudios.com/agenda).\n2. Clique no cartão do atendimento agendado ou confirmado.\n3. Em **Detalhes do atendimento**, clique em **Editar**.\n4. Ajuste **Serviço**, **Sala** ou **Observação**, conforme o que o formulário permite.\n5. Clique em **Salvar alterações**.\n\nAbra os detalhes para conferir o que ficou salvo. Para mudar data, horário ou profissional, use **Remarcar atendimento**. Se o aviso disser que só atendimentos agendados ou confirmados podem ser editados, recarregue a Agenda e confira a situação atual.",
+      "trecho": "## Editar os dados de um atendimento na Agenda\n\n1. Abra [**Agenda**](https://crm.organizastudios.com/agenda).\n2. Clique no cartão do atendimento agendado ou confirmado.\n3. Em **Detalhes do atendimento**, clique em **Editar**.\n4. Ajuste **Serviço**, **Sala** ou **Observação**, conforme o que o formulário permite.\n5. Clique em **Salvar alterações**.\n\nAbra os detalhes para conferir o que ficou salvo. Para mudar data, horário ou profissional, use **Remarcar atendimento**. Se o cartão aparecer como **Finalizado**, a edição fica indisponível. Se receber um aviso dizendo que só atendimentos agendados ou confirmados podem ser editados, recarregue a Agenda e confira a situação atual antes de tentar novamente.",
       "referencias": [
         {
           "titulo": "Ação de edição em Detalhes do atendimento",
@@ -2528,7 +2528,7 @@
     {
       "id": "GR13",
       "titulo": "Trocar um aluno de turma",
-      "trecho": "## Trocar um aluno de turma\n\n1. Abra [**Turmas**](https://crm.organizastudios.com/turmas), confira o horário da turma de destino e clique em **Matricular cliente**.\n2. Em **Nova matrícula**, selecione a turma de destino. Se aparecer **turma cheia (lista de espera)** ou **Colocar na lista de espera**, mantenha a matrícula atual. Confirme com o aluno se deseja entrar na espera ou escolher outra turma.\n3. Havendo vaga, selecione o cadastro correto em **Cliente**, confira **Início da matrícula** e clique em **Matricular**.\n4. Na turma de destino, clique em **Abrir turma** e confirme que o aluno aparece como **Matriculado**. Se ficar em espera ou a matrícula falhar, preserve a vaga de origem.\n5. Só depois dessa confirmação, abra a turma de origem. O cancelamento encerra a matrícula hoje. Se a troca estiver marcada para uma data futura e o aluno ainda precisar frequentar a turma atual, deixe o cancelamento para a data combinada. Em **Participantes**, localize o aluno, clique em **Cancelar matrícula**, confira o nome e confirme. Se o cancelamento falhar, confira a situação nas duas turmas antes de repetir a operação.",
+      "trecho": "## Trocar um aluno de turma\n\n1. Abra [**Turmas**](https://crm.organizastudios.com/turmas), confira o horário da turma de destino e clique em **Matricular cliente**.\n2. Em **Nova matrícula**, selecione a turma de destino. Se aparecer **turma cheia (lista de espera)** ou **Colocar na lista de espera**, mantenha a matrícula atual. Confirme com o aluno se deseja entrar na espera ou escolher outra turma. Para sair sem entrar na fila, clique em **Fechar** e, se abrir **Descartar alterações?**, clique em **Descartar**.\n3. Havendo vaga, selecione o cadastro correto em **Cliente**, confira **Início da matrícula** e clique em **Matricular**.\n4. Na turma de destino, clique em **Abrir turma** e confirme que o aluno aparece como **Matriculado**. Se ficar em espera ou a matrícula falhar, preserve a vaga de origem.\n5. Só depois dessa confirmação, abra a turma de origem. O cancelamento encerra a matrícula hoje. Se a troca estiver marcada para uma data futura e o aluno ainda precisar frequentar a turma atual, deixe o cancelamento para a data combinada. Em **Participantes**, localize o aluno, clique em **Cancelar matrícula**, confira o nome e confirme. Confira o aviso de cancelamento e que o nome saiu da lista de participantes da turma de origem. Se o cancelamento falhar, confira a situação nas duas turmas antes de repetir a operação.",
       "referencias": [
         {
           "titulo": "Participantes e ação de cancelar matrícula",
@@ -5432,8 +5432,12 @@
     {
       "id": "RL12",
       "titulo": "Baixar o backup do painel em Excel",
-      "trecho": "## Baixar o backup do painel em Excel\n\n1. Abra [**Relatórios**](https://crm.organizastudios.com/relatorios).\n2. Confira a filial selecionada.\n3. Em **Período de análise**, escolha um intervalo de até 31 dias.\n4. Em **Visão geral**, abra **Indicadores**.\n5. Clique em **Baixar backup (Excel)**.\n6. Abra a planilha e confira as abas **Turmas**, **Calendário** e **Lista de espera**.\n\nO botão depende da permissão de exportar relatórios gerenciais. Se ele estiver desativado, confira a duração do período. Valores financeiros exigem acesso ao Financeiro. O calendário calcula os horários livres a partir do expediente cadastrado, descontando atendimentos, aulas e bloqueios. Feriados e profissionais sem expediente aparecem sem horários livres.",
+      "trecho": "## Baixar o backup do painel em Excel\n\n1. Abra [**Relatórios**](https://crm.organizastudios.com/relatorios).\n2. Confira a filial selecionada.\n3. Em **Período de análise**, escolha um intervalo de até 31 dias.\n4. Se alterou as datas **De** e **Até** manualmente, clique em **Atualizar** para aplicar o período.\n5. Em **Visão geral**, abra **Indicadores**.\n6. Clique em **Baixar backup (Excel)**.\n7. Abra a planilha e confira as abas **Turmas**, **Calendário** e **Lista de espera**.\n\nO botão depende da permissão de exportar relatórios gerenciais. Se ele estiver desativado, confira o último período aplicado e clique em **Atualizar** após corrigir as datas. Valores financeiros exigem acesso ao Financeiro. O calendário calcula os horários livres a partir do expediente cadastrado, descontando atendimentos, aulas e bloqueios. Feriados e profissionais sem expediente aparecem sem horários livres.",
       "referencias": [
+        {
+          "titulo": "Datas manuais e botão Atualizar",
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/apps/web/src/features/reports/ReportsPage.tsx"
+        },
         {
           "titulo": "Aba Indicadores, limite de datas e botão de backup",
           "url": "https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/reports/ReportsDetails.tsx"
@@ -5454,6 +5458,7 @@
         "Como consultar os horários livres das profissionais numa planilha?"
       ],
       "fontes": [
+        "apps/web/src/features/reports/ReportsPage.tsx",
         "apps/web/src/features/reports/ReportsDetails.tsx",
         "apps/web/src/features/reports/dashboard-backup.integration.test.tsx",
         "apps/api/src/modules/reports/dashboard-backup.integration.test.ts"
@@ -5466,7 +5471,7 @@
       "referencias": [
         {
           "titulo": "Campos, filtros e resultados do Histórico",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/history/HistoryPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/apps/web/src/features/history/HistoryPage.tsx"
         }
       ],
       "perguntas": [
@@ -5481,15 +5486,15 @@
     {
       "id": "HI02",
       "titulo": "Abrir os detalhes de uma alteração no Histórico",
-      "trecho": "## Abrir os detalhes de uma alteração no Histórico\n\n1. Abra [**Histórico**](https://crm.organizastudios.com/historico).\n2. Localize a alteração pelo título, pela área e pelo momento em que aconteceu.\n3. Na alteração escolhida, clique em **Ver detalhes**.\n4. Leia a aba **Resumo**. Abra **Detalhes técnicos** para consultar os campos que o sistema registrou.\n\nEm **Resumo**, confira **O que aconteceu**, a **Área**, **Quem realizou** e **Quando**.",
+      "trecho": "## Abrir os detalhes de uma alteração no Histórico\n\n1. Abra [**Histórico**](https://crm.organizastudios.com/historico).\n2. Localize a alteração pelo título, pela área e pelo momento em que aconteceu.\n3. Na alteração escolhida, clique em **Ver detalhes**.\n4. Leia a aba **Resumo**. Abra **Detalhes técnicos** para consultar os campos que o sistema registrou.\n\nEm **Resumo**, confira **O que aconteceu**, a **Área**, **Quem realizou** e **Quando**. Se aparecer **Tipo de registro**, confira a classificação. Em **Registros desta ação**, quando a seção aparecer, veja os outros registros gravados pela mesma ação.",
       "referencias": [
         {
           "titulo": "Botão Ver detalhes no Histórico",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/history/HistoryPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/apps/web/src/features/history/HistoryPage.tsx"
         },
         {
           "titulo": "Abas e campos da alteração",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/history/HistoryDetailsModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/apps/web/src/features/history/HistoryDetailsModal.tsx"
         }
       ],
       "perguntas": [

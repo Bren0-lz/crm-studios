@@ -135,6 +135,47 @@ describe("manual MCP isolado do CRM", () => {
       });
     }
   });
+  it("exige a mesma revisão na continuação quando o agente envia a revisão da busca", async () => {
+    const sdk = await connect();
+    const search = await sdk.callTool({
+      name: "buscar_guias",
+      arguments: { consulta: "Como remarcar um atendimento?" },
+    });
+    const revisao = {
+      fontes: data.revisao,
+      material: `sha256:${data.material}`,
+    };
+    expect(search.structuredContent).toMatchObject({ revisao });
+    const calls = [
+      { name: "buscar_guias", arguments: { consulta: "AG07" } },
+      { name: "ler_guias", arguments: { ids: ["AG07"] } },
+      { name: "listar_guias", arguments: { area: "AG" } },
+    ];
+    for (const call of calls) {
+      const outdated = await sdk.callTool({
+        ...call,
+        arguments: {
+          ...call.arguments,
+          revisao: { ...revisao, material: `sha256:${"0".repeat(64)}` },
+        },
+      });
+      expect(outdated.structuredContent).toMatchObject({
+        status: "revisao_alterada",
+        revisao,
+        guias: [],
+      });
+      const current = await sdk.callTool({
+        ...call,
+        arguments: { ...call.arguments, revisao },
+      });
+      expect(current.structuredContent).toMatchObject({
+        revisao,
+        guias: expect.arrayContaining([
+          expect.objectContaining({ id: "AG07" }),
+        ]),
+      });
+    }
+  });
   it("lista as áreas e os guias de uma área, e mostra o mapa do CRM", async () => {
     const sdk = await connect();
     const areas = await sdk.callTool({ name: "listar_guias", arguments: {} });
