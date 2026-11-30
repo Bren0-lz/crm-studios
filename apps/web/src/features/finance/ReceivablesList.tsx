@@ -61,7 +61,7 @@ export function ReceivablesList({
   total: number;
   page: number;
   pageSize: number;
-  onPageChange: (page: number) => void;
+  onPageChange: (page: number, pageSize?: number) => void;
   canManage: boolean;
   filter: ReceivableFilter;
   search: string;

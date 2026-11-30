@@ -49,7 +49,7 @@ export function PayablesList({
   total: number;
   page: number;
   pageSize: number;
-  onPageChange: (page: number) => void;
+  onPageChange: (page: number, pageSize?: number) => void;
   canManage: boolean;
   onCreate: () => void;
   onSettle: (item: Payable) => void;

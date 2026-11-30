@@ -253,112 +253,110 @@ export function PlansPage({ canManage }: { canManage: boolean }) {
             copy="Mude a busca ou a situação para ver outros planos."
           />
         ) : (
-          <>
-            <div className="plans-grid">
-              {plans.map((plan) => {
-                return (
-                  <PlanCard
-                    key={plan.id}
-                    plan={plan}
-                    renewal={plan.renewal}
-                    planType={planTypeOf(plan)}
-                    title={plan.patientName}
-                    subtitle={planSubtitle(plan)}
-                    autoRenewControl={
-                      can("plans.auto_renew") &&
-                      plan.validUntil &&
-                      !plan.renewedByPlanId &&
-                      plan.status !== "expired" && (
-                        <label className="plan-auto-renew">
-                          <input
-                            type="checkbox"
-                            checked={plan.autoRenew}
-                            onChange={() => void toggleAutoRenew(plan)}
-                          />
-                          Renovar automaticamente
-                        </label>
-                      )
-                    }
-                    actions={
-                      <>
-                        <button
-                          className="secondary-button button-sm"
-                          onClick={() => setMovementPlan(plan)}
-                        >
-                          <FileClock size={15} />
-                          Extrato
-                        </button>
-                        {canManage &&
-                          !plan.sourceTabId &&
-                          plan.status !== "cancelled" &&
-                          !plan.renewedByPlanId &&
-                          can("plans.renew") && (
-                            <button
-                              className="secondary-button button-sm"
-                              onClick={() => setRenewingPlan(plan)}
-                            >
-                              <RefreshCw size={15} />
-                              Renovar
-                            </button>
-                          )}
-                        {canManage &&
-                          !plan.sourceTabId &&
-                          plan.status !== "cancelled" && (
-                            <>
-                              {plan.status === "active"
-                                ? can("plans.status") && (
-                                    <button
-                                      className="secondary-button button-sm"
-                                      onClick={() => setPausingPlan(plan)}
-                                    >
-                                      <Pause size={15} />
-                                      Pausar
-                                    </button>
-                                  )
-                                : can("plans.status") && (
-                                    <button
-                                      className="secondary-button button-sm"
-                                      onClick={() =>
-                                        void changeStatus(plan, "active")
-                                      }
-                                    >
-                                      <Play size={15} />
-                                      Ativar
-                                    </button>
-                                  )}
-                              {can("plans.cancel") && (
-                                <button
-                                  className="danger-button button-sm"
-                                  onClick={() => setCancellingPlan(plan)}
-                                >
-                                  Cancelar
-                                </button>
-                              )}
-                            </>
-                          )}
-                        {can("trash.send") && (
-                          <TrashIconButton
-                            label="Excluir"
-                            size="sm"
-                            onClick={() => setTrashingPlan(plan)}
-                          />
+          <div className="plans-grid">
+            {plans.map((plan) => {
+              return (
+                <PlanCard
+                  key={plan.id}
+                  plan={plan}
+                  renewal={plan.renewal}
+                  planType={planTypeOf(plan)}
+                  title={plan.patientName}
+                  subtitle={planSubtitle(plan)}
+                  autoRenewControl={
+                    can("plans.auto_renew") &&
+                    plan.validUntil &&
+                    !plan.renewedByPlanId &&
+                    plan.status !== "expired" && (
+                      <label className="plan-auto-renew">
+                        <input
+                          type="checkbox"
+                          checked={plan.autoRenew}
+                          onChange={() => void toggleAutoRenew(plan)}
+                        />
+                        Renovar automaticamente
+                      </label>
+                    )
+                  }
+                  actions={
+                    <>
+                      <button
+                        className="secondary-button button-sm"
+                        onClick={() => setMovementPlan(plan)}
+                      >
+                        <FileClock size={15} />
+                        Extrato
+                      </button>
+                      {canManage &&
+                        !plan.sourceTabId &&
+                        plan.status !== "cancelled" &&
+                        !plan.renewedByPlanId &&
+                        can("plans.renew") && (
+                          <button
+                            className="secondary-button button-sm"
+                            onClick={() => setRenewingPlan(plan)}
+                          >
+                            <RefreshCw size={15} />
+                            Renovar
+                          </button>
                         )}
-                      </>
-                    }
-                  />
-                );
-              })}
-            </div>
-            <ListPagination
-              page={list.page}
-              pageSize={list.pageSize}
-              total={list.total}
-              onPageChange={list.setPage}
-              label="Paginação de planos"
-              itemLabel={["plano", "planos"]}
-            />
-          </>
+                      {canManage &&
+                        !plan.sourceTabId &&
+                        plan.status !== "cancelled" && (
+                          <>
+                            {plan.status === "active"
+                              ? can("plans.status") && (
+                                  <button
+                                    className="secondary-button button-sm"
+                                    onClick={() => setPausingPlan(plan)}
+                                  >
+                                    <Pause size={15} />
+                                    Pausar
+                                  </button>
+                                )
+                              : can("plans.status") && (
+                                  <button
+                                    className="secondary-button button-sm"
+                                    onClick={() =>
+                                      void changeStatus(plan, "active")
+                                    }
+                                  >
+                                    <Play size={15} />
+                                    Ativar
+                                  </button>
+                                )}
+                            {can("plans.cancel") && (
+                              <button
+                                className="danger-button button-sm"
+                                onClick={() => setCancellingPlan(plan)}
+                              >
+                                Cancelar
+                              </button>
+                            )}
+                          </>
+                        )}
+                      {can("trash.send") && (
+                        <TrashIconButton
+                          label="Excluir"
+                          size="sm"
+                          onClick={() => setTrashingPlan(plan)}
+                        />
+                      )}
+                    </>
+                  }
+                />
+              );
+            })}
+          </div>
         )}
+        <ListPagination
+          page={list.page}
+          pageSize={list.pageSize}
+          total={list.total}
+          onPageChange={list.setPage}
+          label="Paginação de planos"
+          itemLabel={["plano", "planos"]}
+        />
       </section>
       {modalOpen && (
         <PlanModal

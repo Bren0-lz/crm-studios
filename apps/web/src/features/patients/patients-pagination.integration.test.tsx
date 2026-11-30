@@ -70,6 +70,28 @@ describe("patients pagination on the server", () => {
       ),
     ).toBe(true);
     expect(screen.getByText("de 30 clientes")).toBeInTheDocument();
+    fireEvent.change(
+      screen.getByRole("combobox", { name: "Itens por página" }),
+      {
+        target: { value: "10" },
+      },
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Página 3" }));
+    expect(await screen.findByText("Cliente 24")).toBeInTheDocument();
+    expect(urls).toContainEqual(
+      expect.stringContaining("status=active&offset=20&limit=10"),
+    );
+    fireEvent.change(
+      screen.getByRole("combobox", { name: "Itens por página" }),
+      {
+        target: { value: "50" },
+      },
+    );
+    expect(await screen.findByText("Cliente 04")).toBeInTheDocument();
+    expect(screen.getByText("Página 1 de 1 · 27 clientes")).toBeInTheDocument();
+    expect(urls).toContainEqual(
+      expect.stringContaining("status=active&offset=0&limit=50"),
+    );
     // Contagem dos chips vem do servidor, não da página.
     expect(urls.some((url) => url.includes("/patients/tag-counts"))).toBe(true);
   });

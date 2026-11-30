@@ -471,7 +471,7 @@ describe("appointments pending finalization", () => {
       { target: { value: "scheduled" } },
     );
     await rows(15);
-    expect(screen.queryByText(/Página/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Página 1 de 1/)).toBeInTheDocument();
     expect(urls.at(-1)).toContain("status=scheduled");
     expect(urls.at(-1)).toContain("offset=0");
   });

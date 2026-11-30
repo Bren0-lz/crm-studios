@@ -43,10 +43,12 @@ export function usePagedList<T, F>({
   fetchPage,
   filter,
   search = "",
-  pageSize = LIST_PAGE_SIZE,
+  pageSize: defaultPageSize = LIST_PAGE_SIZE,
   debounceMs = 350,
   version,
 }: PagedListOptions<T, F>) {
+  const [selectedPageSize, setPageSize] = useState<number>();
+  const pageSize = selectedPageSize ?? defaultPageSize;
   const [appliedSearch, setAppliedSearch] = useState(search);
   const [page, setPage] = useState(1);
   const [reloads, setReloads] = useState(0);
@@ -116,7 +118,10 @@ export function usePagedList<T, F>({
     pageCount,
     pageSize,
     offset,
-    setPage,
+    setPage(nextPage: number, nextSize?: number) {
+      if (nextSize !== undefined) setPageSize(nextSize);
+      setPage(nextPage);
+    },
     loading,
     error,
     empty: !loading && !error && total === 0,

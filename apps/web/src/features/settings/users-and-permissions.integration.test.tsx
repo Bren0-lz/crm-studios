@@ -1668,7 +1668,7 @@ describe("users and permissions", () => {
     expect(
       await screen.findByRole("button", { name: "Ver Helena Almeida" }),
     ).toBeInTheDocument();
-    const nav = screen.getByRole("navigation");
+    const nav = screen.getByRole("navigation", { name: "Navegação principal" });
     expect(
       within(nav).getByRole("link", { name: "Visão geral" }),
     ).toBeInTheDocument();

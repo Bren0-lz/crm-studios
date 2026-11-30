@@ -75,7 +75,7 @@ describe("documents pagination on the server", () => {
       target: { value: "Termo de imagem" },
     });
     expect(await screen.findByText("Cliente 03")).toBeInTheDocument();
-    expect(screen.queryByText(/Página \d de/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Página 1 de 1/)).toBeInTheDocument();
     expect(screen.getByText("3 de 30")).toBeInTheDocument();
     expect(
       urls.some((url) =>
