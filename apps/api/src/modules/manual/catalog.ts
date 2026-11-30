@@ -628,8 +628,8 @@ export function createManualCatalog(
           : status === "guias_relacionados"
             ? "Leia com ler_guias os guias pertinentes (os de aderência alta e os relacionados que completem a resposta) e adapte os passos à pergunta."
             : status === "so_guias_parciais"
-              ? "Refine a busca uma vez com o vocabulário do CRM, preservando as condições do pedido. Se só houver evidência parcial, pergunte apenas o que muda o procedimento ou explique a parte que os guias cobrem."
-              : "Os guias não têm nada sobre esta consulta. Refine a busca uma vez preservando as condições do pedido. Se continuar sem resultado, esclareça apenas uma dúvida relevante ou diga que o manual não cobre a tarefa."),
+              ? "O manual não cobre a tarefa inteira. Reformule a busca uma vez com o vocabulário do CRM, preservando as condições do pedido. Se só houver evidência parcial, pergunte apenas o que muda o procedimento ou explique a parte que os guias cobrem."
+              : "Os guias não têm nada sobre esta consulta. Reformule a busca uma vez preservando as condições do pedido. Se continuar sem resultado, esclareça apenas uma dúvida relevante ou diga que o manual não cobre a tarefa."),
       entendimento: { termosDesconhecidos },
       confirmacao: motivo
         ? {

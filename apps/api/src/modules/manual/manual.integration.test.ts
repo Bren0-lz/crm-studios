@@ -229,10 +229,10 @@ describe("manual MCP isolado do CRM", () => {
       arguments: { consulta: "Como emitir nota fiscal eletrônica?" },
     });
     expect(result.structuredContent).toMatchObject({
-      status: expect.stringMatching(/^(so_guias_parciais|nenhum_guia)$/),
-      orientacao: expect.stringMatching(/não cobre|não tem nada/),
-      confirmacao: expect.objectContaining({ necessaria: true }),
-      entendimento: { termosDesconhecidos: expect.any(Array) },
+      status: "nenhum_guia",
+      orientacao: expect.stringMatching(/não cobre.*FI33/),
+      confirmacao: { necessaria: false },
+      guias: [],
     });
     for (const consulta of ["x".repeat(301), "cliente" + " ".repeat(294)]) {
       const invalid = await sdk.callTool({
