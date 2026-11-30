@@ -29,6 +29,7 @@ export interface PagedListOptions<T, F> {
 
 interface Settled<T> {
   key: string;
+  sourceKey: string;
   page?: ListPage<T>;
   error?: string;
 }
@@ -61,7 +62,8 @@ export function usePagedList<T, F>({
   }, [search, appliedSearch, debounceMs]);
 
   // Filtro ou busca novos: volta à página 1 (ajuste durante a renderização, sem efeito).
-  const criteria = JSON.stringify([filter, appliedSearch.trim(), pageSize]);
+  const filtersKey = JSON.stringify([filter, appliedSearch.trim()]);
+  const criteria = JSON.stringify([filtersKey, pageSize]);
   const [pagedCriteria, setPagedCriteria] = useState(criteria);
   if (pagedCriteria !== criteria) {
     setPagedCriteria(criteria);
@@ -69,7 +71,8 @@ export function usePagedList<T, F>({
   }
 
   const offset = (page - 1) * pageSize;
-  const key = JSON.stringify([criteria, offset, reloads, version ?? null]);
+  const sourceKey = JSON.stringify([filtersKey, reloads, version ?? null]);
+  const key = JSON.stringify([sourceKey, offset, pageSize]);
   const request = useEffectEvent(() =>
     fetchPage({
       filter,
@@ -83,12 +86,13 @@ export function usePagedList<T, F>({
     let current = true;
     request().then(
       (result) => {
-        if (current) setSettled({ key, page: result });
+        if (current) setSettled({ key, sourceKey, page: result });
       },
       (cause: unknown) => {
         if (current)
           setSettled({
             key,
+            sourceKey,
             error:
               cause instanceof Error
                 ? cause.message
@@ -100,24 +104,31 @@ export function usePagedList<T, F>({
     return () => {
       current = false;
     };
-  }, [key]);
+  }, [key, sourceKey]);
 
   const result = settled?.page;
-  const loading = settled?.key !== key;
-  const error = !loading ? (settled?.error ?? "") : "";
+  const pending = settled?.key !== key;
+  // Ao navegar na mesma lista, as linhas e os controles mudam juntos quando a resposta chega.
+  // Uma busca, filtro ou recarga continua usando o estado de carregamento da tela.
+  const previousPage =
+    pending && settled?.sourceKey === sourceKey ? result : undefined;
+  const loading = pending && !previousPage;
+  const error = !pending ? (settled?.error ?? "") : "";
   const total = result?.total ?? 0;
-  const pageCount = pageCountOf(total, pageSize);
+  const visibleSize = previousPage?.limit ?? pageSize;
+  const visibleOffset = previousPage?.offset ?? offset;
+  const pageCount = pageCountOf(total, visibleSize);
 
   // A página pedida ficou além do fim (ex.: itens removidos): vai para a última.
-  if (!loading && result && total > 0 && page > pageCount) setPage(pageCount);
+  if (!pending && result && total > 0 && page > pageCount) setPage(pageCount);
 
   return {
     items: result?.items ?? [],
     total,
-    page,
+    page: Math.floor(visibleOffset / visibleSize) + 1,
     pageCount,
-    pageSize,
-    offset,
+    pageSize: visibleSize,
+    offset: visibleOffset,
     setPage(nextPage: number, nextSize?: number) {
       if (nextSize !== undefined) setPageSize(nextSize);
       setPage(nextPage);

@@ -62,10 +62,45 @@ describe("usePagedList (PG1)", () => {
     });
 
     act(() => result.current.setPage(2));
-    await waitFor(() => expect(result.current.loading).toBe(false));
+    await waitFor(() => expect(result.current.page).toBe(2));
     expect(queries.at(-1)?.offset).toBe(25);
     expect(result.current.items).toEqual([25, 26, 27, 28, 29]);
     expect(result.current.page).toBe(2);
+  });
+
+  it("mantém a página atual e o menu até chegarem os itens do novo tamanho", async () => {
+    const next = deferred<ListPage<number>>();
+    const { fetchPage } = server();
+    const { result } = renderHook(() =>
+      usePagedList({ fetchPage, filter: { status: "all" } as Filter }),
+    );
+    await waitFor(() => expect(result.current.items).toHaveLength(25));
+    act(() => result.current.setPage(2));
+    await waitFor(() => expect(result.current.page).toBe(2));
+    fetchPage.mockImplementationOnce(() => next.promise);
+    act(() => result.current.setPage(1, 10));
+    expect(result.current).toMatchObject({
+      loading: false,
+      page: 2,
+      offset: 25,
+      pageSize: 25,
+    });
+    expect(result.current.items).toHaveLength(5);
+    await act(async () =>
+      next.resolve({
+        items: numbers.slice(0, 10),
+        total: 30,
+        offset: 0,
+        limit: 10,
+      }),
+    );
+    expect(result.current).toMatchObject({
+      page: 1,
+      offset: 0,
+      pageSize: 10,
+      pageCount: 3,
+    });
+    expect(result.current.items).toHaveLength(10);
   });
 
   it("mudar o filtro volta à página 1 e muda o total", async () => {

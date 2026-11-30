@@ -481,129 +481,134 @@ export function PatientsPage() {
             </button>
           </div>
         ) : (
-          <div className="patient-table">
-            <div className="table-row table-head">
-              <span>Cliente</span>
-              <span>Contato</span>
-              <span>Etiquetas</span>
-              <span>Situação</span>
-              <span className="table-actions-head">Ações</span>
-            </div>
-            {list.items.map((patient) => (
-              <div
-                className="table-row patient-row"
-                key={patient.id}
-                role="button"
-                tabIndex={0}
-                aria-label={`Abrir ficha de ${patient.fullName}`}
-                // A linha abre a ficha (U13); editar fica no botão da coluna Ações.
-                onClick={(event) => {
-                  if (!(event.target as HTMLElement).closest("a, button"))
-                    void navigate(`/clientes/${patient.id}`);
-                }}
-                onKeyDown={(event) => {
-                  if (
-                    event.target === event.currentTarget &&
-                    (event.key === "Enter" || event.key === " ")
-                  ) {
-                    event.preventDefault();
-                    void navigate(`/clientes/${patient.id}`);
-                  }
-                }}
-              >
-                <div className="patient-identity">
-                  <span className="avatar patient-avatar">
-                    {initials(patient.fullName)}
+          <>
+            <div className="patient-table">
+              <div className="table-row table-head">
+                <span>Cliente</span>
+                <span>Contato</span>
+                <span>Etiquetas</span>
+                <span>Situação</span>
+                <span className="table-actions-head">Ações</span>
+              </div>
+              {list.items.map((patient) => (
+                <div
+                  className="table-row patient-row"
+                  key={patient.id}
+                  role="button"
+                  tabIndex={0}
+                  aria-label={`Abrir ficha de ${patient.fullName}`}
+                  // A linha abre a ficha (U13); editar fica no botão da coluna Ações.
+                  onClick={(event) => {
+                    if (!(event.target as HTMLElement).closest("a, button"))
+                      void navigate(`/clientes/${patient.id}`);
+                  }}
+                  onKeyDown={(event) => {
+                    if (
+                      event.target === event.currentTarget &&
+                      (event.key === "Enter" || event.key === " ")
+                    ) {
+                      event.preventDefault();
+                      void navigate(`/clientes/${patient.id}`);
+                    }
+                  }}
+                >
+                  <div className="patient-identity">
+                    <span className="avatar patient-avatar">
+                      {initials(patient.fullName)}
+                    </span>
+                    <div>
+                      <strong>{patient.fullName}</strong>
+                      <small>
+                        {patient.nickname
+                          ? `${patient.recordNumber} · "${patient.nickname}"`
+                          : patient.recordNumber}
+                      </small>
+                    </div>
+                  </div>
+                  <div className="contact-cell">
+                    <span>{formatPhone(patient.phone)}</span>
+                    {patient.whatsapp && patient.whatsapp !== patient.phone && (
+                      <small>WhatsApp {formatPhone(patient.whatsapp)}</small>
+                    )}
+                    <small>{patient.email || "E-mail não informado"}</small>
+                  </div>
+                  <div className="tags-cell">
+                    {filters.withoutGroup && (
+                      <>
+                        <span className="status-pill paused">Sem turma</span>
+                        {canEnroll && (
+                          <Link
+                            className="secondary-button button-sm"
+                            to={`/turmas?matricular=${patient.id}`}
+                            aria-label={`Matricular ${patient.fullName} em uma turma`}
+                            onClick={(event) => event.stopPropagation()}
+                          >
+                            <UserPlus size={14} aria-hidden="true" />
+                            Matricular
+                          </Link>
+                        )}
+                      </>
+                    )}
+                    {patient.tags.length ? (
+                      <>
+                        {patient.tags.slice(0, 2).map((tag) => (
+                          <PatientTagBadge
+                            key={tag}
+                            name={tagLabel(tag)}
+                            color={tagColor(tag)}
+                          />
+                        ))}
+                        {patient.tags.length > 2 && (
+                          <span
+                            className="tag-more"
+                            title={patient.tags
+                              .slice(2)
+                              .map(tagLabel)
+                              .join(", ")}
+                            aria-label={`Mais ${patient.tags.length - 2} ${patient.tags.length - 2 === 1 ? "etiqueta" : "etiquetas"}: ${patient.tags.slice(2).map(tagLabel).join(", ")}`}
+                          >
+                            +{patient.tags.length - 2}
+                          </span>
+                        )}
+                      </>
+                    ) : (
+                      <small>Sem etiquetas</small>
+                    )}
+                  </div>
+                  <span
+                    className={`active-label ${patient.status === "inactive" ? "inactive" : ""}`}
+                  >
+                    <i />
+                    {patient.status === "inactive" ? "Inativo" : "Ativo"}
                   </span>
-                  <div>
-                    <strong>{patient.fullName}</strong>
-                    <small>
-                      {patient.nickname
-                        ? `${patient.recordNumber} · "${patient.nickname}"`
-                        : patient.recordNumber}
-                    </small>
+                  <div className="table-actions">
+                    <button
+                      type="button"
+                      className="secondary-button button-sm"
+                      aria-label={`${canUpdate ? "Editar" : "Ver"} ${patient.fullName}`}
+                      onClick={() => setEditingPatient(patient)}
+                    >
+                      {canUpdate ? (
+                        <Pencil size={14} aria-hidden="true" />
+                      ) : (
+                        <Eye size={14} aria-hidden="true" />
+                      )}
+                      {canUpdate ? "Editar" : "Ver"}
+                    </button>
                   </div>
                 </div>
-                <div className="contact-cell">
-                  <span>{formatPhone(patient.phone)}</span>
-                  {patient.whatsapp && patient.whatsapp !== patient.phone && (
-                    <small>WhatsApp {formatPhone(patient.whatsapp)}</small>
-                  )}
-                  <small>{patient.email || "E-mail não informado"}</small>
-                </div>
-                <div className="tags-cell">
-                  {filters.withoutGroup && (
-                    <>
-                      <span className="status-pill paused">Sem turma</span>
-                      {canEnroll && (
-                        <Link
-                          className="secondary-button button-sm"
-                          to={`/turmas?matricular=${patient.id}`}
-                          aria-label={`Matricular ${patient.fullName} em uma turma`}
-                          onClick={(event) => event.stopPropagation()}
-                        >
-                          <UserPlus size={14} aria-hidden="true" />
-                          Matricular
-                        </Link>
-                      )}
-                    </>
-                  )}
-                  {patient.tags.length ? (
-                    <>
-                      {patient.tags.slice(0, 2).map((tag) => (
-                        <PatientTagBadge
-                          key={tag}
-                          name={tagLabel(tag)}
-                          color={tagColor(tag)}
-                        />
-                      ))}
-                      {patient.tags.length > 2 && (
-                        <span
-                          className="tag-more"
-                          title={patient.tags.slice(2).map(tagLabel).join(", ")}
-                          aria-label={`Mais ${patient.tags.length - 2} ${patient.tags.length - 2 === 1 ? "etiqueta" : "etiquetas"}: ${patient.tags.slice(2).map(tagLabel).join(", ")}`}
-                        >
-                          +{patient.tags.length - 2}
-                        </span>
-                      )}
-                    </>
-                  ) : (
-                    <small>Sem etiquetas</small>
-                  )}
-                </div>
-                <span
-                  className={`active-label ${patient.status === "inactive" ? "inactive" : ""}`}
-                >
-                  <i />
-                  {patient.status === "inactive" ? "Inativo" : "Ativo"}
-                </span>
-                <div className="table-actions">
-                  <button
-                    type="button"
-                    className="secondary-button button-sm"
-                    aria-label={`${canUpdate ? "Editar" : "Ver"} ${patient.fullName}`}
-                    onClick={() => setEditingPatient(patient)}
-                  >
-                    {canUpdate ? (
-                      <Pencil size={14} aria-hidden="true" />
-                    ) : (
-                      <Eye size={14} aria-hidden="true" />
-                    )}
-                    {canUpdate ? "Editar" : "Ver"}
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+            <ListPagination
+              page={list.page}
+              pageSize={list.pageSize}
+              total={list.total}
+              onPageChange={list.setPage}
+              label="Paginação de clientes"
+              itemLabel={["cliente", "clientes"]}
+            />
+          </>
         )}
-        <ListPagination
-          page={list.page}
-          pageSize={list.pageSize}
-          total={list.total}
-          onPageChange={list.setPage}
-          label="Paginação de clientes"
-          itemLabel={["cliente", "clientes"]}
-        />
       </section>
       {(modalOpen || editingPatient) && (
         <PatientModal
