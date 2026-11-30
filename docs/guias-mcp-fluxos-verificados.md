@@ -371,7 +371,7 @@ O seletor aparece quando sua conta tem acesso a pelo menos duas filiais ativas. 
 
 **Fontes:**
 - [Seletor e condições de exibição](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/app/BranchSelector.tsx)
-- [Escolha da filial de gravação no modo consolidado](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/api/src/infrastructure/route-context.ts)
+- [Escolha da filial de gravação no modo consolidado](https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/apps/api/src/infrastructure/route-context.ts)
 - [Atualização da tela na troca de filial](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/app/Shell.tsx)
 
 ## AC05 · Abrir a tela de origem de uma notificação
@@ -551,7 +551,7 @@ O formulário da Agenda permanece aberto com o novo cliente selecionado.
 4. Ajuste **Serviço**, **Sala** ou **Observação**, conforme o que o formulário permite.
 5. Clique em **Salvar alterações**.
 
-Abra os detalhes para conferir o que ficou salvo. Para mudar data, horário ou profissional, use **Remarcar atendimento**. Se o aviso disser que só atendimentos agendados ou confirmados podem ser editados, recarregue a Agenda e confira a situação atual.
+Abra os detalhes para conferir o que ficou salvo. Para mudar data, horário ou profissional, use **Remarcar atendimento**. Se o cartão aparecer como **Finalizado**, a edição fica indisponível. Se receber um aviso dizendo que só atendimentos agendados ou confirmados podem ser editados, recarregue a Agenda e confira a situação atual antes de tentar novamente.
 
 **Perguntas:** Como editar um atendimento? | Como alterar a observação de um atendimento? | Como mudar o serviço ou a sala de um atendimento? | Por que não consigo editar um cartão agendado?
 
@@ -1298,10 +1298,10 @@ A mudança pode ser conferida ao reabrir aquele encontro. O seletor mostra os pr
 ## GR13 · Trocar um aluno de turma
 
 1. Abra [**Turmas**](https://crm.organizastudios.com/turmas), confira o horário da turma de destino e clique em **Matricular cliente**.
-2. Em **Nova matrícula**, selecione a turma de destino. Se aparecer **turma cheia (lista de espera)** ou **Colocar na lista de espera**, mantenha a matrícula atual. Confirme com o aluno se deseja entrar na espera ou escolher outra turma.
+2. Em **Nova matrícula**, selecione a turma de destino. Se aparecer **turma cheia (lista de espera)** ou **Colocar na lista de espera**, mantenha a matrícula atual. Confirme com o aluno se deseja entrar na espera ou escolher outra turma. Para sair sem entrar na fila, clique em **Fechar** e, se abrir **Descartar alterações?**, clique em **Descartar**.
 3. Havendo vaga, selecione o cadastro correto em **Cliente**, confira **Início da matrícula** e clique em **Matricular**.
 4. Na turma de destino, clique em **Abrir turma** e confirme que o aluno aparece como **Matriculado**. Se ficar em espera ou a matrícula falhar, preserve a vaga de origem.
-5. Só depois dessa confirmação, abra a turma de origem. O cancelamento encerra a matrícula hoje. Se a troca estiver marcada para uma data futura e o aluno ainda precisar frequentar a turma atual, deixe o cancelamento para a data combinada. Em **Participantes**, localize o aluno, clique em **Cancelar matrícula**, confira o nome e confirme. Se o cancelamento falhar, confira a situação nas duas turmas antes de repetir a operação.
+5. Só depois dessa confirmação, abra a turma de origem. O cancelamento encerra a matrícula hoje. Se a troca estiver marcada para uma data futura e o aluno ainda precisar frequentar a turma atual, deixe o cancelamento para a data combinada. Em **Participantes**, localize o aluno, clique em **Cancelar matrícula**, confira o nome e confirme. Confira o aviso de cancelamento e que o nome saiu da lista de participantes da turma de origem. Se o cancelamento falhar, confira a situação nas duas turmas antes de repetir a operação.
 
 **Perguntas:** Como trocar um aluno de turma? | Como mudar o cliente para outra turma? | Como transferir um aluno para outra turma? | Como passar o aluno de uma turma para outra? | A aluna quer ir da turma de segunda para a de quarta, como passo ela de uma turma para outra? | Como mudar de turma sem perder a vaga atual se a outra já lotou?
 
@@ -3282,15 +3282,17 @@ Use o mesmo período para comparar as abas. Em **Vendas**, use **Exportar Excel 
 1. Abra [**Relatórios**](https://crm.organizastudios.com/relatorios).
 2. Confira a filial selecionada.
 3. Em **Período de análise**, escolha um intervalo de até 31 dias.
-4. Em **Visão geral**, abra **Indicadores**.
-5. Clique em **Baixar backup (Excel)**.
-6. Abra a planilha e confira as abas **Turmas**, **Calendário** e **Lista de espera**.
+4. Se alterou as datas **De** e **Até** manualmente, clique em **Atualizar** para aplicar o período.
+5. Em **Visão geral**, abra **Indicadores**.
+6. Clique em **Baixar backup (Excel)**.
+7. Abra a planilha e confira as abas **Turmas**, **Calendário** e **Lista de espera**.
 
-O botão depende da permissão de exportar relatórios gerenciais. Se ele estiver desativado, confira a duração do período. Valores financeiros exigem acesso ao Financeiro. O calendário calcula os horários livres a partir do expediente cadastrado, descontando atendimentos, aulas e bloqueios. Feriados e profissionais sem expediente aparecem sem horários livres.
+O botão depende da permissão de exportar relatórios gerenciais. Se ele estiver desativado, confira o último período aplicado e clique em **Atualizar** após corrigir as datas. Valores financeiros exigem acesso ao Financeiro. O calendário calcula os horários livres a partir do expediente cadastrado, descontando atendimentos, aulas e bloqueios. Feriados e profissionais sem expediente aparecem sem horários livres.
 
 **Perguntas:** Como baixar o backup do painel em Excel? | Como baixar o backup do dashboard em Excel? | Onde exporto a planilha com turmas, horários livres e lista de espera? | Como consultar os horários livres das profissionais numa planilha?
 
 **Fontes:**
+- [Datas manuais e botão Atualizar](https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/apps/web/src/features/reports/ReportsPage.tsx)
 - [Aba Indicadores, limite de datas e botão de backup](https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/reports/ReportsDetails.tsx)
 - [Teste de download e de período maior que 31 dias](https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/reports/dashboard-backup.integration.test.tsx)
 - [Escopo de filial, acesso financeiro e conteúdo do Excel](https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/api/src/modules/reports/dashboard-backup.integration.test.ts)
@@ -3308,7 +3310,7 @@ Confira se os registros correspondem à área, à atividade, à pessoa ou ao per
 **Perguntas:** Como pesquisar no histórico de alterações? | Como filtrar o histórico por responsável? | Como ver só as alterações da Agenda no Histórico?
 
 **Fontes:**
-- [Campos, filtros e resultados do Histórico](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/history/HistoryPage.tsx)
+- [Campos, filtros e resultados do Histórico](https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/apps/web/src/features/history/HistoryPage.tsx)
 
 ## HI02 · Abrir os detalhes de uma alteração no Histórico
 
@@ -3317,13 +3319,13 @@ Confira se os registros correspondem à área, à atividade, à pessoa ou ao per
 3. Na alteração escolhida, clique em **Ver detalhes**.
 4. Leia a aba **Resumo**. Abra **Detalhes técnicos** para consultar os campos que o sistema registrou.
 
-Em **Resumo**, confira **O que aconteceu**, a **Área**, **Quem realizou** e **Quando**.
+Em **Resumo**, confira **O que aconteceu**, a **Área**, **Quem realizou** e **Quando**. Se aparecer **Tipo de registro**, confira a classificação. Em **Registros desta ação**, quando a seção aparecer, veja os outros registros gravados pela mesma ação.
 
 **Perguntas:** Como abrir os detalhes de uma alteração? | Onde vejo quem fez uma alteração no histórico? | Como ler os detalhes técnicos de uma alteração?
 
 **Fontes:**
-- [Botão Ver detalhes no Histórico](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/history/HistoryPage.tsx)
-- [Abas e campos da alteração](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/history/HistoryDetailsModal.tsx)
+- [Botão Ver detalhes no Histórico](https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/apps/web/src/features/history/HistoryPage.tsx)
+- [Abas e campos da alteração](https://github.com/Bren0-lz/crm-studios/blob/9b90c03a3cb51a07153521c66ba39cfdcc8c6734/apps/web/src/features/history/HistoryDetailsModal.tsx)
 
 ## CF01 · Navegar em Configurações e salvar ou descartar alterações
 

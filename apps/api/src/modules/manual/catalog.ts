@@ -1,4 +1,9 @@
 import type { data as material } from "./material.js";
+import {
+  recognizeTask,
+  separateConstraints,
+  type Clarification,
+} from "./query-intent.js";
 
 type Chapter = (typeof material.capitulos)[number];
 
@@ -255,14 +260,13 @@ function clarificationKey(text: string) {
   return /\bnao\b/.test(normalize(text)) ? `nao ${key}` : key;
 }
 
-const clarificationKeys = new Map<
-  string,
-  { question: string; ids: string[] }
->();
+const clarificationKeys = new Map<string, Clarification>();
 for (const [examples, question, ids] of [
   [
     [
       "mandar link para assinatura",
+      "mandar link para a pessoa assinar",
+      "mandar link para o cliente assinar",
       "enviar link para assinar",
       "compartilhar link de assinatura",
     ],
@@ -373,6 +377,9 @@ export function createManualCatalog(
     return {
       chapter,
       title: new Set(tokens(chapter.titulo)),
+      positiveTitle: new Set(
+        tokens(separateConstraints(normalize(chapter.titulo)).task),
+      ),
       // Verbos no infinitivo do título: "baixa" e "paga" não contam como ação.
       titleVerbs: new Set(
         words(chapter.titulo)
@@ -502,22 +509,32 @@ export function createManualCatalog(
       (entry) =>
         entry.chapter.id.toLowerCase() === consulta.trim().toLowerCase(),
     );
-    const words = tokens(consulta);
+    const { task, excluded } = separateConstraints(normalize(consulta));
+    const allows = (entry: (typeof index)[number]) =>
+      [...excluded].every((verb) => !entry.positiveTitle.has(verb));
+    const intent = byId ? {} : recognizeTask(task);
+    const direct =
+      byId ??
+      index.find((entry) => entry.chapter.id === intent.guide && allows(entry));
+    const words = tokens(task);
     // Pergunta igual a uma cadastrada (sem sinônimos) vai para o topo.
-    const key = queryKey(literal(consulta));
-    const clarification = byId
+    const key = queryKey(literal(task));
+    const clarification = direct
       ? undefined
-      : clarificationKeys.get(clarificationKey(consulta));
+      : (intent.clarification ?? clarificationKeys.get(clarificationKey(task)));
     const exact = phrase(consulta);
-    const ranked = byId
-      ? [{ entry: byId, score: 1, coverage: 1, fits: true }]
+    const ranked = direct
+      ? [{ entry: direct, score: 1, coverage: 1, fits: true }]
       : clarification
         ? clarification.ids.flatMap((id) => {
-            const entry = index.find((item) => item.chapter.id === id);
+            const entry = index.find(
+              (item) => item.chapter.id === id && allows(item),
+            );
             return entry ? [{ entry, score: 0, coverage: 0, fits: false }] : [];
           })
-        : words.length
+        : words.length && !intent.unavailable && !intent.guide
           ? rank(words)
+              .filter((item) => allows(item.entry))
               .map((item) =>
                 item.entry.phrases.has(exact)
                   ? {
@@ -575,10 +592,12 @@ export function createManualCatalog(
       : candidates.length
         ? "so_guias_parciais"
         : "nenhum_guia";
-    const termosDesconhecidos = byId ? [] : unknownWords(consulta);
+    const termosDesconhecidos =
+      direct || clarification || intent.unavailable ? [] : unknownWords(task);
     // Além das ambiguidades conhecidas, confirme quando houver guias fortes em áreas distintas.
-    const motivo =
-      status === "nenhum_guia"
+    const motivo = intent.unavailable
+      ? undefined
+      : status === "nenhum_guia"
         ? ("nenhum_guia" as const)
         : clarification
           ? ("varias_interpretacoes" as const)
@@ -603,13 +622,14 @@ export function createManualCatalog(
       status,
       revisao: revision(),
       orientacao:
-        motivo === "varias_interpretacoes"
-          ? "A consulta tem mais de uma interpretação no CRM. Antes de dar os passos, pergunte à pessoa qual delas ela quis dizer, usando as opções de confirmacao."
+        intent.unavailable ??
+        (motivo === "varias_interpretacoes"
+          ? "Antes de dar os passos, use confirmacao.pergunta se estiver preenchida. Caso contrário, use as opções de confirmacao para perguntar qual tarefa a pessoa quer."
           : status === "guias_relacionados"
             ? "Leia com ler_guias os guias pertinentes (os de aderência alta e os relacionados que completem a resposta) e adapte os passos à pergunta."
             : status === "so_guias_parciais"
-              ? "Nenhum guia trata exatamente desta tarefa. Reformule os termos desconhecidos com o vocabulário do CRM e busque de novo. Se ainda assim só houver parciais, não suponha em silêncio: pergunte à pessoa se ela quis dizer uma das opções de confirmacao; se nenhuma servir, diga claramente que os guias não cobrem o assunto."
-              : "Os guias não têm nada sobre esta consulta. Reformule os termos desconhecidos com o vocabulário do CRM (visao_geral_crm) e busque de novo; se continuar sem resultado, pergunte à pessoa o que ela quer fazer ou diga claramente que o manual não cobre o assunto, sem inventar passos.",
+              ? "O manual não cobre a tarefa inteira. Reformule a busca uma vez com o vocabulário do CRM, preservando as condições do pedido. Se só houver evidência parcial, pergunte apenas o que muda o procedimento ou explique a parte que os guias cobrem."
+              : "Os guias não têm nada sobre esta consulta. Reformule a busca uma vez preservando as condições do pedido. Se continuar sem resultado, esclareça apenas uma dúvida relevante ou diga que o manual não cobre a tarefa."),
       entendimento: { termosDesconhecidos },
       confirmacao: motivo
         ? {
@@ -669,5 +689,5 @@ export function createManualCatalog(
     return counts;
   }
 
-  return { listGuides, searchGuides, readGuides, guideCountByArea };
+  return { listGuides, searchGuides, readGuides, guideCountByArea, revision };
 }
