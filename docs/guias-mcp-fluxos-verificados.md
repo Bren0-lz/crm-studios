@@ -68,7 +68,7 @@ Os dados do cliente disponíveis na janela dependem das permissões da sua conta
 
 **Fontes:**
 - [Cartão do atendimento na Agenda](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/agenda/AgendaCard.tsx)
-- [Detalhes do atendimento e dados do cliente](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/agenda/AppointmentDetailsModal.tsx)
+- [Detalhes do atendimento e dados do cliente](https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/agenda/AppointmentDetailsModal.tsx)
 
 ## AG07 · Remarcar um atendimento
 
@@ -86,7 +86,7 @@ Esse caminho vale quando o botão **Remarcar atendimento** estiver disponível n
 
 **Fontes:**
 - [Cartão que abre os detalhes na Agenda](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/agenda/AgendaCard.tsx)
-- [Ação Remarcar atendimento](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/agenda/AppointmentDetailsModal.tsx)
+- [Ação Remarcar atendimento](https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/agenda/AppointmentDetailsModal.tsx)
 - [Formulário de reagendamento](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/agenda/AppointmentRescheduleModal.tsx)
 - [Teste da preservação do atendimento na remarcação](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/e2e/agenda.spec.ts)
 
@@ -551,13 +551,13 @@ O formulário da Agenda permanece aberto com o novo cliente selecionado.
 4. Ajuste **Serviço**, **Sala** ou **Observação**, conforme o que o formulário permite.
 5. Clique em **Salvar alterações**.
 
-Abra os detalhes para conferir o que ficou salvo. Para mudar data, horário ou profissional, use **Remarcar atendimento**. Se o cartão aparecer como **Finalizado**, a edição fica indisponível. Se receber um aviso dizendo que só atendimentos agendados ou confirmados podem ser editados, recarregue a Agenda e confira a situação atual antes de tentar novamente.
+Abra os detalhes para conferir o que ficou salvo. Para mudar data, horário ou profissional, use **Remarcar atendimento**. Se o atendimento tiver sido finalizado com a Agenda aberta, ao abrir a edição ou tentar salvar o CRM volta aos detalhes, mostra **Finalizado** e retira a opção **Editar**. A observação já registrada permanece como estava.
 
 **Perguntas:** Como editar um atendimento? | Como alterar a observação de um atendimento? | Como mudar o serviço ou a sala de um atendimento? | Por que não consigo editar um cartão agendado?
 
 **Fontes:**
-- [Ação de edição em Detalhes do atendimento](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/agenda/AppointmentDetailsModal.tsx)
-- [Campos, confirmação e validação da edição](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/agenda/AppointmentEditModal.tsx)
+- [Ação de edição em Detalhes do atendimento](https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/agenda/AppointmentDetailsModal.tsx)
+- [Campos, confirmação e validação da edição](https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/agenda/AppointmentEditModal.tsx)
 
 ## AG09 · Confirmar presença em um atendimento
 
@@ -571,7 +571,7 @@ O cartão passa a mostrar **Confirmado**. Se precisar conferir, abra os detalhes
 **Perguntas:** Como confirmar a presença de um cliente? | Como marcar o atendimento como confirmado? | Onde confirmo a sessão na Agenda?
 
 **Fontes:**
-- [Ação Confirmar presença e condições](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/agenda/AppointmentDetailsModal.tsx)
+- [Ação Confirmar presença e condições](https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/agenda/AppointmentDetailsModal.tsx)
 
 ## AG10 · Registrar falta em um atendimento
 
@@ -586,7 +586,7 @@ O atendimento passa para **Não compareceu**. A tela informa que a falta não co
 **Perguntas:** Como registrar falta na agenda? | Como marcar que o cliente não compareceu? | Onde marco falta em um atendimento? | Como anoto no horário que a aluna deu bolo?
 
 **Fontes:**
-- [Ação e confirmação da ausência](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/agenda/AppointmentDetailsModal.tsx)
+- [Ação e confirmação da ausência](https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/agenda/AppointmentDetailsModal.tsx)
 
 ## AG11 · Finalizar um atendimento individual
 
@@ -599,7 +599,7 @@ O cartão passa a indicar **Finalizado**. Se a ação estiver desativada, confir
 **Perguntas:** Como finalizar atendimento individual? | Onde marco um atendimento como realizado? | Terminei a sessão. Onde encerro o atendimento?
 
 **Fontes:**
-- [Detalhes e ação de finalizar](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/agenda/AppointmentDetailsModal.tsx)
+- [Detalhes e ação de finalizar](https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/agenda/AppointmentDetailsModal.tsx)
 
 ## AG12 · Agendar reposição a partir de uma falta
 
@@ -613,7 +613,7 @@ O atendimento original continua com a falta registrada. Cada falta pode ter uma 
 **Perguntas:** Como remarcar uma falta na agenda? | Onde agendo reposição para uma falta individual?
 
 **Fontes:**
-- [Detalhes e ações do atendimento](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/agenda/AppointmentDetailsModal.tsx)
+- [Detalhes e ações do atendimento](https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/agenda/AppointmentDetailsModal.tsx)
 - [Formulário de reagendamento](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/agenda/AppointmentRescheduleModal.tsx)
 
 ## AG13 · Bloquear um horário de um profissional ou de uma sala
@@ -804,7 +804,7 @@ O CRM fecha a pesquisa depois de registrar a avaliação para aquele cliente e a
 **Perguntas:** Como registrar satisfação em um atendimento? | Onde lanço a nota de NPS da sessão?
 
 **Fontes:**
-- [Entrada nos detalhes](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/agenda/AppointmentDetailsModal.tsx)
+- [Entrada nos detalhes](https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/agenda/AppointmentDetailsModal.tsx)
 - [Nota, comentário e salvamento](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/agenda/SatisfactionSurveyModal.tsx)
 
 ## AG25 · Conferir feriados e compromissos de um dia na Agenda
@@ -3791,7 +3791,7 @@ O CRM pode recusar o envio de um plano com atendimento futuro vinculado. Leia o 
 **Perguntas:** Como mandar um atendimento para a lixeira? | Como enviar um lead para a lixeira? | Onde excluo um plano de cliente para a lixeira?
 
 **Fontes:**
-- [Ação Excluir nos detalhes do atendimento](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/agenda/AppointmentDetailsModal.tsx)
+- [Ação Excluir nos detalhes do atendimento](https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/agenda/AppointmentDetailsModal.tsx)
 - [Ação Excluir nos detalhes do lead](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/commercial/LeadDetailsModal.tsx)
 - [Ação Excluir no cartão do plano](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/plans/PlansPage.tsx)
 - [Confirmação do envio](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/trash/SendToTrashModal.tsx)
