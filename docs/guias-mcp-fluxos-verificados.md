@@ -6,6 +6,8 @@ Os percursos abaixo foram exercitados na interface de `crm.organizastudios.com` 
 
 As rodadas seguintes acrescentaram percursos executados no site com registros fictícios e testes locais para etapas que dependiam de cadastros antigos ou de um bot. Consulte o [relatório de validação](relatorio-validacao-mcp-2026-11-24.md) para ver as falhas observadas e o que foi confirmado em cada ambiente.
 
+Em 30/11/2026, o catálogo foi revisado contra a [main em `447edddb`](https://github.com/Bren0-lz/crm-studios/commit/447edddbfb3177abf05704238e8c38dcb60bdfbd). Cada fonte aponta para a revisão em que o trecho citado foi conferido.
+
 ## AC01 · Entrar no CRM
 
 1. Abra o [CRM Organiza Studios](https://crm.organizastudios.com/).
@@ -18,7 +20,7 @@ Deu certo quando a tela de entrada dá lugar ao painel do CRM. Se o CRM já abri
 **Perguntas:** Como entrar no CRM? | Como faço login? | Como acessar o sistema? | Onde entro no Organiza Studios? | Como faço para entrar no sistema?
 
 **Fontes:**
-- [Tela de entrada](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/auth/LoginPage.tsx)
+- [Tela de entrada](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/auth/LoginPage.tsx)
 
 ## AC03 · Abrir o menu no celular e encontrar uma tela
 
@@ -27,12 +29,12 @@ Deu certo quando a tela de entrada dá lugar ao painel do CRM. Se o CRM já abri
 3. Toque no nome da tela que você quer abrir. Por exemplo, toque em **Clientes** para abrir a lista de clientes.
 4. Confira o título da tela que abriu.
 
-Se não encontrar um nome, confirme com o administrador se sua conta tem acesso ao módulo e qual nome ele usa no menu da clínica.
+Se não encontrar um nome, confirme com o administrador se sua conta tem acesso ao módulo e qual nome ele usa no menu do estúdio.
 
 **Perguntas:** Como abrir o menu no celular? | Onde fica o menu no celular? | Como achar os módulos do CRM no celular? | Como encontrar o menu lateral? | O menu sumiu no celular?
 
 **Fontes:**
-- [Menu lateral e botão Abrir menu](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/app/Shell.tsx)
+- [Menu lateral e botão Abrir menu](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/app/Shell.tsx)
 
 ## AG02 · Agendar um atendimento individual
 
@@ -95,12 +97,12 @@ Esse caminho vale quando o botão **Remarcar atendimento** estiver disponível n
 3. Clique em **Buscar**.
 4. Confira o nome do cliente no resultado.
 
-Se a lista estiver vazia, tente outro dado no mesmo campo. Se houver filtros ativos, abra **Filtros** e confira se a situação ou a etiqueta escolhida pode estar deixando o cadastro de fora.
+Se houver mais de uma página, use **Anterior** e **Próxima** no fim da lista. Se a lista estiver vazia, tente outro dado no mesmo campo. Se houver filtros ativos, abra **Filtros** e confira se a situação ou a etiqueta escolhida pode estar deixando o cadastro de fora.
 
 **Perguntas:** Como localizar um cliente? | Como buscar um cliente cadastrado? | Como encontrar uma aluna sem mexer em nada? | Onde busco um cliente pelo CPF? | Como pesquisar um cliente pelo telefone? | Como localizar uma aluna sem mexer em nada? | Como encontro o cadastro de um aluno? | Cadastrei uma aluna mas esqueci o sobrenome, onde acho a ficha dela?
 
 **Fontes:**
-- [Busca e filtros de Clientes](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/patients/PatientsPage.tsx)
+- [Busca e filtros de Clientes](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/patients/PatientsPage.tsx)
 
 ## CL04 · Abrir a ficha de um cliente
 
@@ -109,13 +111,14 @@ Se a lista estiver vazia, tente outro dado no mesmo campo. Se houver filtros ati
 3. Clique no nome do cliente na lista.
 4. Na ficha, escolha a aba que contém a informação. A conta pode ter acesso a **Agenda**, **Planos**, **Financeiro**, **Contratos**, **Prontuário** ou **Histórico**.
 
-O nome do cliente aparece no topo da ficha. As abas disponíveis dependem das permissões da sua conta.
+O nome do cliente aparece no topo da ficha. As abas disponíveis dependem das permissões da sua conta. Os dados da ficha acompanham o cliente escolhido. A filial selecionada limita as listas dos módulos, mas você pode consultar na ficha os registros desse cliente de outras filiais, conforme seu acesso.
 
 **Perguntas:** Como abro a ficha do cliente? | Como abrir o perfil de um cliente? | Onde fica a ficha de um aluno? | Como ver as abas da ficha do cliente? | Como abrir ficha cliente?
 
 **Fontes:**
-- [Entrada da ficha na lista de Clientes](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/patients/PatientsPage.tsx)
-- [Abas da ficha](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/patients/PatientRecordTabs.tsx)
+- [Entrada da ficha na lista de Clientes](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/patients/PatientsPage.tsx)
+- [Abas da ficha](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/patients/PatientRecordTabs.tsx)
+- [Teste da ficha e dos dados de um cliente](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/e2e/client-workspace.spec.ts)
 
 ## CL05 · Editar o cadastro de um cliente
 
@@ -130,7 +133,7 @@ Se o formulário apontar campos obrigatórios, complete os campos indicados ante
 **Perguntas:** Como editar um cliente? | Como mudar dados do cadastro do cliente? | Como trocar o apelido de um aluno? | Como corrigir os dados de um cliente? | Como alterar o telefone do cliente? | Como editar um cadastro existente?
 
 **Fontes:**
-- [Ação de edição na lista de Clientes](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/patients/PatientsPage.tsx)
+- [Ação de edição na lista de Clientes](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/patients/PatientsPage.tsx)
 - [Ação de edição na ficha](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/patients/PatientDetailPage.tsx)
 - [Formulário de edição e salvamento](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/patients/PatientModal.tsx)
 
@@ -147,20 +150,21 @@ Para reativar, abra a ficha do cliente inativo e clique em **Reativar cliente**.
 
 **Fontes:**
 - [Ações e resultado da mudança de situação](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/patients/PatientDetailPage.tsx)
-- [Filtro de clientes inativos](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/patients/PatientsPage.tsx)
+- [Filtro de clientes inativos](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/patients/PatientsPage.tsx)
 
 ## EV01 · Localizar um evento e abrir a sua lista de participantes
 
 1. Abra [**Eventos**](https://crm.organizastudios.com/eventos).
 2. Procure o nome em **Eventos cadastrados**. Se estiver usando o filtro **Serviço**, escolha **Todos os serviços** para ver novamente a lista completa.
-3. Na linha do evento, clique em **Participantes**.
-4. Confira o nome do evento no topo da tela e a seção **Participantes**.
+3. Se o evento estiver em outra página, use **Anterior** ou **Próxima** no fim da lista.
+4. Na linha do evento, clique em **Participantes**.
+5. Confira o nome do evento no topo da tela e a seção **Participantes**.
 
 **Perguntas:** Como abrir um evento? | Como localizar um evento já cadastrado? | Onde vejo os participantes de um evento? | Como abrir a lista de participantes do evento? | Como filtrar eventos por serviço?
 
 **Fontes:**
-- [Lista, filtro por Serviço e atalho Participantes](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/events/EventsPage.tsx)
-- [Tela de detalhes do evento](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/events/EventDetailPage.tsx)
+- [Lista, filtro por Serviço e atalho Participantes](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventsPage.tsx)
+- [Tela de detalhes do evento](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventDetailPage.tsx)
 
 ## EV02 · Cadastrar um evento
 
@@ -176,8 +180,8 @@ Para reativar, abra a ficha do cliente inativo e clique em **Reativar cliente**.
 **Perguntas:** Como cadastrar um evento? | Como criar um evento comercial? | Como adicionar um novo evento? | Onde cadastro um evento? | Como faço para registrar um evento?
 
 **Fontes:**
-- [Lista e ação Novo evento](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/events/EventsPage.tsx)
-- [Campos e salvamento do evento](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/events/EventModal.tsx)
+- [Lista e ação Novo evento](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventsPage.tsx)
+- [Campos e salvamento do evento](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventModal.tsx)
 
 ## EV03 · Editar um evento já cadastrado
 
@@ -193,8 +197,8 @@ A disponibilidade de **Editar** depende das permissões da sua conta.
 **Perguntas:** Como editar um evento? | Como mudar o local de um evento? | Como alterar a data de um evento? | Como corrigir os dados de um evento já cadastrado?
 
 **Fontes:**
-- [Ação Editar na lista de eventos](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/events/EventsPage.tsx)
-- [Preenchimento e salvamento na edição](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/events/EventModal.tsx)
+- [Ação Editar na lista de eventos](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventsPage.tsx)
+- [Preenchimento e salvamento na edição](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventModal.tsx)
 
 ## EV05 · Adicionar um participante a um evento existente
 
@@ -210,7 +214,7 @@ A janela informa a origem com que o participante entra no CRM comercial. Contato
 **Perguntas:** Como adicionar um participante ao evento? | Como colocar uma pessoa em um evento já criado? | Onde incluo alguém na lista do evento? | Como cadastrar um participante de evento?
 
 **Fontes:**
-- [Ação de inclusão na tela do evento](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/events/EventDetailPage.tsx)
+- [Ação de inclusão na tela do evento](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventDetailPage.tsx)
 - [Formulário de participante](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/events/EventParticipantModal.tsx)
 
 ## EV06 · Buscar um participante dentro de um evento
@@ -226,7 +230,7 @@ O campo de busca aparece quando o evento já tem participantes.
 **Perguntas:** Como buscar um participante de evento? | Como encontrar uma pessoa na lista de participantes? | Onde pesquiso o nome de alguém inscrito no evento? | Como filtrar participantes do evento?
 
 **Fontes:**
-- [Busca, filtro de status e mensagem sem resultados](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/events/EventDetailPage.tsx)
+- [Busca, filtro de status e mensagem sem resultados](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventDetailPage.tsx)
 
 ## FI11 · Criar uma conta a receber manual
 
@@ -245,8 +249,8 @@ O lançamento registra o valor a receber. Quando o dinheiro entrar, use **Dar ba
 **Perguntas:** Como criar uma conta a receber? | Como lançar uma receita manual? | Como cadastrar uma cobrança manual? | Como faço um lançamento a receber? | Como adicionar uma conta a receber no financeiro?
 
 **Fontes:**
-- [Abas de Financeiro](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/FinancePage.tsx)
-- [Formulário de lançamento manual](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/FinanceClassificationPanel.tsx)
+- [Abas de Financeiro](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/FinancePage.tsx)
+- [Formulário de lançamento manual](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/FinanceClassificationPanel.tsx)
 
 ## FI06 · Estornar a baixa de uma parcela paga
 
@@ -264,7 +268,7 @@ A parcela volta a ficar em aberto, o recebimento sai do caixa e o botão **Dar b
 **Perguntas:** Como estornar o recebimento de uma parcela? | Como estornar um pagamento de cliente? | Como desfazer a baixa de uma parcela? | Como cancelar uma baixa no contas a receber? | Como reabrir uma parcela que marquei como paga? | Como estornar parcela paga? | Marquei a parcela errada como recebida. Como volto atrás? | Recebi na parcela do mês errado. Como voltar atrás sem desfazer outra parcela?
 
 **Fontes:**
-- [Ações da parcela em Contas a receber](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/ReceivablesList.tsx)
+- [Ações da parcela em Contas a receber](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/ReceivablesList.tsx)
 - [Confirmação, motivo obrigatório e efeito do estorno](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/ReversePaymentModal.tsx)
 
 ## GR04 · Matricular um cliente em uma turma com vaga
@@ -304,7 +308,7 @@ Se a lista **Plano cadastrado** estiver vazia, confira com quem administra o cat
 **Perguntas:** Como vender uma sessão avulsa para um cliente? | Como fazer um plano avulso na ficha? | Como contratar um plano avulso para um cliente existente? | Como vender atendimento avulso?
 
 **Fontes:**
-- [Ação Plano avulso na ficha](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/patients/PatientRecordTabs.tsx)
+- [Ação Plano avulso na ficha](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/patients/PatientRecordTabs.tsx)
 - [Janela e registro da contratação avulsa](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/patients/PatientPlanModal.tsx)
 - [Campos e ação de criar plano e parcelas](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/plans/PlanForm.tsx)
 
@@ -321,7 +325,7 @@ A exibição das duas abas depende das permissões da sua conta. A ficha mostra 
 **Perguntas:** Como ver os planos e pagamentos do cliente? | Onde vejo as parcelas na ficha do cliente? | Como consultar as contratações de um aluno? | Onde vejo os planos contratados na ficha? | Como ver as cobranças desse cliente?
 
 **Fontes:**
-- [Planos e parcelas na ficha do cliente](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/patients/PatientRecordTabs.tsx)
+- [Planos e parcelas na ficha do cliente](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/patients/PatientRecordTabs.tsx)
 
 ## RL01 · Escolher o período e consultar a visão geral dos relatórios
 
@@ -336,7 +340,7 @@ Se **Atualizar** estiver desativado, confira se as duas datas estão preenchidas
 **Perguntas:** Como consultar relatórios por período? | Como vejo os números do mês? | Como mudar o período nos relatórios? | Como consultar o resumo do mês passado? | Como escolher o intervalo do relatório? | Como ver a visão geral dos relatórios?
 
 **Fontes:**
-- [Atalhos, datas e seções de relatórios](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/reports/ReportsPage.tsx)
+- [Atalhos, datas e seções de relatórios](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/reports/ReportsPage.tsx)
 - [Navegação entre seções](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/reports/ReportTabs.tsx)
 
 ## AC02 · Sair do CRM e encerrar sessões em outros dispositivos
@@ -351,7 +355,7 @@ A tela de entrada volta a aparecer. **Encerrar acessos** também encerra sua ses
 **Perguntas:** Como sair do CRM? | Como desconectar do sistema? | Como sair de todos os dispositivos? | Como encerrar as sessões da minha conta? | Como derrubar uma sessão que deixei aberta em outro aparelho?
 
 **Fontes:**
-- [Menu de usuário e ação Sair](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/app/Shell.tsx)
+- [Menu de usuário e ação Sair](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/app/Shell.tsx)
 - [Confirmação para encerrar todas as sessões](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/shared/auth/RevokeSessionsButton.tsx)
 
 ## AC04 · Selecionar a filial de trabalho
@@ -361,14 +365,14 @@ A tela de entrada volta a aparecer. **Encerrar acessos** também encerra sua ses
 3. Confira o nome selecionado no cabeçalho após a tela atualizar.
 4. Para consultar o conjunto de filiais disponíveis, escolha **Todas as filiais**.
 
-O seletor aparece quando sua conta tem acesso a pelo menos duas filiais ativas. Em **Todas as filiais**, os novos registros que usam a filial ativa são gravados na filial padrão da clínica se você tiver acesso a ela, ou na primeira filial ativa a que você tiver acesso. Uma operação sobre um registro existente pode usar a filial desse registro. Para criar um agendamento ou lançamento em uma unidade específica, selecione essa filial pelo nome antes de salvar.
+O seletor aparece quando sua conta tem acesso a pelo menos duas filiais ativas. Em **Todas as filiais**, os novos registros que usam a filial ativa são gravados na filial padrão do estúdio se você tiver acesso a ela, ou na primeira filial ativa a que você tiver acesso. Uma operação sobre um registro existente pode usar a filial desse registro. Para criar um agendamento ou lançamento em uma unidade específica, selecione essa filial pelo nome antes de salvar.
 
 **Perguntas:** Como trocar de filial? | Onde seleciono a filial ativa? | Como voltar para Todas as filiais? | Em qual filial entra o agendamento se eu salvar com Todas as filiais? | Onde vejo qual unidade está selecionada?
 
 **Fontes:**
 - [Seletor e condições de exibição](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/app/BranchSelector.tsx)
-- [Escolha da filial de gravação no modo consolidado](https://github.com/Bren0-lz/crm-studios/blob/98891840415f96f15ecaf404fa7cdb8e0cc983b6/apps/api/src/infrastructure/route-context.ts)
-- [Atualização da tela na troca de filial](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/app/Shell.tsx)
+- [Escolha da filial de gravação no modo consolidado](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/api/src/infrastructure/route-context.ts)
+- [Atualização da tela na troca de filial](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/app/Shell.tsx)
 
 ## AC05 · Abrir a tela de origem de uma notificação
 
@@ -381,7 +385,7 @@ Deu certo quando abre a tela relacionada ao aviso. Por exemplo, **Tarefas comerc
 **Perguntas:** Como abrir uma pendência pelo sino? | Onde vejo as notificações do CRM? | Como abrir uma tarefa comercial vencida pelo sino? | Como abrir um aviso pelo sininho?
 
 **Fontes:**
-- [Sino e atalhos de pendências](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/app/Shell.tsx)
+- [Sino e atalhos de pendências](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/app/Shell.tsx)
 - [Grupos de notificações e destinos](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/app/notification-center.tsx)
 
 ## AC06 · Alterar as preferências de notificações
@@ -412,7 +416,7 @@ Quando o cadastro tem contato de emergência, o SOS mostra o nome e os canais di
 **Perguntas:** Onde fica o SOS? | Como procurar um cliente no SOS? | Onde estão os serviços de atendimento no SOS?
 
 **Fontes:**
-- [Busca de clientes e serviços no SOS](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/shared/components/EmergencyButton.tsx)
+- [Busca de clientes e serviços no SOS](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/shared/components/EmergencyButton.tsx)
 
 ## VG01 · Consultar o resumo do dia e abrir a Agenda
 
@@ -498,13 +502,14 @@ Quando o painel mostra **0 pendentes hoje**, a fila do dia está vazia.
 4. Use **Profissional** para escolher quem aparece na agenda. Se você só vê a própria agenda e o filtro está ausente, peça ao administrador para conferir **Ver agenda de todos os profissionais** nas permissões do usuário (guia CF04).
 5. Marque **Mostrar cancelados** se quiser ver esses atendimentos. Use **Mostrar notas** para controlar a exibição das notas.
 
-Confira o período exibido no alto da agenda. No celular, abra **Filtros** para ver as opções recolhidas.
+Confira o período exibido no alto da agenda. No celular, abra **Filtros** para ver as opções recolhidas. Clique em **Legenda** para ver as cores das situações dos compromissos.
 
 **Perguntas:** Como navegar na agenda? | Como filtrar a agenda por profissional? | Como mostrar as notas na agenda? | Como trocar a agenda para semana ou mês? | Onde vejo a agenda das colegas? | Por que só aparece a minha agenda?
 
 **Fontes:**
 - [Navegação, visualizações e filtros da Agenda](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/agenda/AgendaPage.tsx)
-- [Teste da apresentação dos filtros no celular](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/e2e/agenda-mobile-filters.spec.ts)
+- [Teste da apresentação dos filtros no celular](https://github.com/Bren0-lz/crm-studios/blob/bf3276ec9526eaac99bbfe927a055f3ee67245a2/e2e/agenda-mobile-filters.spec.ts)
+- [Botão Legenda e situações da Agenda](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/agenda/AgendaStatusLegend.tsx)
 
 ## AG03 · Agendar uma série de atendimentos
 
@@ -730,13 +735,15 @@ O histórico permite identificar a mudança sem editar o atendimento.
 4. Clique em **Marcar como realizados** ou em **Marcar falta**, conforme o que ocorreu.
 5. Confira a confirmação e conclua o registro.
 
+Se houver mais de uma página, use **Anterior** e **Próxima** no fim da lista.
+
 O atendimento sai da lista de pendências. Você pode abrir **Ver concluídos** para consultar o registro correspondente.
 
 **Perguntas:** Como finalizar os atendimentos pendentes? | Onde filtro a lista A finalizar?
 
 **Fontes:**
 - [Destino do aviso](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/app/notification-center.tsx)
-- [Filtros, seleção e finalização](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/agenda/PendingFinalizationPage.tsx)
+- [Filtros, seleção e finalização](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/agenda/PendingFinalizationPage.tsx)
 
 ## AG21 · Consultar atendimentos concluídos na Agenda
 
@@ -798,7 +805,7 @@ O CRM fecha a pesquisa depois de registrar a avaliação para aquele cliente e a
 
 **Fontes:**
 - [Entrada nos detalhes](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/agenda/AppointmentDetailsModal.tsx)
-- [Nota, comentário e salvamento](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/agenda/SatisfactionSurveyModal.tsx)
+- [Nota, comentário e salvamento](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/agenda/SatisfactionSurveyModal.tsx)
 
 ## AG25 · Conferir feriados e compromissos de um dia na Agenda
 
@@ -828,7 +835,7 @@ Os campos aparecem disponíveis para leitura. Feche a janela em **Fechar** quand
 **Perguntas:** Como consultar cliente sem editar? | Como abrir o cadastro com acesso somente leitura? | Por que aparece Ver no lugar de Editar cliente? | Onde vejo uma ficha quando o lápis de edição não aparece?
 
 **Fontes:**
-- [Ação de consulta na lista de clientes](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/patients/PatientsPage.tsx)
+- [Ação de consulta na lista de clientes](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/patients/PatientsPage.tsx)
 - [Modo Consultar cliente no formulário](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/patients/PatientModal.tsx)
 
 ## CL06 · Cadastrar um cliente e agendar aula experimental no mesmo fluxo
@@ -860,7 +867,7 @@ Abra a ficha do novo cliente e confira a contratação em **Planos**. Se o fluxo
 
 **Fontes:**
 - [Contratação integrada ao cadastro de cliente](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/patients/PatientModal.tsx)
-- [Aba Planos na ficha do cliente](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/patients/PatientRecordTabs.tsx)
+- [Aba Planos na ficha do cliente](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/patients/PatientRecordTabs.tsx)
 
 ## CL08 · Cadastrar um cliente e vender um serviço avulso junto
 
@@ -903,7 +910,7 @@ Confira o resumo da importação e procure os novos cadastros em **Clientes**. U
 **Perguntas:** Como importar clientes? | Como enviar uma planilha de clientes? | Onde subo o CSV de clientes? | Como trago os cadastros de clientes de um arquivo Excel?
 
 **Fontes:**
-- [Atalho Mais e ação Importar](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/patients/PatientsPage.tsx)
+- [Atalho Mais e ação Importar](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/patients/PatientsPage.tsx)
 - [Formulário e prévia da planilha](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/patients/PatientImportModal.tsx)
 
 ## CL11 · Exportar a lista de clientes
@@ -918,7 +925,7 @@ Abra o arquivo CSV que o navegador baixou. Confira se foram incluídas as coluna
 **Perguntas:** Como exportar clientes? | Como baixar lista de clientes? | Onde baixo a planilha de clientes?
 
 **Fontes:**
-- [Atalho Mais e ação Exportar](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/patients/PatientsPage.tsx)
+- [Atalho Mais e ação Exportar](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/patients/PatientsPage.tsx)
 - [Seleção dos campos e download](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/patients/PatientExportModal.tsx)
 
 ## CL14 · Inativar clientes em lote
@@ -934,7 +941,7 @@ A prévia considera clientes ativos da rede com cadastros antigos o suficiente p
 **Perguntas:** Como inativar clientes em lote? | Onde desativo vários clientes sem atividade? | Por que um cliente foi ignorado na inativação em lote? | Como inativar clientes que sumiram preservando quem tem aula marcada?
 
 **Fontes:**
-- [Ação, resultado e filtro em Clientes](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/patients/PatientsPage.tsx)
+- [Ação, resultado e filtro em Clientes](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/patients/PatientsPage.tsx)
 - [Período, prévia e seleção](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/patients/PatientInactivationModal.tsx)
 - [Critérios de elegibilidade e revalidação](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/api/src/storage/mysql/patient-management.ts)
 
@@ -950,7 +957,7 @@ Se aparecer um telefone ou WhatsApp, use o canal conforme a necessidade. Se o co
 **Perguntas:** Onde encontro o contato de emergência de um cliente? | Como ver o telefone de emergência do cliente? | Como consultar o responsável de emergência pelo SOS?
 
 **Fontes:**
-- [Consulta, dados e ações do SOS](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/shared/components/EmergencyButton.tsx)
+- [Consulta, dados e ações do SOS](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/shared/components/EmergencyButton.tsx)
 
 ## CL16 · Aplicar desconto em uma compra durante o cadastro
 
@@ -978,8 +985,8 @@ A aba reúne o histórico daquele cadastro. Sua exibição depende da permissão
 **Perguntas:** Como consultar o histórico de um cliente? | Onde vejo as alterações na ficha do cliente? | Por que a aba Histórico não aparece na ficha? | Onde olho o que mudou no cadastro da aluna?
 
 **Fontes:**
-- [Entrada da ficha na lista](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/patients/PatientsPage.tsx)
-- [Aba Histórico e permissão](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/patients/PatientRecordTabs.tsx)
+- [Entrada da ficha na lista](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/patients/PatientsPage.tsx)
+- [Aba Histórico e permissão](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/patients/PatientRecordTabs.tsx)
 
 ## CL18 · Concluir os passos após uma contratação guiada
 
@@ -994,13 +1001,13 @@ Confira o plano e a situação do recebimento. Cada etapa depende dos dados pree
 **Perguntas:** Como concluir a venda guiada após contratar um plano? | Onde registro pagamento ou preparo o recibo depois da contratação?
 
 **Fontes:**
-- [Etapas posteriores à contratação](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/plans/PlansPage.tsx)
+- [Etapas posteriores à contratação](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/plans/PlansPage.tsx)
 - [Baixa da parcela](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/SettleModal.tsx)
 
 ## CM01 · Encontrar uma pessoa interessada no funil
 
 1. Abra [**CRM comercial**](https://crm.organizastudios.com/comercial).
-2. Procure pelos cartões nas colunas do funil.
+2. Procure pelos cartões nas colunas do funil. Se houver colunas fora da tela, use **Próximas etapas** ou **Etapas anteriores** nas bordas do quadro.
 3. Para reduzir a lista, clique em **Filtros**.
 4. Escolha **Filtrar etapa**, **Filtrar responsável**, **Filtrar origem** ou outro critério.
 5. Clique em **Aplicar filtros** e procure o cartão da pessoa.
@@ -1010,7 +1017,7 @@ Se estiver procurando uma oportunidade perdida, confira **Ocultar perdidos** e o
 **Perguntas:** Como localizar um lead no funil? | Onde encontro uma pessoa interessada? | Como filtrar os leads por etapa ou responsável?
 
 **Fontes:**
-- [Funil, atalhos e abertura dos filtros](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/commercial/CommercialPage.tsx)
+- [Funil, atalhos e abertura dos filtros](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/commercial/CommercialPage.tsx)
 - [Campos e aplicação dos filtros](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/commercial/LeadFiltersModal.tsx)
 
 ## CM03 · Consultar os detalhes, atividades e análise do funil
@@ -1026,7 +1033,7 @@ Em **Análise do funil**, consulte quadros como **Conversão por origem**, **Con
 **Perguntas:** Como consultar os detalhes de um lead? | Onde vejo as movimentações de um lead? | Como abrir a análise do funil comercial?
 
 **Fontes:**
-- [Entrada de análise e ações dos cartões](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/commercial/CommercialPage.tsx)
+- [Entrada de análise e ações dos cartões](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/commercial/CommercialPage.tsx)
 - [Abas do detalhe](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/commercial/LeadDetailsModal.tsx)
 - [Quadros de análise](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/commercial/LeadAnalysisModal.tsx)
 
@@ -1043,7 +1050,7 @@ Confira as informações atualizadas no cartão ou abra os detalhes para revisar
 **Perguntas:** Como editar um lead? | Como alterar o nome de um lead no funil? | Onde atualizo o cadastro de um interessado?
 
 **Fontes:**
-- [Ação de edição no funil](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/commercial/CommercialPage.tsx)
+- [Ação de edição no funil](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/commercial/CommercialPage.tsx)
 - [Campos e salvamento do lead](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/commercial/LeadModal.tsx)
 
 ## CM05 · Mover um lead para outra etapa do funil
@@ -1058,7 +1065,7 @@ O cartão passa para a coluna da etapa escolhida. Abra os detalhes para conferir
 **Perguntas:** Como mover um lead de etapa? | Como trocar a coluna de um lead no funil? | Como passar um lead para Em contato?
 
 **Fontes:**
-- [Seletor de etapa no funil](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/commercial/CommercialPage.tsx)
+- [Seletor de etapa no funil](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/commercial/CommercialPage.tsx)
 
 ## CM06 · Marcar um lead como perdido
 
@@ -1073,7 +1080,7 @@ O lead sai das oportunidades abertas. Para encontrá-lo, confira se **Ocultar pe
 **Perguntas:** Como marcar um lead como perdido? | Onde registro o motivo de perda de um interessado? | Como mover um lead para Perdidos? | Como registro no funil que a venda não rolou?
 
 **Fontes:**
-- [Seleção da etapa e exibição de perdidos](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/commercial/CommercialPage.tsx)
+- [Seleção da etapa e exibição de perdidos](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/commercial/CommercialPage.tsx)
 - [Motivo obrigatório e confirmação](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/commercial/LeadLostModal.tsx)
 
 ## CM07 · Criar, editar ou reordenar uma etapa do funil
@@ -1088,7 +1095,7 @@ Confira a nova posição no funil. No computador, a interface também oferece o 
 **Perguntas:** Como criar uma etapa no funil? | Como mudar a ordem das etapas do CRM comercial? | Onde renomeio uma coluna do funil?
 
 **Fontes:**
-- [Funil e ações do cabeçalho](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/commercial/CommercialPage.tsx)
+- [Funil e ações do cabeçalho](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/commercial/CommercialPage.tsx)
 - [Campos da etapa e posição](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/commercial/LeadStageModal.tsx)
 
 ## CM08 · Criar uma tarefa de acompanhamento para um lead
@@ -1105,7 +1112,7 @@ A nova tarefa aparece na lista do lead com o vencimento escolhido.
 **Perguntas:** Como criar uma tarefa para um lead? | Como agendar um retorno no funil? | Onde cadastro uma tarefa comercial de acompanhamento?
 
 **Fontes:**
-- [Entrada de Atividades no funil](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/commercial/CommercialPage.tsx)
+- [Entrada de Atividades no funil](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/commercial/CommercialPage.tsx)
 - [Formulário e lista de tarefas](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/commercial/LeadActivityModal.tsx)
 
 ## CM09 · Concluir ou cancelar uma tarefa de um lead
@@ -1152,7 +1159,7 @@ A aula aparece na Agenda vinculada ao lead. O cadastro de cliente pode ser feito
 **Perguntas:** Como marcar uma aula experimental para um lead? | Onde agendo atendimento para um interessado do funil? | Como marcar a experimental para uma pessoa que está no funil?
 
 **Fontes:**
-- [Ação no funil](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/commercial/CommercialPage.tsx)
+- [Ação no funil](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/commercial/CommercialPage.tsx)
 - [Formulário do agendamento de lead](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/commercial/LeadAppointmentModal.tsx)
 
 ## CM13 · Importar leads de uma planilha
@@ -1168,7 +1175,7 @@ Leia o resultado da importação e procure as pessoas na etapa selecionada. Se n
 **Perguntas:** Como importar leads? | Como colocar uma planilha de interessados no funil? | Onde baixo o modelo CSV para importar leads?
 
 **Fontes:**
-- [Abertura da importação no funil](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/commercial/CommercialPage.tsx)
+- [Abertura da importação no funil](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/commercial/CommercialPage.tsx)
 - [Escolha do arquivo e destino no funil](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/commercial/LeadImportModal.tsx)
 
 ## GR01 · Localizar turmas e consultar aulas e indicadores
@@ -1310,12 +1317,12 @@ A mudança pode ser conferida ao reabrir aquele encontro. O seletor mostra os pr
 4. Em **Clientes na lista**, use **Item** e **Situação** para ajustar os resultados.
 5. Clique em **Limpar filtros** para voltar à lista geral.
 
-A lista mostra as entradas compatíveis com o item e a situação escolhidos.
+A lista mostra as entradas compatíveis com o item e a situação escolhidos. Use **Anterior** e **Próxima** no fim da lista quando houver mais de uma página.
 
 **Perguntas:** Como filtrar a lista de espera? | Onde vejo os produtos com maior procura? | Como ver a fila de um serviço específico?
 
 **Fontes:**
-- [Indicadores, atalhos e filtros da fila](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/waitlist/WaitlistPage.tsx)
+- [Indicadores, atalhos e filtros da fila](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/waitlist/WaitlistPage.tsx)
 
 ## LE03 · Colocar um cliente na espera por um produto
 
@@ -1331,7 +1338,7 @@ Procure o cliente em **Clientes na lista**. Use **Item** para filtrar pelo produ
 
 **Fontes:**
 - [Formulário da fila por produto](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/waitlist/WaitlistEntryModal.tsx)
-- [Lista e filtros de espera](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/waitlist/WaitlistPage.tsx)
+- [Lista e filtros de espera](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/waitlist/WaitlistPage.tsx)
 
 ## LE04 · Preparar um aviso de vaga ou reposição pela lista de espera
 
@@ -1360,7 +1367,7 @@ O CRM oferece turmas ativas do serviço escolhido com vagas disponíveis.
 **Perguntas:** Como confirmar matrícula pela lista de espera? | Como matricular na turma um cliente que está na fila?
 
 **Fontes:**
-- [Entrada da fila](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/waitlist/WaitlistPage.tsx)
+- [Entrada da fila](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/waitlist/WaitlistPage.tsx)
 - [Seleção de turma e contratação](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/waitlist/WaitlistEnrollSection.tsx)
 
 ## LE06 · Atualizar a situação de um cliente na lista de espera
@@ -1376,7 +1383,7 @@ Confira a situação na lista. Se a entrada sumir, revise o filtro **Situação*
 **Perguntas:** Como mudar a situação na lista de espera? | Como marcar um cliente como avisado na fila? | Onde marco uma espera como atendida?
 
 **Fontes:**
-- [Abertura da entrada na fila](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/waitlist/WaitlistPage.tsx)
+- [Abertura da entrada na fila](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/waitlist/WaitlistPage.tsx)
 - [Situações e salvamento](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/waitlist/WaitlistManageModal.tsx)
 
 ## LE07 · Remover um cliente da lista de espera
@@ -1399,14 +1406,15 @@ A entrada desaparece da fila. Para guardar o histórico de alguém que já saiu 
 1. Abra [**Planos e sessões**](https://crm.organizastudios.com/planos).
 2. Vá à seção **Planos dos clientes**.
 3. Selecione a situação do plano, como **Ativo**, **Pausado**, **Esgotado** ou **Vencendo**. Use **Todos** para consultar todas as situações.
-4. Localize o cliente e confira o nome e as datas do plano no cartão.
+4. Em **Buscar por cliente**, digite o nome da pessoa.
+5. Confira o nome e as datas do plano no cartão. Use **Anterior** ou **Próxima** se houver mais de uma página.
 
 A lista mostra os planos da situação selecionada. Se houver mais de um cartão do cliente, confira o plano antes de usar as ações.
 
 **Perguntas:** Como localizar um plano de um cliente? | Como ver somente os planos ativos? | Onde filtro os planos que estão vencendo?
 
 **Fontes:**
-- [Cartões e filtros por situação](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/plans/PlansPage.tsx)
+- [Cartões e filtros por situação](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/plans/PlansPage.tsx)
 
 ## PL02 · Consultar saldo, validade e extrato de sessões
 
@@ -1421,7 +1429,7 @@ O extrato indica a quantidade disponível no momento e detalha o saldo por servi
 **Perguntas:** Como ver o saldo de sessões de um cliente? | Onde consulto o extrato de sessões? | Como conferir se um plano ainda tem validade e sessões? | Onde confiro o crédito restante para aulas?
 
 **Fontes:**
-- [Cartões e abertura do extrato](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/plans/PlansPage.tsx)
+- [Cartões e abertura do extrato](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/plans/PlansPage.tsx)
 
 ## PL05 · Contratar um plano com matrícula e documento
 
@@ -1438,7 +1446,7 @@ Confira o cartão do plano. A turma mostra o participante e o documento emitido 
 
 **Fontes:**
 - [Turma e seleção do documento](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/plans/PlanModal.tsx)
-- [Confirmações após criar o plano](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/plans/PlansPage.tsx)
+- [Confirmações após criar o plano](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/plans/PlansPage.tsx)
 
 ## PL06 · Dividir a compra de um plano entre formas de pagamento
 
@@ -1471,7 +1479,7 @@ Um novo cartão de plano aparece para o cliente. Confira nele a validade da reno
 **Perguntas:** Como renovar um plano manualmente? | Onde renovo o plano de um cliente? | Como gerar as parcelas da renovação de um plano?
 
 **Fontes:**
-- [Ação Renovar no plano do cliente](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/plans/PlansPage.tsx)
+- [Ação Renovar no plano do cliente](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/plans/PlansPage.tsx)
 - [Campos e confirmação da renovação](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/plans/PlanModal.tsx)
 
 ## PL08 · Pausar e reativar um plano
@@ -1487,7 +1495,7 @@ O plano passa a aparecer em **Pausado** depois da pausa. Após ativá-lo, confir
 **Perguntas:** Como pausar um plano? | Como reativar um plano pausado? | Onde registro a previsão de retorno de um plano?
 
 **Fontes:**
-- [Situações e ações Pausar e Ativar](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/plans/PlansPage.tsx)
+- [Situações e ações Pausar e Ativar](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/plans/PlansPage.tsx)
 - [Campos opcionais e confirmação da pausa](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/plans/PlanPauseModal.tsx)
 
 ## PL09 · Cancelar um plano com ou sem estorno ao cliente
@@ -1502,7 +1510,7 @@ As parcelas em aberto são canceladas e as sessões que restavam ficam indispon�
 **Perguntas:** Como cancelar um plano e devolver o valor ao cliente? | Como cancelar um plano sem estorno?
 
 **Fontes:**
-- [Lista e ações dos planos](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/plans/PlansPage.tsx)
+- [Lista e ações dos planos](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/plans/PlansPage.tsx)
 - [Cancelamento e registro de estorno](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/plans/PlanCancelModal.tsx)
 
 ## PL10 · Configurar a renovação automática de um plano
@@ -1517,23 +1525,41 @@ O controle aparece nos planos que admitem renovação automática. Na contrataç
 **Perguntas:** Como ligar a renovação automática de um plano? | Como desligar a renovação automática? | Onde vejo se o plano está com renovação automática? | Como renovar o pacote sozinho no vencimento?
 
 **Fontes:**
-- [Opção de renovação no cartão e atualização](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/plans/PlansPage.tsx)
+- [Opção de renovação no cartão e atualização](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/plans/PlansPage.tsx)
 - [Opção durante a contratação](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/plans/PlanModal.tsx)
+
+## PL12 · Copiar o histórico de pagamentos de um cliente
+
+1. Abra [**Clientes**](https://crm.organizastudios.com/clientes).
+2. Localize a pessoa e clique no nome para abrir a ficha.
+3. Abra **Financeiro** dentro da ficha.
+4. Se quiser apenas pagamentos quitados, clique em **Pagas**. Use **Vencimento de** e **Vencimento até** para limitar pelas datas de vencimento das parcelas.
+5. Clique em **Copiar**.
+6. Quando aparecer **Copiado!**, cole o texto na conversa correta e confira antes de enviar.
+
+O texto usa as parcelas do cliente que passam pelos filtros, com as canceladas fora. Se **Copiar** estiver desativado, ajuste os filtros para localizar parcelas. Se a aba **Financeiro** estiver ausente, confira o acesso da sua conta ao módulo.
+
+**Perguntas:** Como copiar o histórico de pagamentos do cliente? | Onde copio os pagamentos da ficha para mandar por WhatsApp? | Como copiar só as parcelas pagas de uma aluna?
+
+**Fontes:**
+- [Aba Financeiro, filtros e cópia](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/patients/PatientRecordTabs.tsx)
+- [Teste da cópia com filtros da ficha](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/patients/patient-payment-history.integration.test.tsx)
 
 ## PR01 · Localizar um cliente e abrir seu prontuário
 
 1. Abra [**Prontuários**](https://crm.organizastudios.com/prontuarios).
-2. Na aba **Prontuários**, localize o nome do cliente na lista.
+2. Na aba **Prontuários**, digite o nome em **Buscar cliente** ou avance com **Próxima** se houver mais de uma página.
 3. Clique no nome da pessoa.
-4. Confira o nome no alto da ficha antes de consultar as abas clínicas.
+4. Confira o nome no alto da ficha antes de consultar as abas do prontuário.
 
-O prontuário abre com as áreas clínicas disponíveis para a sua conta, como **Linha do tempo**, **Avaliações** e **Arquivos**.
+O prontuário abre com as abas disponíveis para a sua conta, como **Linha do tempo**, **Avaliações** e **Arquivos**.
 
 **Perguntas:** Como abrir um prontuário? | Como localizar um paciente em Prontuários? | Onde abro a ficha clínica de um cliente?
 
 **Fontes:**
-- [Lista e seleção de clientes](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/clinical/ClinicalRecordsPage.tsx)
+- [Lista e seleção de clientes](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/clinical/ClinicalRecordsPage.tsx)
 - [Cabeçalho e abas do prontuário](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/clinical/ClinicalWorkspacePanel.tsx)
+- [Busca e navegação por páginas na lista de clientes](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/clinical/ClinicalPatientList.tsx)
 
 ## PR02 · Consultar a linha do tempo do prontuário
 
@@ -1547,7 +1573,7 @@ Os filtros mudam os itens mostrados. Quando houver uma medição, a linha aprese
 **Perguntas:** Como ver o histórico clínico? | Onde vejo a linha do tempo do prontuário? | Como filtrar medições e anexos no histórico clínico?
 
 **Fontes:**
-- [Linha do tempo e filtros no prontuário](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/clinical/ClinicalChart.tsx)
+- [Linha do tempo e filtros no prontuário](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/clinical/ClinicalChart.tsx)
 
 ## PR06 · Anexar um arquivo ao prontuário
 
@@ -1564,7 +1590,7 @@ O arquivo aparece na aba **Arquivos**. O formulário indica os formatos aceitos 
 
 **Fontes:**
 - [Aba de arquivos e abertura da janela](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/clinical/ChartFilesTab.tsx)
-- [Envio e limites de anexos](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/clinical/ClinicalAttachmentModal.tsx)
+- [Envio e limites de anexos](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/clinical/ClinicalAttachmentModal.tsx)
 
 ## PR07 · Consultar ou baixar um anexo do prontuário
 
@@ -1580,21 +1606,22 @@ Confira o nome do arquivo na janela antes de baixar. Se houver outros anexos na 
 **Fontes:**
 - [Lista, visualização e download dos anexos](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/clinical/ChartFilesTab.tsx)
 
-## PR08 · Criar ou remover um alerta clínico
+## PR08 · Criar ou remover um alerta de saúde
 
 1. Abra [**Prontuários**](https://crm.organizastudios.com/prontuarios) e selecione o cliente.
-2. No alto da ficha, clique em **Alerta**.
+2. No alto da ficha, clique em **Mais ações** e selecione **Novo alerta de saúde**.
 3. Escolha a **Gravidade** e preencha **Alerta**.
 4. Clique em **Fixar alerta**.
 5. Para retirar um alerta, use **Remover alerta** no alerta correspondente e confirme em **Remover alerta**.
 
-O alerta ativo aparece no topo do prontuário. Ao remover, ele sai do topo e o histórico mantém o registro.
+O alerta ativo aparece em **Alertas de saúde**, no topo do prontuário. Ao remover, ele sai do topo e o histórico mantém o registro.
 
-**Perguntas:** Como criar um alerta clínico? | Como fixar um aviso no prontuário? | Como retirar um alerta do prontuário?
+**Perguntas:** Como criar um alerta de saúde? | Como criar um alerta clínico? | Como fixar um aviso no prontuário? | Como retirar um alerta do prontuário?
 
 **Fontes:**
 - [Ações de alerta no prontuário](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/clinical/ClinicalWorkspacePanel.tsx)
-- [Campos e gravação do alerta](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/clinical/ClinicalAlertModal.tsx)
+- [Campos e gravação do alerta](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/clinical/ClinicalAlertModal.tsx)
+- [Menu de ações e lista de alertas](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/clinical/ClinicalChart.tsx)
 
 ## PR09 · Montar e publicar um modelo de avaliação
 
@@ -1661,7 +1688,7 @@ O objetivo aparece na ficha. Depois da mudança, ele fica identificado como **Al
 
 **Fontes:**
 - [Campos e salvamento do objetivo](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/clinical/TherapeuticGoalModal.tsx)
-- [Exibição do plano e ações de objetivos](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/clinical/ChartTabs.tsx)
+- [Exibição do plano e ações de objetivos](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/clinical/ChartTabs.tsx)
 
 ## PR13 · Registrar e comparar medições no prontuário
 
@@ -1677,7 +1704,7 @@ Consulte **Evolução das medições** para comparar as medições registradas a
 **Perguntas:** Como registrar uma medição no prontuário? | Onde comparo as medições clínicas de um cliente? | Como acompanhar a evolução de uma medida?
 
 **Fontes:**
-- [Campos da medição clínica](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/clinical/ClinicalMeasurementModal.tsx)
+- [Campos da medição clínica](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/clinical/ClinicalMeasurementModal.tsx)
 - [Evolução dos valores](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/clinical/MeasurementChart.tsx)
 
 ## PR14 · Registrar alta ou encerramento do tratamento
@@ -1685,16 +1712,16 @@ Consulte **Evolução das medições** para comparar as medições registradas a
 1. Abra [**Prontuários**](https://crm.organizastudios.com/prontuarios) e selecione o cliente.
 2. Clique em **Mais ações** e em **Encerrar tratamento**.
 3. Escolha **Motivo**, como **Alta**, **Encaminhamento** ou **Abandono**.
-4. Preencha **Resumo clínico** e inclua **Recomendações**, se necessário.
+4. Preencha **Resumo do tratamento** e inclua **Recomendações**, se necessário.
 5. Clique em **Registrar encerramento**.
 
-Confira a situação e a data na ficha. O registro também aparece na história clínica.
+Confira a situação e a data na ficha. O registro também aparece na linha do tempo do prontuário.
 
 **Perguntas:** Como registrar alta no prontuário? | Onde registro o encerramento de tratamento de um paciente?
 
 **Fontes:**
-- [Ação e situação no prontuário](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/clinical/ClinicalChart.tsx)
-- [Campos do encerramento](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/clinical/TreatmentClosureModal.tsx)
+- [Ação e situação no prontuário](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/clinical/ClinicalChart.tsx)
+- [Campos do encerramento](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/clinical/TreatmentClosureModal.tsx)
 
 ## PR15 · Consultar quem acessou um prontuário
 
@@ -1739,10 +1766,10 @@ Confira o treino pelo nome na lista. Para incluir um exercício que ainda não e
 **Perguntas:** Como montar um treino no prontuário? | Onde cadastro um exercício para usar no treino do cliente?
 
 **Fontes:**
-- [Seções e lista de registros clínicos](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/clinical/ClinicalResourcesPanel.tsx)
-- [Campos de exercícios e treinos](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/clinical/ClinicalResourceEditor.tsx)
+- [Seções e lista de registros clínicos](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/clinical/ClinicalResourcesPanel.tsx)
+- [Campos de exercícios e treinos](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/clinical/ClinicalResourceEditor.tsx)
 
-## PR18 · Copiar, editar, finalizar ou imprimir registros clínicos
+## PR18 · Copiar, editar, finalizar ou imprimir registros do prontuário
 
 1. Abra [**Prontuários**](https://crm.organizastudios.com/prontuarios), escolha o cliente e entre em **Treinos e documentos**.
 2. Expanda **Treinos, relatórios e prescrições** e escolha a **Seção**.
@@ -1755,8 +1782,8 @@ Confira o nome da cópia ou a situação **Finalizado**, conforme a ação. As o
 **Perguntas:** Como copiar treino ou finalizar relatório clínico? | Onde imprimo treinos e documentos de um período?
 
 **Fontes:**
-- [Ações e impressão no prontuário](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/clinical/ClinicalResourcesPanel.tsx)
-- [Edição e cópia de registros](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/clinical/ClinicalResourceEditor.tsx)
+- [Ações e impressão no prontuário](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/clinical/ClinicalResourcesPanel.tsx)
+- [Edição e cópia de registros](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/clinical/ClinicalResourceEditor.tsx)
 
 ## PR19 · Gravar e ouvir um áudio no prontuário
 
@@ -1771,7 +1798,7 @@ O áudio fica na lista de anexos. A janela informa os limites de 15 minutos e 16
 **Perguntas:** Como gravar áudio no prontuário? | Onde consigo ouvir um áudio salvo na ficha clínica?
 
 **Fontes:**
-- [Gravação no formulário do anexo](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/clinical/ClinicalAttachmentModal.tsx)
+- [Gravação no formulário do anexo](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/clinical/ClinicalAttachmentModal.tsx)
 - [Carregamento e reprodução](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/clinical/ClinicalAudioPlayer.tsx)
 
 ## PR20 · Registrar a execução de um treino
@@ -1788,8 +1815,8 @@ Confira o novo registro na lista de treinos executados e clique em **Visualizar*
 **Perguntas:** Como registrar que o cliente executou um treino? | Onde lanço uma execução de treino no prontuário?
 
 **Fontes:**
-- [Entrada da seção de treinos executados](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/clinical/ClinicalResourcesPanel.tsx)
-- [Campos da execução](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/clinical/ClinicalResourceEditor.tsx)
+- [Entrada da seção de treinos executados](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/clinical/ClinicalResourcesPanel.tsx)
+- [Campos da execução](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/clinical/ClinicalResourceEditor.tsx)
 
 ## EV04 · Excluir um evento
 
@@ -1804,7 +1831,7 @@ O evento desaparece da lista. Os participantes que já estavam no funil comercia
 **Perguntas:** Como excluir um evento? | Como apagar um evento cadastrado? | O que acontece com os participantes quando excluo um evento?
 
 **Fontes:**
-- [Ação e efeitos da exclusão](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/events/EventsPage.tsx)
+- [Ação e efeitos da exclusão](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventsPage.tsx)
 
 ## EV07 · Importar participantes de um evento
 
@@ -1812,16 +1839,19 @@ O evento desaparece da lista. Os participantes que já estavam no funil comercia
 2. No evento certo, abra **Participantes**.
 3. Clique em **Importar participantes**.
 4. Clique em **Planilha de participantes** e escolha o arquivo. Se precisar de um exemplo, clique em **Baixar modelo CSV**.
-5. Confira o que cada coluna representa e revise a prévia.
-6. Clique em **Importar … participantes**.
+5. Em **Colunas da planilha**, confira o campo de cada coluna. Use **Não importar** para ignorá-la ou **Outros** para guardar o dado com o título da coluna.
+6. Revise a prévia. **Já cliente** indica que a pessoa será ligada ao cadastro existente. **Repetida** indica que a linha será ignorada porque a pessoa já está na lista ou se repete no arquivo. Confira os detalhes das linhas com **Erro** antes de seguir.
+7. Clique em **Importar … participantes**.
+8. Confira os totais de novos, vinculados, ignorados e com erro. Clique em **Fechar** para voltar à lista.
 
-A janela informa quantas pessoas entraram e quantas linhas foram ignoradas. Use um arquivo CSV ou XLSX de até 2 MB, com os títulos na primeira linha. Depois de fechar a janela, confira a lista do evento.
+Use um arquivo CSV ou XLSX de até 2 MB, com os títulos na primeira linha. O vínculo com clientes existentes pode usar telefone, e-mail ou CPF. Se nenhuma linha estiver pronta para entrar, o botão de importar fica desativado.
 
 **Perguntas:** Como importar participantes de um evento? | Como trago os inscritos de uma planilha? | Onde subo o CSV de participantes do evento?
 
 **Fontes:**
-- [Ação de importação no evento](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/events/EventDetailPage.tsx)
-- [Planilha, prévia e resumo da importação](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/events/EventImportModal.tsx)
+- [Ação de importação no evento](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventDetailPage.tsx)
+- [Planilha, prévia e resumo da importação](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventImportModal.tsx)
+- [Teste da prévia com clientes existentes e linhas repetidas](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/event-import-duplicates.integration.test.tsx)
 
 ## EV08 · Exportar a lista de participantes de um evento
 
@@ -1835,22 +1865,26 @@ A planilha XLSX traz o nome do evento no nome do arquivo.
 **Perguntas:** Como exportar participantes de um evento? | Como baixar a lista de inscritos do evento? | Onde baixo a planilha de participantes?
 
 **Fontes:**
-- [Botão e geração da planilha](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/events/EventDetailPage.tsx)
+- [Botão e geração da planilha](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventDetailPage.tsx)
 
 ## EV09 · Converter um participante do evento em cliente
 
 1. Abra [**Eventos**](https://crm.organizastudios.com/eventos) e entre em **Participantes** no evento correto.
 2. Na linha da pessoa, clique em **Se tornou cliente**.
 3. Se aparecer uma solicitação de dados, confira o que falta e clique em **Preencher cadastro**.
-4. Preencha os dados obrigatórios e clique em **Cadastrar cliente**.
+4. Revise os dados já preenchidos.
+5. Complete o **CPF**, os contatos da pessoa e o **Contato de emergência**.
+6. Clique em **Cadastrar cliente**.
 
-O participante aparece com o estado **Cliente** na lista do evento.
+A pessoa passa a aparecer como **Cliente** em **Participantes** e entra no total de **Convertidos em cliente**. Você também pode iniciar o cadastro por **Se tornou cliente** na janela **Registrar contato** e voltar a ela depois. A ação depende de acesso para converter leads e cadastrar clientes.
 
 **Perguntas:** Como transformar um participante do evento em cliente? | Onde completo o cadastro de cliente de um inscrito?
 
 **Fontes:**
-- [Ação na lista de participantes](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/events/EventDetailPage.tsx)
+- [Ação na lista de participantes](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventDetailPage.tsx)
 - [Solicitação de dados e conversão](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/events/EventConvertModal.tsx)
+- [Atalho dentro de Registrar contato](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventContactModal.tsx)
+- [Campos obrigatórios do cadastro de cliente](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/patients/PatientModal.tsx)
 
 ## EV10 · Registrar contato com um participante de evento
 
@@ -1866,8 +1900,8 @@ O registro é salvo para o participante. Volte à lista do evento para conferir 
 **Perguntas:** Como registrar contato com um participante? | Como anotar um telefonema para um inscrito do evento? | Onde registro uma tentativa de falar com um participante?
 
 **Fontes:**
-- [Ação na lista do evento](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/events/EventDetailPage.tsx)
-- [Campos e salvamento do contato](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/events/EventContactModal.tsx)
+- [Ação na lista do evento](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventDetailPage.tsx)
+- [Campos e salvamento do contato](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventContactModal.tsx)
 
 ## EV11 · Remover um participante de um evento
 
@@ -1882,22 +1916,41 @@ O participante sai da lista desse evento. Se estiver no funil comercial como lea
 **Perguntas:** Como remover um participante de um evento? | Como tirar alguém da lista de participantes? | O que acontece com o lead se removo o participante?
 
 **Fontes:**
-- [Ação e confirmação de remoção](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/events/EventDetailPage.tsx)
+- [Ação e confirmação de remoção](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventDetailPage.tsx)
+
+## EV12 · Marcar uma avaliação para um participante de evento
+
+1. Abra [**Eventos**](https://crm.organizastudios.com/eventos).
+2. No evento certo, clique em **Participantes**.
+3. Na linha da pessoa, clique em **Marcar avaliação**.
+4. Na janela **Agendar experimental**, escolha **Serviço**, **Profissional** e **Sala**.
+5. Escolha a **Data** e informe o **Horário**.
+6. Clique em **Confirmar agendamento**.
+
+O participante continua na lista com **Avaliação em** seguido da data e do horário. O atendimento entra na **Agenda** como experimental. A opção aparece para participantes ainda sem vínculo com um cadastro de cliente e para quem tem acesso ao agendamento pelo CRM comercial e à criação de atendimentos.
+
+**Perguntas:** Como marcar uma avaliação pelo evento? | Como agendar uma avaliação para um participante de evento? | Quero marcar uma avaliação para uma inscrita sem sumir com ela do evento.
+
+**Fontes:**
+- [Botão e condições na lista de participantes](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventDetailPage.tsx)
+- [Formulário e gravação do agendamento](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/commercial/LeadAppointmentModal.tsx)
+- [Teste de agendamento e retorno à lista](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/event-evaluation.integration.test.tsx)
 
 ## RE01 · Consultar sugestões de contato e seus motivos
 
 1. Abra [**Contatos sugeridos**](https://crm.organizastudios.com/relacionamento).
 2. Na seção **Quem contatar**, veja os cartões dos clientes e o motivo de cada sugestão.
 3. Use **Todas** para ver a lista inteira ou clique em um motivo, como **Pagamento atrasado**.
-4. Clique no cartão para ler a seção **Situações**.
+4. Se houver mais de uma página, use **Anterior** e **Próxima** no fim da lista.
+5. Clique no cartão para ler a seção **Situações**.
 
 A janela mostra o motivo que trouxe aquele cliente à lista e os detalhes disponíveis da pendência.
 
 **Perguntas:** Por que um cliente aparece em Contatos sugeridos? | Como ver os motivos de contato sugerido? | Onde filtro os contatos sugeridos por atraso?
 
 **Fontes:**
-- [Filtros e cartões de contatos sugeridos](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/relationship/RelationshipPage.tsx)
-- [Motivos e situações no cartão](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/relationship/ClientPendingModal.tsx)
+- [Filtros e cartões de contatos sugeridos](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/relationship/RelationshipPage.tsx)
+- [Motivos e situações no cartão](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/relationship/ClientPendingModal.tsx)
 
 ## RE02 · Abrir as pendências de um cliente sugerido
 
@@ -1911,8 +1964,8 @@ Confira o nome do cliente na janela antes de seguir para outra tela.
 **Perguntas:** Como abrir as pendências de um contato sugerido? | Onde vejo o que está pendente para um cliente sugerido? | Como abrir a ficha a partir de Contatos sugeridos?
 
 **Fontes:**
-- [Abertura das pendências pelo cartão](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/relationship/RelationshipPage.tsx)
-- [Seções e atalhos da janela de pendências](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/relationship/ClientPendingModal.tsx)
+- [Abertura das pendências pelo cartão](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/relationship/RelationshipPage.tsx)
+- [Seções e atalhos da janela de pendências](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/relationship/ClientPendingModal.tsx)
 
 ## RE03 · Registrar contato com um cliente sugerido
 
@@ -1926,7 +1979,7 @@ A interface confirma o contato registrado para o cliente.
 **Perguntas:** Como registrar contato em Contatos sugeridos? | Onde registro o resultado de um contato sugerido? | Já liguei para a cliente sugerida. Como marco que falei com ela?
 
 **Fontes:**
-- [Ação no cartão de pendências](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/relationship/ClientPendingModal.tsx)
+- [Ação no cartão de pendências](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/relationship/ClientPendingModal.tsx)
 - [Campos e salvamento do contato](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/relationship/ContactActivityModal.tsx)
 
 ## RE04 · Consultar aniversariantes e preparar o contato
@@ -2001,7 +2054,7 @@ Uma mensagem com campos de atendimento exige que o destinatário tenha o atendim
 
 **Fontes:**
 - [Ações e filtros da fila](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/communications/campaigns/CampaignSenderPage.tsx)
-- [Seleção de campanha e destinatários](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/communications/campaigns/NewCampaignModal.tsx)
+- [Seleção de campanha e destinatários](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/communications/campaigns/NewCampaignModal.tsx)
 
 ## CO05 · Criar uma mensagem padrão e conferir a prévia
 
@@ -2049,8 +2102,8 @@ O cartão mostra a campanha e a quantidade de mensagens. Quando houver destinat�
 **Perguntas:** Como criar uma campanha automática? | Como programar duas mensagens para um mesmo evento?
 
 **Fontes:**
-- [Lista e entrada do editor](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/communications/auto-campaigns/AutoCampaignsTab.tsx)
-- [Eventos, mensagem e dias de envio](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/communications/auto-campaigns/AutoCampaignEditorModal.tsx)
+- [Lista e entrada do editor](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/communications/auto-campaigns/AutoCampaignsTab.tsx)
+- [Eventos, mensagem e dias de envio](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/communications/auto-campaigns/AutoCampaignEditorModal.tsx)
 
 ## CO08 · Tratar uma pendência de campanha automática
 
@@ -2080,8 +2133,8 @@ O botão só aparece para destinatários marcados como enviados, vinculados a um
 
 **Fontes:**
 - [Botão e condições na fila da campanha](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/communications/campaigns/CampaignSenderPage.tsx)
-- [Formulário de nota e comentário](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/agenda/SatisfactionSurveyModal.tsx)
-- [Registro da resposta pela fila](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/communications/campaigns.integration.test.tsx)
+- [Formulário de nota e comentário](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/agenda/SatisfactionSurveyModal.tsx)
+- [Registro da resposta pela fila](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/communications/campaigns.integration.test.tsx)
 
 ## CO10 · Preparar lembrete de uma sessão pelo WhatsApp
 
@@ -2096,7 +2149,7 @@ Revise a conversa antes de enviar. Registre o resultado no CRM depois de tratar 
 
 **Fontes:**
 - [Aba do painel que exibe os lembretes](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/dashboard/DashboardPage.tsx)
-- [Escolha do evento e dados do atendimento](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/communications/auto-campaigns/AutoCampaignEditorModal.tsx)
+- [Escolha do evento e dados do atendimento](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/communications/auto-campaigns/AutoCampaignEditorModal.tsx)
 
 ## CO11 · Editar preferências de contato do cliente
 
@@ -2112,12 +2165,53 @@ A seleção permanece gravada na ficha. Confira o destinatário e os canais resp
 **Fontes:**
 - [Preferências de comunicação na ficha](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/patients/PatientDetailPage.tsx)
 
+## CO12 · Preparar uma campanha manual para participantes de eventos
+
+1. Abra [**Comunicações › Campanhas**](https://crm.organizastudios.com/comunicacoes).
+2. Clique em **Nova campanha**.
+3. Escolha a mensagem e clique em **Continuar**.
+4. Clique em **Por filtros**.
+5. Em **Quem recebe**, clique em **Participantes de eventos**.
+6. Em **Quais eventos**, marque um ou mais eventos.
+7. Clique em **Conferir quem recebe**.
+8. Revise a lista e o **Nome da campanha**.
+9. Clique em **Criar e começar a enviar**.
+
+A fila abre com as conversas da campanha. Envie uma mensagem por vez pelo WhatsApp e registre o resultado na fila. Se **Participantes de eventos** estiver ausente, confira se sua conta pode consultar o CRM comercial e Eventos.
+
+**Perguntas:** Como preparar uma campanha manual para os participantes de um evento? | Como mandar mensagem de WhatsApp para a lista de um evento? | Como enviar uma campanha para participantes de eventos?
+
+**Fontes:**
+- [Seleção do público e revisão da campanha](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/communications/campaigns/NewCampaignModal.tsx)
+- [Seleção de um ou mais eventos](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/communications/campaigns/EventAudienceFields.tsx)
+- [Teste de campanha para participantes de eventos](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/communications/campaigns.integration.test.tsx)
+
+## CO13 · Programar uma campanha automática para participantes de eventos
+
+1. Abra [**Comunicações › Campanhas automáticas**](https://crm.organizastudios.com/comunicacoes?aba=automaticas).
+2. Clique em **Nova campanha automática**.
+3. Preencha **Nome da campanha**.
+4. Em **Evento**, escolha **Lead novo**.
+5. Em **Quem recebe**, clique em **Participantes de eventos**.
+6. Em **Eventos**, marque um ou mais eventos.
+7. Em **Mensagem 1**, informe o momento e escreva o texto.
+8. Confira **Campanha ativa** e clique em **Salvar campanha**.
+
+O cartão da campanha aparece na lista. O momento da mensagem é contado a partir do dia em que a pessoa entrou na lista do evento. Quando houver destinatários elegíveis, as pendências aparecem em **Visão geral › Campanhas automáticas**. A seleção de participantes exige acesso ao CRM comercial e a Eventos.
+
+**Perguntas:** Como programar uma campanha automática para participantes de eventos? | Como automatizar uma mensagem para quem entrou na lista do evento? | Como criar uma campanha automática de WhatsApp para um evento?
+
+**Fontes:**
+- [Eventos que aceitam leads e campos do editor](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/communications/auto-campaigns/AutoCampaignEditorModal.tsx)
+- [Permissões das opções de público](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/communications/auto-campaigns/AutoCampaignsTab.tsx)
+- [Teste de salvamento com um evento escolhido](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/communications/auto-campaigns.integration.test.tsx)
+
 ## CT01 · Localizar um documento e consultar os seus detalhes
 
 1. Abra [**Contratos**](https://crm.organizastudios.com/contratos).
 2. Na aba **Documentos**, vá a **Emissões e rascunhos**.
 3. Em **Situação** ou **Modelo**, selecione a opção que quer consultar.
-4. Localize o documento pelo título e cliente.
+4. Localize o documento pelo título e cliente. Use **Anterior** ou **Próxima** se houver mais de uma página.
 5. Clique em **Ver detalhes**.
 
 Confira o título, o cliente e a situação na janela. As ações variam conforme o documento esteja em rascunho, emitido, assinado ou cancelado.
@@ -2125,7 +2219,7 @@ Confira o título, o cliente e a situação na janela. As ações variam conform
 **Perguntas:** Como encontrar um contrato no CRM? | Como filtrar os documentos por situação? | Onde vejo os detalhes de um documento?
 
 **Fontes:**
-- [Filtros e abertura dos detalhes](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/contracts/DocumentsPage.tsx)
+- [Filtros e abertura dos detalhes](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/contracts/DocumentsPage.tsx)
 - [Dados e ações por situação](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/contracts/DocumentDetailsModal.tsx)
 
 ## CT02 · Criar um modelo de documento
@@ -2142,8 +2236,8 @@ Abra **Modelos** e confira o nome em **Modelos cadastrados**.
 **Perguntas:** Como criar um modelo de contrato? | Onde cadastro um modelo de documento? | Como conferir a prévia de um modelo de contrato?
 
 **Fontes:**
-- [Criação e listagem de modelos](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/contracts/DocumentsPage.tsx)
-- [Editor de conteúdo do modelo](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/contracts/TemplateBodyEditor.tsx)
+- [Criação e listagem de modelos](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/contracts/DocumentsPage.tsx)
+- [Editor de conteúdo do modelo](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/contracts/TemplateBodyEditor.tsx)
 
 ## CT03 · Criar uma versão ou restaurar um modelo de documento
 
@@ -2159,7 +2253,7 @@ Confira no **Histórico** a versão marcada como **Em uso**. Ao restaurar, o sis
 **Perguntas:** Como editar um modelo de contrato já cadastrado? | Onde crio uma nova versão de um modelo? | Como restaurar a versão antiga de um modelo de documento?
 
 **Fontes:**
-- [Ações de versões em Modelos](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/contracts/DocumentsPage.tsx)
+- [Ações de versões em Modelos](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/contracts/DocumentsPage.tsx)
 - [Edição e criação da versão](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/contracts/TemplateVersionModal.tsx)
 - [Histórico e restauração](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/contracts/TemplateHistoryModal.tsx)
 
@@ -2175,7 +2269,7 @@ O modelo sai da lista. Confira pelo nome antes de fechar a tela.
 **Perguntas:** Como excluir um modelo de contrato? | Como apagar um modelo de documento? | Onde retiro um modelo cadastrado em Contratos?
 
 **Fontes:**
-- [Ação, confirmação e resultado da exclusão](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/contracts/DocumentsPage.tsx)
+- [Ação, confirmação e resultado da exclusão](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/contracts/DocumentsPage.tsx)
 
 ## CT05 · Montar um rascunho de contrato e conferir o PDF
 
@@ -2191,7 +2285,7 @@ O documento aparece em **Emissões e rascunhos**. O contrato continua como rascu
 **Perguntas:** Como criar um rascunho de contrato? | Como ver a prévia do PDF antes de emitir? | Onde reviso o conteúdo de um documento novo?
 
 **Fontes:**
-- [Entrada de novo documento em Contratos](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/contracts/DocumentsPage.tsx)
+- [Entrada de novo documento em Contratos](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/contracts/DocumentsPage.tsx)
 - [Etapas, prévia e criação do rascunho](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/contracts/DocumentWizard.tsx)
 
 ## CT06 · Editar um rascunho e emitir o contrato
@@ -2223,7 +2317,7 @@ O arquivo é baixado como PDF com o título do contrato. Confira a cópia antes 
 
 **Fontes:**
 - [Botões de download e impressão](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/contracts/DocumentDetailsModal.tsx)
-- [Geração do arquivo e impressão](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/contracts/DocumentsPage.tsx)
+- [Geração do arquivo e impressão](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/contracts/DocumentsPage.tsx)
 
 ## CT08 · Gerar e compartilhar um link de assinatura de contrato
 
@@ -2239,7 +2333,7 @@ O link abre o contrato em uma página de assinatura. Se usar o WhatsApp, confirm
 
 **Fontes:**
 - [Ação de envio do contrato emitido](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/contracts/DocumentDetailsModal.tsx)
-- [Geração, prazo e compartilhamento do link](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/contracts/SignatureRequest.tsx)
+- [Geração, prazo e compartilhamento do link](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/contracts/SignatureRequest.tsx)
 
 ## CT09 · Registrar a assinatura presencial de um contrato
 
@@ -2286,7 +2380,7 @@ O detalhe passa a mostrar **Cancelado**. Use o filtro **Situação** na lista pa
 
 **Fontes:**
 - [Opção de cancelamento nos detalhes](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/contracts/DocumentDetailsModal.tsx)
-- [Confirmação e atualização da lista](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/contracts/DocumentsPage.tsx)
+- [Confirmação e atualização da lista](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/contracts/DocumentsPage.tsx)
 
 ## CT12 · Consultar os documentos enviados para um fornecedor
 
@@ -2304,7 +2398,7 @@ Se a lista estiver vazia, o CRM mostra **Nenhum documento enviado para assinatur
 
 ## AS01 · Ler e assinar um contrato recebido por link
 
-1. Abra o link de assinatura que você recebeu da clínica.
+1. Abra o link de assinatura que você recebeu do estúdio.
 2. Leia o contrato e confira os dados.
 3. Na seção **Assinatura**, confira **Nome completo** e preencha **CPF de quem assina**.
 4. Desenhe sua assinatura na **Área de assinatura**. Use **Limpar assinatura** se quiser refazer.
@@ -2316,7 +2410,7 @@ A página confirma a assinatura. Consulte a cópia assinada ou use a opção de 
 **Perguntas:** Como assinar um contrato recebido por link? | Como assino um contrato pelo celular? | Onde desenho minha assinatura no contrato? | Recebi o contrato num link. Onde assino pelo celular?
 
 **Fontes:**
-- [Página pública e confirmação da assinatura](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/contracts/PublicSignaturePage.tsx)
+- [Página pública e confirmação da assinatura](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/contracts/PublicSignaturePage.tsx)
 - [Campos do formulário público](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/contracts/PublicSignatureLayout.tsx)
 
 ## AS02 · Ler e assinar um recibo recebido por link
@@ -2333,7 +2427,7 @@ A página informa que o recibo foi assinado e mostra a assinatura registrada. Us
 **Perguntas:** Como assinar um recibo que recebi por link? | Como assino um recibo pelo celular? | Como assinar um recibo pelo celular? | Onde coloco meu CPF para assinar o recibo?
 
 **Fontes:**
-- [Página pública e confirmação do recibo](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/PublicReceiptSignaturePage.tsx)
+- [Página pública e confirmação do recibo](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/PublicReceiptSignaturePage.tsx)
 - [Teste de assinatura em tela de celular](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/e2e/public-signature.spec.ts)
 
 ## VE01 · Registrar uma venda de produto
@@ -2427,7 +2521,7 @@ A aba **Nova venda** abre para escolher o cliente e os itens.
 **Perguntas:** Onde consulto o estoque de produtos? | Como iniciar uma venda pelo estoque? | Onde vejo as movimentações dos produtos?
 
 **Fontes:**
-- [Lista, movimentações e atalho de venda](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/sales/InventorySection.tsx)
+- [Lista, movimentações e atalho de venda](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/sales/InventorySection.tsx)
 
 ## VE07 · Cadastrar um produto com preço e estoque inicial
 
@@ -2443,7 +2537,7 @@ Confira o produto na lista **Produtos**, com preço e quantidade disponíveis.
 **Perguntas:** Como cadastrar um produto? | Como cadastrar produto com estoque inicial? | Onde informo o preço de venda do produto?
 
 **Fontes:**
-- [Estoque e entrada do cadastro](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/sales/InventorySection.tsx)
+- [Estoque e entrada do cadastro](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/sales/InventorySection.tsx)
 - [Campos e salvamento do produto](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/sales/ProductModal.tsx)
 
 ## VE08 · Editar um produto cadastrado
@@ -2459,7 +2553,7 @@ Confira as informações atualizadas na lista. Para corrigir somente a quantidad
 **Perguntas:** Como editar um produto? | Como mudar o preço de um produto cadastrado? | Onde altero o nome de um item do estoque?
 
 **Fontes:**
-- [Ação de edição no estoque](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/sales/InventorySection.tsx)
+- [Ação de edição no estoque](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/sales/InventorySection.tsx)
 - [Formulário do produto](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/sales/ProductModal.tsx)
 
 ## VE09 · Ajustar o estoque de um produto
@@ -2475,7 +2569,7 @@ Confira a quantidade atual do produto e a nova movimentação em **Histórico de
 **Perguntas:** Como ajustar o estoque de um produto? | Como corrigir a quantidade em estoque? | Onde registro uma entrada ou saída de estoque? | A quantidade contada está diferente do estoque. Onde ajusto?
 
 **Fontes:**
-- [Entrada do ajuste e histórico de estoque](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/sales/InventorySection.tsx)
+- [Entrada do ajuste e histórico de estoque](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/sales/InventorySection.tsx)
 
 ## VE10 · Cadastrar categorias e marcas de produtos
 
@@ -2518,12 +2612,12 @@ O nome aparece na lista de **Fornecedores**. Use **Pedidos** na linha correspond
 7. Clique em **Salvar filtros**.
 8. Confira o cliente, a descrição, o vencimento e o valor. Na linha correspondente, clique em **Mais** para abrir as ações da parcela.
 
-As ações disponíveis variam conforme a situação da parcela. Se a lista estiver vazia, confira a filial selecionada, o filtro de situação e as datas.
+Use **Anterior** ou **Próxima** no fim da lista quando houver mais de uma página. As ações disponíveis variam conforme a situação da parcela. Se a lista estiver vazia, confira a filial selecionada, o filtro de situação e as datas.
 
 **Perguntas:** Como localizar uma parcela no Financeiro? | Como filtrar parcelas vencidas? | Onde ficam as opções de uma parcela em Contas a receber?
 
 **Fontes:**
-- [Lista de parcelas e ações por situação](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/ReceivablesList.tsx)
+- [Lista de parcelas e ações por situação](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/ReceivablesList.tsx)
 - [Datas e filtros de classificação](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/FinanceEntryFilters.tsx)
 
 ## FI03 · Registrar um recebimento parcial
@@ -2541,7 +2635,7 @@ A parcela original aparece paga pelo valor recebido. O restante aparece como out
 
 **Fontes:**
 - [Valor recebido, conferência e baixa parcial](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/SettleModal.tsx)
-- [Exibição das parcelas após a baixa](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/ReceivablesList.tsx)
+- [Exibição das parcelas após a baixa](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/ReceivablesList.tsx)
 
 ## FI04 · Registrar um recebimento dividido entre formas de pagamento
 
@@ -2573,7 +2667,7 @@ Confira o valor atualizado. A justificativa fica registrada no histórico.
 **Perguntas:** Como ajustar uma parcela em aberto? | Onde corrijo o valor de uma parcela antes da baixa? | Cobrei o valor errado. Posso arrumar a parcela antes de receber?
 
 **Fontes:**
-- [Ações da parcela](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/ReceivablesList.tsx)
+- [Ações da parcela](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/ReceivablesList.tsx)
 - [Valor e justificativa](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/ReceivableAdjustModal.tsx)
 
 ## FI07 · Anexar, baixar ou excluir um comprovante de pagamento
@@ -2601,12 +2695,14 @@ Confira os arquivos em **Anexados**. O formulário da baixa aceita PDF, PNG ou J
 5. Em **Assinatura do recibo**, veja os campos **Enviado em**, **Visualizado em** e **Assinado em**.
 6. Clique em **Imprimir recibo** para abrir a impressão do navegador.
 
+Para listar só parcelas com recibo pendente de assinatura, consulte o guia **FI35**.
+
 O número do recibo aparece no topo da janela. Use a opção de impressão do navegador para imprimir ou salvar em PDF.
 
 **Perguntas:** Como ver o recibo de uma parcela? | Como imprimir um recibo de pagamento? | Onde acompanho a assinatura do recibo?
 
 **Fontes:**
-- [Ação Recibo na parcela paga](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/ReceivablesList.tsx)
+- [Ação Recibo na parcela paga](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/ReceivablesList.tsx)
 - [Detalhes, impressão e acompanhamento do recibo](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/ReceiptModal.tsx)
 
 ## FI09 · Preparar o envio do link de assinatura de um recibo
@@ -2637,7 +2733,7 @@ Confira o destinatário e o conteúdo no canal antes de enviar. A mensagem prepa
 **Perguntas:** Como contatar um cliente sobre uma parcela? | Onde preparo um lembrete de parcela pelo WhatsApp?
 
 **Fontes:**
-- [Menu da parcela](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/ReceivablesList.tsx)
+- [Menu da parcela](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/ReceivablesList.tsx)
 - [Mensagem e canais da parcela](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/ReceivableContactModal.tsx)
 
 ## FI12 · Renegociar parcelas a receber
@@ -2652,8 +2748,8 @@ As parcelas antigas ficam canceladas e as novas aparecem com o valor dividido e 
 **Perguntas:** Como renegociar parcelas de um cliente? | Onde divido um saldo em novas parcelas no Financeiro? | Como combinar novas datas para boletos atrasados?
 
 **Fontes:**
-- [Seleção e ação na lista](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/ReceivablesList.tsx)
-- [Execução da renegociação no Financeiro](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/FinancePage.tsx)
+- [Seleção e ação na lista](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/ReceivablesList.tsx)
+- [Execução da renegociação no Financeiro](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/FinancePage.tsx)
 
 ## FI13 · Corrigir datas ou classificar um lançamento
 
@@ -2668,8 +2764,8 @@ Abra a linha novamente para conferir a classificação e as datas corrigidas.
 **Perguntas:** Como corrigir a data de um lançamento? | Onde altero a categoria ou centro de custo de um lançamento?
 
 **Fontes:**
-- [Seleção e ações dos lançamentos](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/FinanceClassificationPanel.tsx)
-- [Fluxo dos lançamentos financeiros](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/FinancePage.tsx)
+- [Seleção e ações dos lançamentos](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/FinanceClassificationPanel.tsx)
+- [Fluxo dos lançamentos financeiros](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/FinancePage.tsx)
 
 ## FI14 · Localizar e filtrar contas a pagar
 
@@ -2679,12 +2775,12 @@ Abra a linha novamente para conferir a classificação e as datas corrigidas.
 4. Escolha, se precisar, **Data considerada**, o intervalo, **Situação do lançamento**, categoria ou fornecedor.
 5. Clique em **Salvar filtros**.
 
-Confira o resultado nos grupos da lista, como **A vencer**. Use **Limpar campos** na janela se precisar descartar os filtros.
+Confira o resultado nos grupos da lista, como **A vencer**. Se houver mais de uma página, use **Anterior** ou **Próxima** no fim da lista. Use **Limpar campos** na janela se precisar descartar os filtros.
 
 **Perguntas:** Como filtrar contas a pagar? | Onde localizo uma despesa no Financeiro? | Como buscar um lançamento em Contas a pagar?
 
 **Fontes:**
-- [Contas a pagar e acesso à lista](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/FinancePage.tsx)
+- [Contas a pagar e acesso à lista](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/FinancePage.tsx)
 - [Pesquisa e filtros dos lançamentos](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/FinanceEntryFilters.tsx)
 
 ## FI15 · Registrar uma despesa pontual
@@ -2700,7 +2796,7 @@ Abra **Contas a pagar** e confira a despesa com a data e o valor informados.
 **Perguntas:** Como registrar uma despesa pontual? | Como cadastrar uma conta a pagar de uma vez? | Onde lanço uma despesa avulsa?
 
 **Fontes:**
-- [Entrada e lista de contas a pagar](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/FinancePage.tsx)
+- [Entrada e lista de contas a pagar](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/FinancePage.tsx)
 - [Campos e salvamento da despesa](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/NewExpenseModal.tsx)
 
 ## FI16 · Cadastrar uma despesa recorrente
@@ -2752,7 +2848,7 @@ Confira a conta entre os pagamentos registrados. Para corrigir um pagamento regi
 **Perguntas:** Como pagar uma conta a pagar no CRM? | Como registrar pagamento de despesa? | Onde confirmo o pagamento de uma conta?
 
 **Fontes:**
-- [Ação Pagar na lista](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/PayablesList.tsx)
+- [Ação Pagar na lista](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/PayablesList.tsx)
 - [Datas, forma e confirmação](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/PayableModal.tsx)
 
 ## FI19 · Informar o valor de uma conta a pagar variável
@@ -2767,7 +2863,7 @@ Confira o valor e a ação **Pagar** na linha. **Informar valor** aparece nas co
 **Perguntas:** Como ajustar uma conta a pagar de valor variável? | Onde informo o valor do mês de uma despesa fixa variável?
 
 **Fontes:**
-- [Condição da ação Informar valor](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/PayablesList.tsx)
+- [Condição da ação Informar valor](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/PayablesList.tsx)
 - [Valor mensal e confirmação](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/PayableAmountModal.tsx)
 
 ## FI20 · Estornar o pagamento de uma despesa
@@ -2783,7 +2879,7 @@ A conta volta a ficar em aberto. A ação **Pagar** fica disponível novamente.
 **Perguntas:** Como estornar o pagamento de uma despesa? | Como desfazer um pagamento em Contas a pagar? | Onde registro por que estou estornando uma despesa? | Marquei uma despesa como paga por engano. Como desfaço o pagamento? | Paguei uma conta de fornecedor por engano, como estorno? | Como volto atrás se marquei a conta de luz como paga?
 
 **Fontes:**
-- [Ação na linha da despesa paga](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/PayablesList.tsx)
+- [Ação na linha da despesa paga](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/PayablesList.tsx)
 - [Motivo e confirmação do estorno](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/ReversePaymentModal.tsx)
 
 ## FI21 · Cadastrar uma categoria ou um centro de custo
@@ -2798,7 +2894,7 @@ O cadastro fica disponível nos campos de classificação dos lançamentos. Em *
 **Perguntas:** Como cadastrar uma categoria de despesa? | Onde crio um centro de custo? | Como criar uma categoria no Financeiro?
 
 **Fontes:**
-- [Atalhos e salvamento da classificação](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/FinancePage.tsx)
+- [Atalhos e salvamento da classificação](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/FinancePage.tsx)
 - [Opções de cadastro na despesa](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/NewExpenseModal.tsx)
 
 ## FI22 · Cadastrar ou editar um fornecedor para uma despesa
@@ -2838,13 +2934,13 @@ Confira o número do pedido na lista do fornecedor.
 3. Compare **Base de cálculo**, **Percentual**, **Comissão** e **Situação**.
 4. Para revisar o cadastro de quem tem usuário vinculado, consulte **Configurações → Usuários**.
 
-A tela informa que a comissão cadastrada no usuário prevalece sobre a regra do profissional.
+A tela informa que a comissão cadastrada no usuário prevalece sobre a regra do profissional. Se houver mais de uma página, use **Anterior** ou **Próxima** no fim da lista.
 
 **Perguntas:** Onde vejo as comissões no Financeiro? | Como descobrir qual percentual entrou na comissão do profissional?
 
 **Fontes:**
-- [Aba de comissões e precedência das regras](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/FinancePage.tsx)
-- [Tabela e situação de cada comissão](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/CommissionsList.tsx)
+- [Aba de comissões e precedência das regras](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/FinancePage.tsx)
+- [Tabela e situação de cada comissão](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/CommissionsList.tsx)
 
 ## FI25 · Criar uma regra de comissão e conferir o recálculo
 
@@ -2873,8 +2969,8 @@ As comissões elegíveis aparecem com a situação e os valores calculados. A li
 **Perguntas:** Como gerar comissões do mês? | Onde calculo comissões de atendimentos ou presença em turma?
 
 **Fontes:**
-- [Ação de gerar comissões](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/FinancePage.tsx)
-- [Comissões calculadas e seus valores](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/CommissionsList.tsx)
+- [Ação de gerar comissões](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/FinancePage.tsx)
+- [Comissões calculadas e seus valores](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/CommissionsList.tsx)
 
 ## FI27 · Pagar ou estornar uma comissão pela folha
 
@@ -2889,8 +2985,8 @@ O pagamento e o estorno atuam sobre a despesa da folha inteira, que pode incluir
 **Perguntas:** Como pagar ou estornar uma comissão? | Como estornar o pagamento da folha com comissão?
 
 **Fontes:**
-- [Comissões e vínculo com a folha](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/CommissionsList.tsx)
-- [Pagamentos em Contas a pagar](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/PayablesList.tsx)
+- [Comissões e vínculo com a folha](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/CommissionsList.tsx)
+- [Pagamentos em Contas a pagar](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/PayablesList.tsx)
 - [Motivo e confirmação do estorno](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/ReversePaymentModal.tsx)
 
 ## FI28 · Conciliar ajustes de uma comissão já paga
@@ -2905,7 +3001,7 @@ A comissão original e seu pagamento continuam registrados. O CRM lança a difer
 **Perguntas:** Como conciliar ajuste de comissão já paga? | Onde vejo o ajuste de comissão após corrigir a presença na turma?
 
 **Fontes:**
-- [Lançamentos de comissão](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/CommissionsList.tsx)
+- [Lançamentos de comissão](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/CommissionsList.tsx)
 - [Revisão da origem e histórico de ajustes](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/CommissionReconciliationModal.tsx)
 
 ## FI29 · Configurar um colaborador para aparecer na folha
@@ -2921,7 +3017,7 @@ O colaborador com salário aparece na folha da competência consultada.
 **Perguntas:** Como incluir um colaborador na folha? | Onde defino o salário mensal de um usuário?
 
 **Fontes:**
-- [Configuração de salário no usuário](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/UserFormModal.tsx)
+- [Configuração de salário no usuário](https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/settings/UserFormModal.tsx)
 - [Lista da folha por filial](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/PayrollSection.tsx)
 
 ## FI30 · Registrar desconto, recompensa ou vale para um colaborador
@@ -2970,7 +3066,7 @@ Revise a data ou o horizonte antes de comparar os valores. A previsão distingue
 **Perguntas:** Onde vejo o caixa do dia? | Como consultar a previsão financeira? | Como mudar o horizonte da previsão? | Onde vejo quanto vai sobrar no caixa contando o que deve entrar?
 
 **Fontes:**
-- [Abas de Caixa do dia e Previsão](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/FinancePage.tsx)
+- [Abas de Caixa do dia e Previsão](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/FinancePage.tsx)
 - [Consulta por data](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/DailyCashSection.tsx)
 - [Horizonte e totais da previsão](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/FinanceForecastSection.tsx)
 
@@ -3004,6 +3100,24 @@ O navegador baixa o arquivo anexado à operação.
 **Fontes:**
 - [Listagem e download de comprovante externo](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/ExternalOperationsPanel.tsx)
 
+## FI35 · Encontrar recibos pendentes de assinatura
+
+1. Abra [**Financeiro › Contas a receber**](https://crm.organizastudios.com/financeiro).
+2. Clique em **Recibo não assinado** acima da lista.
+3. Localize a parcela pelo nome do cliente e pela descrição. Se a lista estiver vazia, confira a filial e os outros filtros.
+4. Na parcela, clique em **Recibo**.
+5. Confira **Assinatura do recibo** para ver se foi enviado, visualizado ou assinado.
+
+Você também pode abrir **Recibos não assinados** pelo sino **Notificações**, quando houver pendências visíveis para sua conta. O aviso do CRM considera o recibo desde que ele é gerado. O recibo sai dessa lista após a assinatura ou o cancelamento.
+
+**Perguntas:** Onde vejo os recibos não assinados? | Como listar os clientes que ainda não assinaram o recibo? | Como abrir as pendências de assinatura de recibo pelo sino? | Quando aparece o aviso de recibo sem assinatura?
+
+**Fontes:**
+- [Atalho do sino e aviso de assinatura pendente](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/app/notification-center.tsx)
+- [Aplicação do filtro ao abrir pelo aviso](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/FinancePage.tsx)
+- [Filtro de recibo não assinado e botão Recibo](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/ReceivablesList.tsx)
+- [Regra da contagem no CRM](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/api/src/modules/dashboard/routes.ts)
+
 ## RL02 · Consultar a retenção de clientes
 
 1. Abra [**Relatórios**](https://crm.organizastudios.com/relatorios).
@@ -3016,7 +3130,7 @@ Confira o período escolhido antes de comparar os resultados.
 **Perguntas:** Onde consulto a retenção de clientes? | Como ver a retenção mês a mês? | Onde fica o relatório de retenção? | Qual gráfico mostra se as pessoas continuam voltando?
 
 **Fontes:**
-- [Período e abas de clientes](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/reports/ReportsPage.tsx)
+- [Período e abas de clientes](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/reports/ReportsPage.tsx)
 - [Quadro de retenção](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/reports/ClientInsights.tsx)
 
 ## RL03 · Consultar o ranking de sessões e as faixas etárias
@@ -3032,7 +3146,7 @@ Os dois quadros ficam na mesma aba. Confira o período no alto antes de comparar
 **Perguntas:** Onde vejo o ranking de clientes? | Como ver as faixas etárias no relatório? | Onde vejo quem concluiu mais sessões?
 
 **Fontes:**
-- [Abas de análise de clientes](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/reports/ReportsPage.tsx)
+- [Abas de análise de clientes](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/reports/ReportsPage.tsx)
 - [Ranking e agrupamento por idade](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/reports/ClientInsights.tsx)
 
 ## RL04 · Analisar clientes sem retorno no relatório
@@ -3047,7 +3161,7 @@ A aba apresenta os clientes identificados pelo relatório. Quando o quadro estiv
 **Perguntas:** Onde vejo clientes sem retorno nos relatórios? | Como consultar relatório de clientes que não voltaram? | Onde analiso o quadro Clientes sem retorno?
 
 **Fontes:**
-- [Aba Sem retorno](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/reports/ReportsPage.tsx)
+- [Aba Sem retorno](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/reports/ReportsPage.tsx)
 - [Quadro de clientes sem retorno](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/reports/ClientInsights.tsx)
 
 ## RL05 · Consultar clientes e contratações nos relatórios
@@ -3063,7 +3177,7 @@ Depois da consulta, **Exportar clientes** e **Imprimir clientes** usam os result
 **Perguntas:** Como consultar clientes no relatório? | Onde vejo frequência e produtos contratados por cliente? | Como filtrar o relatório de clientes por nome?
 
 **Fontes:**
-- [Abas de relatórios de clientes](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/reports/ReportsPage.tsx)
+- [Abas de relatórios de clientes](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/reports/ReportsPage.tsx)
 - [Busca, filtros e resultados da consulta](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/reports/ClientDetailsSection.tsx)
 
 ## RL06 · Consultar o desempenho de campanhas nos relatórios
@@ -3079,7 +3193,7 @@ Confira o intervalo e o tipo selecionados antes de comparar os resultados.
 **Perguntas:** Onde vejo o desempenho de uma campanha? | Como filtrar o relatório de campanhas? | Onde exporto a planilha de campanhas?
 
 **Fontes:**
-- [Período e acesso ao relatório](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/reports/ReportsPage.tsx)
+- [Período e acesso ao relatório](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/reports/ReportsPage.tsx)
 - [Filtros e exportação de campanhas](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/reports/CampaignsSection.tsx)
 
 ## RL07 · Ler a composição da DRE
@@ -3143,13 +3257,13 @@ O navegador baixa uma planilha XLSX com o intervalo no nome do arquivo.
 **Perguntas:** Como exportar o relatório gerencial de vendas? | Como baixar o Excel detalhado de vendas? | Como filtrar o período de um relatório de vendas antes de baixar?
 
 **Fontes:**
-- [Período, seção e atualização do relatório](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/reports/ReportsPage.tsx)
+- [Período, seção e atualização do relatório](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/reports/ReportsPage.tsx)
 - [Exportação das vendas](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/reports/SalesInsights.tsx)
 
 ## RL11 · Consultar indicadores, rentabilidade e vendas detalhadas
 
 1. Abra [**Relatórios**](https://crm.organizastudios.com/relatorios) e confira o **Período de análise**.
-2. Em **Visão geral**, abra **Indicadores** e consulte **Como a clínica foi no período** e **Turmas e loja**.
+2. Em **Visão geral**, abra **Indicadores** e consulte **Como o estúdio foi no período** e **Turmas e loja**.
 3. Abra **Rentabilidade** para comparar serviços no quadro **Rentabilidade por serviço**.
 4. Abra **Vendas** para consultar **Evolução no período**, **Por tipo**, **Por item** e **Maiores compradores**.
 
@@ -3158,10 +3272,28 @@ Use o mesmo período para comparar as abas. Em **Vendas**, use **Exportar Excel 
 **Perguntas:** Onde vejo indicadores e rentabilidade? | Como consultar rentabilidade por serviço? | Onde analiso as vendas detalhadas nos relatórios?
 
 **Fontes:**
-- [Abas do resumo geral](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/reports/ReportsPage.tsx)
-- [Indicadores da clínica](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/reports/ClinicIndicators.tsx)
+- [Abas do resumo geral](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/reports/ReportsPage.tsx)
+- [Indicadores do estúdio](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/reports/ClinicIndicators.tsx)
 - [Tabelas de rentabilidade](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/reports/ProfitTables.tsx)
 - [Detalhes de vendas](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/reports/SalesInsights.tsx)
+
+## RL12 · Baixar o backup do painel em Excel
+
+1. Abra [**Relatórios**](https://crm.organizastudios.com/relatorios).
+2. Confira a filial selecionada.
+3. Em **Período de análise**, escolha um intervalo de até 31 dias.
+4. Em **Visão geral**, abra **Indicadores**.
+5. Clique em **Baixar backup (Excel)**.
+6. Abra a planilha e confira as abas **Turmas**, **Calendário** e **Lista de espera**.
+
+O botão depende da permissão de exportar relatórios gerenciais. Se ele estiver desativado, confira a duração do período. Valores financeiros exigem acesso ao Financeiro. O calendário calcula os horários livres a partir do expediente cadastrado, descontando atendimentos, aulas e bloqueios. Feriados e profissionais sem expediente aparecem sem horários livres.
+
+**Perguntas:** Como baixar o backup do painel em Excel? | Como baixar o backup do dashboard em Excel? | Onde exporto a planilha com turmas, horários livres e lista de espera? | Como consultar os horários livres das profissionais numa planilha?
+
+**Fontes:**
+- [Aba Indicadores, limite de datas e botão de backup](https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/reports/ReportsDetails.tsx)
+- [Teste de download e de período maior que 31 dias](https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/reports/dashboard-backup.integration.test.tsx)
+- [Escopo de filial, acesso financeiro e conteúdo do Excel](https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/api/src/modules/reports/dashboard-backup.integration.test.ts)
 
 ## HI01 · Pesquisar e filtrar alterações no Histórico
 
@@ -3191,13 +3323,13 @@ Em **Resumo**, confira **O que aconteceu**, a **Área**, **Quem realizou** e **Q
 
 **Fontes:**
 - [Botão Ver detalhes no Histórico](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/history/HistoryPage.tsx)
-- [Abas e campos da alteração](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/history/HistoryDetailsModal.tsx)
+- [Abas e campos da alteração](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/history/HistoryDetailsModal.tsx)
 
 ## CF01 · Navegar em Configurações e salvar ou descartar alterações
 
 1. Abra [**Configurações**](https://crm.organizastudios.com/configuracoes).
-2. Clique na aba que quer consultar, como **Clínica**, **Usuários** ou **Filiais**.
-3. Se fizer mudanças, use o botão de salvamento da aba. Em **Clínica**, ele se chama **Salvar configurações**.
+2. Clique na aba que quer consultar, como **Estúdio**, **Usuários** ou **Filiais**.
+3. Se fizer mudanças, use o botão de salvamento da aba. Em **Estúdio**, ele se chama **Salvar configurações**.
 4. Se tentar trocar de aba com uma edição pendente, leia **Salvar as alterações?**.
 5. Na janela, clique em **Salvar alterações** para gravar, **Descartar alterações** para sair sem gravar ou **Continuar editando** para voltar ao formulário.
 
@@ -3206,21 +3338,23 @@ Ao descartar, os campos voltam aos valores salvos. Ao gravar, abra a aba de novo
 **Perguntas:** Como navegar nas configurações? | Como descartar uma alteração ao mudar de aba? | Como salvar as alterações em Configurações?
 
 **Fontes:**
-- [Navegação e confirmação da troca de aba](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/SettingsPage.tsx)
+- [Navegação e confirmação da troca de aba](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/settings/SettingsPage.tsx)
 
-## CF02 · Atualizar dados e apresentação da clínica
+## CF02 · Atualizar dados e apresentação do estúdio
 
-1. Abra [**Configurações**](https://crm.organizastudios.com/configuracoes) e clique em **Clínica**.
-2. Em **Dados da clínica**, revise **Nome**, **Razão social**, a identificação e os contatos.
-3. Se precisar atualizar a imagem, use **Logotipo**.
+1. Abra [**Configurações**](https://crm.organizastudios.com/configuracoes) e clique em **Estúdio**.
+2. Em **Identificação**, revise **Nome**, **Razão social** e os dados de identificação.
+3. Se quiser trocar a imagem, escolha um arquivo PNG, JPEG, WebP ou SVG de até 2 MB em **Logotipo**.
 4. Clique em **Salvar configurações**.
 
-Reabra **Clínica** e confira os dados salvos.
+Confira a mensagem **Dados do estúdio salvos.** O logotipo personalizado também aparece na tela de entrada e no ícone da aba do navegador. Na tela de entrada, o nome salvo em **Nome** aparece com o logotipo personalizado. O título da aba do navegador continua sendo **Organiza Studios**.
 
-**Perguntas:** Como alterar a razão social da clínica? | Onde edito os dados e o logotipo da clínica?
+**Perguntas:** Como alterar a razão social da clínica? | Onde edito os dados e o logotipo do estúdio? | Como trocar a logo do login e o ícone da aba?
 
 **Fontes:**
-- [Campos de identificação, imagem e salvamento](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/ClinicSettingsContent.tsx)
+- [Campos de identificação, imagem e salvamento](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/settings/ClinicSettingsContent.tsx)
+- [Logotipo na entrada e ícone do navegador](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/auth/LoginPage.tsx)
+- [Teste do logotipo e do ícone da aba](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/auth/login-branding.integration.test.tsx)
 
 ## CF03 · Cadastrar um usuário e associá-lo às filiais
 
@@ -3236,7 +3370,7 @@ Confira o usuário na lista. A seção **Filiais** aparece para usuário comum q
 
 **Fontes:**
 - [Lista e ações dos usuários](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/AdminUsersContent.tsx)
-- [Cadastro e seleção de filiais](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/UserFormModal.tsx)
+- [Cadastro e seleção de filiais](https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/settings/UserFormModal.tsx)
 
 ## CF04 · Selecionar, copiar ou limpar permissões de um usuário
 
@@ -3250,7 +3384,7 @@ Reabra o cadastro e confira as permissões. Para usar ações de um módulo, o u
 **Perguntas:** Como copiar permissões de um usuário? | Como retirar ou mudar permissões de um usuário comum? | Como liberar o Financeiro para uma funcionária e restringir para outra?
 
 **Fontes:**
-- [Cópia e salvamento das permissões](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/UserFormModal.tsx)
+- [Cópia e salvamento das permissões](https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/settings/UserFormModal.tsx)
 - [Seleção e limpeza de permissões](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/PermissionEditor.tsx)
 
 ## CF05 · Editar, desativar ou ativar um usuário
@@ -3267,7 +3401,7 @@ Confira os dados e a situação na lista. A gestão de usuários está disponív
 
 **Fontes:**
 - [Lista e ações Ativar e Desativar](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/AdminUsersContent.tsx)
-- [Campos e salvamento da edição](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/UserFormModal.tsx)
+- [Campos e salvamento da edição](https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/settings/UserFormModal.tsx)
 
 ## CF06 · Redefinir a senha ou encerrar sessões de outro usuário
 
@@ -3298,7 +3432,7 @@ Reabra o cadastro para conferir o nome de Agenda e o percentual salvo.
 **Perguntas:** Como ligar um usuário à agenda? | Onde cadastro a comissão de um profissional da agenda?
 
 **Fontes:**
-- [Dados de Agenda e comissão no usuário](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/UserFormModal.tsx)
+- [Dados de Agenda e comissão no usuário](https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/settings/UserFormModal.tsx)
 - [Campos do profissional](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/UserAgendaFields.tsx)
 
 ## CF08 · Cadastrar uma filial
@@ -3390,7 +3524,7 @@ O feriado aparece na lista com a data e o nome informados. Na Agenda, consulte o
 **Perguntas:** Como adicionar um feriado manual? | Onde cadastro um feriado na agenda? | Como colocar um feriado local no CRM?
 
 **Fontes:**
-- [Cadastro e lista de feriados](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/HolidaysContent.tsx)
+- [Cadastro e lista de feriados](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/settings/HolidaysContent.tsx)
 - [Exibição do feriado na Agenda](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/agenda/AgendaPage.tsx)
 
 ## CF14 · Importar ou excluir feriados
@@ -3407,7 +3541,7 @@ Os feriados importados aparecem com suas datas. Depois da exclusão, confira se 
 
 **Fontes:**
 - [Seleção e importação de feriados](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/ImportHolidaysModal.tsx)
-- [Lista e ação de excluir](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/HolidaysContent.tsx)
+- [Lista e ação de excluir](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/settings/HolidaysContent.tsx)
 
 ## CF15 · Configurar a finalização automática dos atendimentos
 
@@ -3440,8 +3574,8 @@ Reabra a aba e confira o limite salvo. O máximo limita as opções de parcelame
 ## CF17 · Consultar, criar ou revogar uma chave de API
 
 1. Abra [**Configurações › Integrações › Chaves de API**](https://crm.organizastudios.com/configuracoes?secao=integracoes&integracao=chaves) com uma conta administradora.
-2. Em **Chaves ativas**, confira todas as chaves da clínica que ainda podem ser revogadas. Cada item mostra o nome, o início do token, as permissões, quem criou e o último uso.
-3. Para criar uma chave, clique em **Nova chave**, preencha **Nome**, selecione as **Permissões** e clique em **Criar chave**. **Consultar dados da clínica** libera a leitura de vendas, valores a receber, clientes com pagamentos e planos, filiais, serviços, profissionais, turmas, catálogo de planos, leads e lista de espera. **Cadastrar e alterar leads e vendas** libera criar e alterar leads (contatos, tarefas e conversão), cadastrar clientes, inscrever em turma, vender plano e mexer na lista de espera.
+2. Em **Chaves ativas**, confira todas as chaves do estúdio que ainda podem ser revogadas. Cada item mostra o nome, o início do token, as permissões, quem criou e o último uso.
+3. Para criar uma chave, clique em **Nova chave**, preencha **Nome**, selecione as **Permissões** e clique em **Criar chave**. **Consultar dados do estúdio** libera a leitura de vendas, valores a receber, clientes com pagamentos e planos, filiais, serviços, profissionais, turmas, catálogo de planos, leads e lista de espera. **Cadastrar e alterar leads e vendas** libera criar e alterar leads (contatos, tarefas e conversão), cadastrar clientes, inscrever em turma, vender plano e mexer na lista de espera.
 4. Na tela **Chave criada**, use **Copiar token**, guarde-o no local seguro da integração e clique em **Concluir**. O token completo aparece somente ao criar a chave.
 5. Para encerrar um acesso, clique em **Revogar** ao lado da chave e confirme com **Revogar**. A chave perde o acesso imediatamente e passa a aparecer em **Chaves revogadas**.
 
@@ -3449,7 +3583,7 @@ Reabra a aba e confira o limite salvo. O máximo limita as opções de parcelame
 
 **Fontes:**
 - [Navegação de Integrações](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/IntegrationsContent.tsx)
-- [Chaves ativas, revogação e histórico](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/IntegrationKeysContent.tsx)
+- [Chaves ativas, revogação e histórico](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/settings/IntegrationKeysContent.tsx)
 - [Criação, permissões e cópia do token](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/IntegrationKeyCreateModal.tsx)
 
 ## CF18 · Vincular e gerenciar avisos do Telegram em chats pessoais e grupos
@@ -3463,12 +3597,15 @@ Reabra a aba e confira o limite salvo. O máximo limita as opções de parcelame
 
 Cada código vale 10 minutos e pode ser usado uma vez. Para verificar o recebimento de um assunto selecionado, confira no chat se chegou o aviso após uma ação correspondente no CRM. Os comandos de agenda respondem no chat privado.
 
+Os avisos de **Recibos** no Telegram incluem o lembrete **Recibos para assinar**. Sem horário configurado, ele pode sair no primeiro comando ou mensagem processada pelo bot a partir das 18h no fuso do estúdio, no máximo uma vez no dia quando houver pendências. No CRM, o aviso **Recibos não assinados** aparece desde a geração do recibo.
+
 **Perguntas:** Como vincular o Telegram ao CRM? | Como configurar avisos do CRM em um grupo do Telegram? | Como mudar ou desativar avisos do Telegram? | Como desvincular um chat ou grupo do Telegram do CRM? | Como conferir o vínculo do Telegram depois de clicar em Já enviei?
 
 **Fontes:**
 - [Navegação de Integrações](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/IntegrationsContent.tsx)
-- [Vínculo, assuntos e desvinculação na tela de Integrações](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/TelegramIntegrationContent.tsx)
+- [Vínculo, assuntos e desvinculação na tela de Integrações](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/settings/TelegramIntegrationContent.tsx)
 - [Expiração dos códigos e assuntos disponíveis](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/packages/contracts/src/integrations/telegram.ts)
+- [Horário e envio do lembrete de recibos pelo Telegram](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/api/src/modules/integrations/telegram-commands.ts)
 
 ## CF19 · Criar ou editar uma etiqueta manual
 
@@ -3500,7 +3637,7 @@ Confira a remoção na lista manual e o nome ou a cor na lista automática. A et
 - [Exclusão da etiqueta manual](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/PatientTagsContent.tsx)
 - [Edição da apresentação automática](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/AutomaticTagEditModal.tsx)
 
-## CF21 · Gerenciar catálogos comerciais da clínica
+## CF21 · Gerenciar catálogos comerciais
 
 1. Abra [**Configurações**](https://crm.organizastudios.com/configuracoes) e clique em **Cadastros**.
 2. Localize o quadro desejado, como **Origens**, **Formas de contato** ou **Motivos de não efetivação**.
@@ -3513,7 +3650,7 @@ Confira o item no quadro. Uma origem ativa pode ser selecionada em **Novo lead**
 
 **Fontes:**
 - [Quadros dos cadastros comerciais](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/ClinicCatalogsContent.tsx)
-- [Ações de cada catálogo](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/CatalogSection.tsx)
+- [Ações de cada catálogo](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/settings/CatalogSection.tsx)
 
 ## CF22 · Cadastrar um serviço e definir os recursos
 
@@ -3528,7 +3665,7 @@ Confira o serviço na lista. O formulário explica que, com a lista de recursos 
 **Perguntas:** Onde cadastro um serviço? | Como limitar as salas de um serviço? | Como indicar quais profissionais atendem um serviço?
 
 **Fontes:**
-- [Cadastro do serviço e restrições de recursos](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/AdministrativeRegistrySection.tsx)
+- [Cadastro do serviço e restrições de recursos](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/settings/AdministrativeRegistrySection.tsx)
 
 ## CF23 · Cadastrar ou editar uma sala e sua capacidade
 
@@ -3542,7 +3679,7 @@ Confira a sala e sua capacidade na lista.
 **Perguntas:** Como cadastrar uma sala? | Onde mudo a capacidade de uma sala? | Como editar uma sala de atendimento?
 
 **Fontes:**
-- [Cadastro e capacidade da sala](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/AdministrativeRegistrySection.tsx)
+- [Cadastro e capacidade da sala](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/settings/AdministrativeRegistrySection.tsx)
 
 ## CF24 · Conectar o Claude ao manual do CRM
 
@@ -3553,13 +3690,32 @@ Confira a sala e sua capacidade na lista.
 5. Em **Authentication**, escolha **No sign in**. Em **Request headers**, adicione o nome `Authorization` com o valor `Bearer <token>`, usando o token entregue por quem administra a hospedagem do CRM. Nunca coloque o token no endereço. O token não aparece no CRM; para trocá-lo, fale com quem administra a hospedagem.
 6. Salve, ative o conector numa conversa e faça uma pergunta sobre o uso do CRM, por exemplo "Como remarcar um atendimento?".
 
-O conector só consulta os guias do manual do CRM. Ele não lê nem altera os dados da clínica.
+O conector só consulta os guias do manual do CRM. Ele não lê nem altera os dados do estúdio.
 
 **Perguntas:** Como conectar o Claude ao manual MCP do CRM? | Como usar o manual do CRM no Claude? | Onde vejo o endereço do conector MCP? | Onde pego o token do conector MCP do manual? | O conector MCP do manual lê os dados da clínica?
 
 **Fontes:**
 - [Navegação de Integrações](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/IntegrationsContent.tsx)
-- [Situação, endereço, cópia e passos do conector](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/McpConnectorContent.tsx)
+- [Situação, endereço, cópia e passos do conector](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/settings/McpConnectorContent.tsx)
+
+## CF25 · Cadastrar o expediente semanal de uma profissional
+
+1. Como administrador, abra [**Configurações › Usuários**](https://crm.organizastudios.com/configuracoes?secao=usuarios).
+2. Clique em **Editar** na linha da profissional. Se ela ainda não estiver vinculada à Agenda, configure esse vínculo e salve o usuário primeiro.
+3. Em **Expediente**, clique em **Editar expediente**.
+4. No dia em que ela atende, clique em **Adicionar intervalo**.
+5. Informe o início e o fim do intervalo. Para registrar uma pausa, deixe um espaço entre dois intervalos.
+6. Clique em **Salvar expediente**.
+7. Reabra **Editar expediente** para conferir os horários salvos.
+
+Use horários em passos de cinco minutos, com até seis intervalos sem sobreposição por dia. Se precisar retirar um intervalo, clique no **X** da linha e salve. O expediente serve para calcular horários livres no relatório. A Agenda continua aceitando atendimentos fora do expediente.
+
+**Perguntas:** Como cadastrar o expediente de uma profissional? | Como cadastrar a disponibilidade semanal da profissional? | Onde mudo os dias e horários de trabalho da instrutora? | Como colocar o intervalo de almoço no expediente?
+
+**Fontes:**
+- [Vínculo e acesso ao expediente no usuário](https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/settings/UserFormModal.tsx)
+- [Dias, intervalos e botão de salvar](https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/settings/ProfessionalAvailabilityModal.tsx)
+- [Teste de edição e salvamento dos horários](https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/settings/professional-availability.integration.test.tsx)
 
 ## MP01 · Atualizar seu nome ou sua foto de perfil
 
@@ -3619,29 +3775,49 @@ O cadastro sai da lista de clientes. Na tela **Clientes**, clique em **Abrir lix
 - [Ação de excluir na ficha](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/patients/PatientDetailPage.tsx)
 - [Confirmação de envio para a lixeira](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/trash/SendToTrashModal.tsx)
 
-## LX02 · Consultar a Lixeira e restaurar um cadastro de cliente
+## LX04 · Enviar um atendimento, um lead ou um plano para a Lixeira
 
-1. Abra [**Clientes**](https://crm.organizastudios.com/clientes).
-2. Clique em **Abrir lixeira** no alto da página.
+Abra o módulo do registro que você quer remover. A ação depende de permissão para enviar à Lixeira.
+
+1. Na [**Agenda**](https://crm.organizastudios.com/agenda), abra os detalhes do atendimento. No [**CRM comercial**](https://crm.organizastudios.com/comercial), abra os detalhes do lead. Em [**Planos e sessões**](https://crm.organizastudios.com/planos), localize o cartão do plano do cliente.
+2. No registro correto, clique no ícone de lixeira **Excluir**.
+3. Leia a confirmação e clique em **Enviar para a lixeira**.
+4. Confira se o item saiu da lista. Para encontrá-lo, clique em **Abrir lixeira** no mesmo módulo, se a conta tiver acesso à Lixeira.
+
+O CRM pode recusar o envio de um plano com atendimento futuro vinculado. Leia o aviso antes de alterar o atendimento.
+
+**Perguntas:** Como mandar um atendimento para a lixeira? | Como enviar um lead para a lixeira? | Onde excluo um plano de cliente para a lixeira?
+
+**Fontes:**
+- [Ação Excluir nos detalhes do atendimento](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/agenda/AppointmentDetailsModal.tsx)
+- [Ação Excluir nos detalhes do lead](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/commercial/LeadDetailsModal.tsx)
+- [Ação Excluir no cartão do plano](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/plans/PlansPage.tsx)
+- [Confirmação do envio](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/trash/SendToTrashModal.tsx)
+- [Regras para enviar e restaurar os registros](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/api/src/storage/memory/trash.ts)
+
+## LX02 · Consultar a Lixeira e restaurar um cadastro ou atendimento
+
+1. Abra a tela de origem em [**Clientes**](https://crm.organizastudios.com/clientes), [**Agenda**](https://crm.organizastudios.com/agenda), [**CRM comercial**](https://crm.organizastudios.com/comercial) ou [**Planos e sessões**](https://crm.organizastudios.com/planos).
+2. Clique no ícone **Abrir lixeira** no alto da página.
 3. Localize o item pelo nome e confira a data de exclusão.
 4. Ao lado do cadastro correto, clique em **Restaurar**.
 
-O cadastro sai da Lixeira e volta à lista de **Clientes**. Use a busca para localizá-lo.
+O item sai da Lixeira e volta ao módulo de origem. Use a busca ou confira a data do compromisso na **Agenda**. Se houver conflito de horário ou outro vínculo pendente, leia o aviso exibido ao tentar restaurar.
 
-**Perguntas:** Como restaurar um cliente da lixeira? | Onde vejo os clientes excluídos? | Como desfazer o envio de um cliente para a lixeira? | Joguei o cadastro fora por engano. Como trago a aluna de volta?
+**Perguntas:** Como restaurar um cliente da lixeira? | Onde vejo os clientes excluídos? | Como desfazer o envio de um cliente para a lixeira? | Joguei o cadastro fora por engano. Como trago a aluna de volta? | Como restaurar um atendimento, um lead ou um plano da lixeira? | Onde recupero um lead excluído? | Como restaurar um plano da lixeira?
 
 **Fontes:**
 - [Lista de excluídos e ação Restaurar](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/trash/TrashModal.tsx)
 
-## LX03 · Conferir os efeitos e excluir um cadastro definitivamente
+## LX03 · Conferir os efeitos e excluir um item definitivamente
 
-1. Abra [**Clientes**](https://crm.organizastudios.com/clientes) e clique em **Abrir lixeira**.
-2. Localize o cadastro certo e clique em **Excluir em definitivo** na linha dele.
+1. Abra **Clientes**, **Agenda**, **CRM comercial** ou **Planos e sessões**, conforme a origem do item. Clique em **Abrir lixeira**.
+2. Localize o item certo e clique em **Excluir em definitivo** na linha dele.
 3. Aguarde a lista de registros ligados que também serão apagados e leia o aviso.
 4. Se quiser prosseguir, digite **EXCLUIR** no campo de confirmação.
 5. Clique em **Excluir em definitivo**.
 
-O cadastro sai da Lixeira. Essa exclusão é permanente. Se quiser manter a possibilidade de recuperar o item, clique em **Voltar** antes de confirmar.
+O item sai da Lixeira. Essa exclusão é permanente. Se quiser manter a possibilidade de recuperar o item, clique em **Voltar** antes de confirmar.
 
 **Perguntas:** Como excluir definitivamente um cliente? | O que vai ser apagado junto na lixeira? | Por que preciso digitar EXCLUIR para apagar um cadastro?
 

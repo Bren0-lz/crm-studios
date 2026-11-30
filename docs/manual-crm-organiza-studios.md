@@ -4,7 +4,7 @@
 
 **Cobertura parcial.** A consulta ao sistema foi de leitura. Nenhum formulário foi enviado. Os resultados de gravação citados vêm das asserções dos testes consultados no repositório. Os testes foram lidos, sem execução nesta auditoria.
 
-Os caminhos começam no menu lateral. O nome de uma opção pode variar se a clínica personalizou o menu. O acesso de usuários comuns depende da permissão para cada operação. [Menu da revisão](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/app/navItems.ts) · [Permissões](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/docs/permissoes.md)
+Os caminhos começam no menu lateral. O nome de uma opção pode variar se o estúdio personalizou o menu. O acesso de usuários comuns depende da permissão para cada operação. [Menu da revisão](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/app/navItems.ts) · [Permissões](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/docs/permissoes.md)
 
 ## Índice
 
@@ -171,7 +171,7 @@ Os caminhos começam no menu lateral. O nome de uma opção pode variar se a cl�
 
 **Verificação:** Formulário visto na interface. Código marca Origem e Interesse como obrigatórios. A confirmação e o cartão são verificados no teste de integração.
 
-**Fontes:** [CRM comercial](https://crm.organizastudios.com/comercial) · [CommercialPage.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/commercial/CommercialPage.tsx) · [LeadModal.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/commercial/LeadModal.tsx) · [lead-form-conversion.integration.test.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/commercial/lead-form-conversion.integration.test.tsx)
+**Fontes:** [CRM comercial](https://crm.organizastudios.com/comercial) · [CommercialPage.tsx](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/commercial/CommercialPage.tsx) · [LeadModal.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/commercial/LeadModal.tsx) · [lead-form-conversion.integration.test.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/commercial/lead-form-conversion.integration.test.tsx)
 
 <a id="tarefa-5"></a>
 
@@ -195,7 +195,7 @@ Os caminhos começam no menu lateral. O nome de uma opção pode variar se a cl�
 
 **Verificação:** A tela do funil foi vista sem cartões. Caminho no cartão, condições e resultado verificados no código e no teste de integração.
 
-**Fontes:** [CRM comercial](https://crm.organizastudios.com/comercial) · [CommercialPage.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/commercial/CommercialPage.tsx) · [LeadCard.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/commercial/LeadCard.tsx) · [LeadConvertModal.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/commercial/LeadConvertModal.tsx) · [lead-form-conversion.integration.test.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/commercial/lead-form-conversion.integration.test.tsx)
+**Fontes:** [CRM comercial](https://crm.organizastudios.com/comercial) · [CommercialPage.tsx](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/commercial/CommercialPage.tsx) · [LeadCard.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/commercial/LeadCard.tsx) · [LeadConvertModal.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/commercial/LeadConvertModal.tsx) · [lead-form-conversion.integration.test.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/commercial/lead-form-conversion.integration.test.tsx)
 
 <a id="tarefa-6"></a>
 
@@ -287,7 +287,7 @@ Os caminhos começam no menu lateral. O nome de uma opção pode variar se a cl�
 
 **Verificação:** Formulário visto na interface. Gravação do plano e criação da parcela verificadas no teste de ponta a ponta.
 
-**Fontes:** [Planos e sessões](https://crm.organizastudios.com/planos) · [PlansPage.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/plans/PlansPage.tsx) · [PlanModal.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/plans/PlanModal.tsx) · [plans-finance.spec.ts](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/e2e/plans-finance.spec.ts)
+**Fontes:** [Planos e sessões](https://crm.organizastudios.com/planos) · [PlansPage.tsx](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/plans/PlansPage.tsx) · [PlanModal.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/plans/PlanModal.tsx) · [plans-finance.spec.ts](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/e2e/plans-finance.spec.ts)
 
 <a id="tarefa-10"></a>
 
@@ -310,7 +310,7 @@ Os caminhos começam no menu lateral. O nome de uma opção pode variar se a cl�
 
 **Verificação:** Formulário visto na interface. Gravação e posição na fila verificadas no teste de integração.
 
-**Fontes:** [Lista de espera](https://crm.organizastudios.com/lista-de-espera) · [WaitlistPage.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/waitlist/WaitlistPage.tsx) · [WaitlistEntryModal.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/waitlist/WaitlistEntryModal.tsx) · [waitlist-page.integration.test.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/waitlist/waitlist-page.integration.test.tsx)
+**Fontes:** [Lista de espera](https://crm.organizastudios.com/lista-de-espera) · [WaitlistPage.tsx](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/waitlist/WaitlistPage.tsx) · [WaitlistEntryModal.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/waitlist/WaitlistEntryModal.tsx) · [waitlist-page.integration.test.tsx](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/waitlist/waitlist-page.integration.test.tsx)
 
 <a id="tarefa-11"></a>
 
@@ -331,7 +331,7 @@ Os caminhos começam no menu lateral. O nome de uma opção pode variar se a cl�
 
 **Verificação:** Tela de parcelas vista na interface. Caminho da baixa e situação Paga verificados no código e no teste de ponta a ponta.
 
-**Fontes:** [Financeiro](https://crm.organizastudios.com/financeiro) · [FinancePage.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/finance/FinancePage.tsx) · [ReceivablesList.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/finance/ReceivablesList.tsx) · [SettleModal.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/finance/SettleModal.tsx) · [plans-finance.spec.ts](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/e2e/plans-finance.spec.ts)
+**Fontes:** [Financeiro](https://crm.organizastudios.com/financeiro) · [FinancePage.tsx](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/FinancePage.tsx) · [ReceivablesList.tsx](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/finance/ReceivablesList.tsx) · [SettleModal.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/finance/SettleModal.tsx) · [plans-finance.spec.ts](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/e2e/plans-finance.spec.ts)
 
 <a id="tarefa-15"></a>
 

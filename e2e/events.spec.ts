@@ -79,8 +79,10 @@ test("imports event participants with custom columns, missing data and existing 
   await dialog
     .getByLabel("Dado do sistema para a coluna Contato")
     .selectOption("phone");
+  await expect(dialog.getByText("1 já cliente", { exact: true })).toBeVisible();
+  await expect(dialog.getByText("1 repetida", { exact: true })).toBeVisible();
   const importButton = dialog.getByRole("button", {
-    name: "Importar 4 participantes",
+    name: "Importar 3 participantes",
   });
   await expect(importButton).toBeEnabled();
   await expect(
