@@ -59,6 +59,11 @@ describe("busca nos guias", () => {
     ["Como copiar só as parcelas pagas de uma aluna?", "PL12"],
     ["Como abrir as pendências de assinatura de recibo pelo sino?", "FI35"],
     ["Onde excluo um plano de cliente para a lixeira?", "LX04"],
+    ["Onde mudo os dias e horários de trabalho da instrutora?", "CF25"],
+    [
+      "Onde exporto a planilha com turmas, horários livres e lista de espera?",
+      "RL12",
+    ],
   ])("põe o guia da pergunta cadastrada primeiro: %s", (query, id) => {
     const { status, guias } = searchGuides(query);
     expect(status).toBe("guias_relacionados");

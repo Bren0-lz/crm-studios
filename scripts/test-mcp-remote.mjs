@@ -139,6 +139,16 @@ async function verifyManual(url, token) {
         "Onde excluo um plano de cliente para a lixeira?",
         "Enviar para a lixeira",
       ],
+      [
+        "CF25",
+        "Onde mudo os dias e horários de trabalho da instrutora?",
+        "Editar expediente",
+      ],
+      [
+        "RL12",
+        "Onde exporto a planilha com turmas, horários livres e lista de espera?",
+        "Baixar backup (Excel)",
+      ],
     ];
     const validatedFlows = [];
     for (const [id, consulta, label] of newFlows) {

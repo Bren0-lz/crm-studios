@@ -100,6 +100,6 @@ Não confunda independência do ChatGPT com disponibilidade de um recurso/plano 
 
 ## Evidência de validação
 
-Em 30/11/2026, o pacote candidato passou na conferência estrita com 249 guias. O percurso local no Chromium abriu 20 telas no computador e no celular com dados fictícios. Os testes de integração cobrem também a cópia do histórico de pagamentos, as campanhas para participantes e os recibos pendentes.
+Em 30/11/2026, o pacote candidato passou na conferência estrita com 251 guias. O percurso local no Chromium abriu 20 telas no computador e no celular com dados fictícios. Os testes de integração cobrem também a cópia do histórico de pagamentos, as campanhas para participantes e os recibos pendentes.
 
 No mesmo dia, a inicialização via HTTPS sem credencial retornou `401 MCP_UNAUTHORIZED`. A ferramenta **Ajuda do CRM Organiza Studios** no ChatGPT confirmou o cadastro simples e retornou evidência parcial para os novos fluxos, usando a revisão de fontes `aee2925385b75c4972ec534dd0f78e645abfde7b`. A validação do catálogo atualizado em produção depende da publicação e de um teste autenticado no conector da conta do cliente.

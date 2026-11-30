@@ -6,29 +6,7 @@ Os percursos abaixo foram exercitados na interface de `crm.organizastudios.com` 
 
 As rodadas seguintes acrescentaram percursos executados no site com registros fictícios e testes locais para etapas que dependiam de cadastros antigos ou de um bot. Consulte o [relatório de validação](relatorio-validacao-mcp-2026-11-24.md) para ver as falhas observadas e o que foi confirmado em cada ambiente.
 
-Em 30/11/2026, o catálogo foi revisado contra a [main em `c1a8b753`](https://github.com/Bren0-lz/crm-studios/commit/c1a8b753aefb0b2b6424762ada685a8b04f70270). Cada fonte aponta para a revisão em que o trecho citado foi conferido.
-
-### Cadastrar o expediente de uma profissional — PR #489 aberto
-
-1. Como administrador, abra [**Configurações › Usuários**](https://crm.organizastudios.com/configuracoes?secao=usuarios).
-2. Clique em **Editar** na linha da profissional. Se ela ainda não estiver vinculada à Agenda, configure esse vínculo e salve o usuário primeiro.
-3. Em **Expediente**, clique em **Editar expediente**.
-4. No dia em que ela atende, clique em **Adicionar intervalo**.
-5. Informe o início e o fim do intervalo. Para registrar uma pausa, deixe um espaço entre dois intervalos.
-6. Clique em **Salvar expediente**. Reabra a janela para conferir os horários salvos.
-
-Use horários em passos de cinco minutos, com até seis intervalos sem sobreposição por dia. O expediente serve para calcular horários livres no relatório. A Agenda continua aceitando atendimentos fora do expediente. O guia pode entrar no catálogo após o merge. [PR #489](https://github.com/Bren0-lz/crm-studios/pull/489)
-
-### Baixar o backup do painel em Excel — PR #490 aberto
-
-1. Abra [**Relatórios**](https://crm.organizastudios.com/relatorios).
-2. Confira a filial selecionada.
-3. Em **Período de análise**, escolha um intervalo de até 31 dias.
-4. Em **Visão geral**, abra **Indicadores**.
-5. Clique em **Baixar backup (Excel)**.
-6. Abra a planilha e confira as abas **Turmas**, **Calendário** e **Lista de espera**.
-
-O botão depende da permissão de exportar relatórios gerenciais. Valores financeiros exigem acesso ao Financeiro. O calendário calcula os horários livres a partir do expediente cadastrado, descontando atendimentos, aulas e bloqueios. Feriados e profissionais sem expediente ficam sem horários livres. O guia pode entrar no catálogo após o merge. [PR #490](https://github.com/Bren0-lz/crm-studios/pull/490)
+Em 30/11/2026, o catálogo foi revisado contra a [main em `447edddb`](https://github.com/Bren0-lz/crm-studios/commit/447edddbfb3177abf05704238e8c38dcb60bdfbd). Cada fonte aponta para a revisão em que o trecho citado foi conferido.
 
 ## AC01 · Entrar no CRM
 
@@ -3039,7 +3017,7 @@ O colaborador com salário aparece na folha da competência consultada.
 **Perguntas:** Como incluir um colaborador na folha? | Onde defino o salário mensal de um usuário?
 
 **Fontes:**
-- [Configuração de salário no usuário](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/settings/UserFormModal.tsx)
+- [Configuração de salário no usuário](https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/settings/UserFormModal.tsx)
 - [Lista da folha por filial](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/finance/PayrollSection.tsx)
 
 ## FI30 · Registrar desconto, recompensa ou vale para um colaborador
@@ -3299,6 +3277,24 @@ Use o mesmo período para comparar as abas. Em **Vendas**, use **Exportar Excel 
 - [Tabelas de rentabilidade](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/reports/ProfitTables.tsx)
 - [Detalhes de vendas](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/reports/SalesInsights.tsx)
 
+## RL12 · Baixar o backup do painel em Excel
+
+1. Abra [**Relatórios**](https://crm.organizastudios.com/relatorios).
+2. Confira a filial selecionada.
+3. Em **Período de análise**, escolha um intervalo de até 31 dias.
+4. Em **Visão geral**, abra **Indicadores**.
+5. Clique em **Baixar backup (Excel)**.
+6. Abra a planilha e confira as abas **Turmas**, **Calendário** e **Lista de espera**.
+
+O botão depende da permissão de exportar relatórios gerenciais. Se ele estiver desativado, confira a duração do período. Valores financeiros exigem acesso ao Financeiro. O calendário calcula os horários livres a partir do expediente cadastrado, descontando atendimentos, aulas e bloqueios. Feriados e profissionais sem expediente aparecem sem horários livres.
+
+**Perguntas:** Como baixar o backup do painel em Excel? | Onde exporto a planilha com turmas, horários livres e lista de espera? | Como consultar os horários livres das profissionais numa planilha?
+
+**Fontes:**
+- [Aba Indicadores, limite de datas e botão de backup](https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/reports/ReportsDetails.tsx)
+- [Teste de download e de período maior que 31 dias](https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/reports/dashboard-backup.integration.test.tsx)
+- [Escopo de filial, acesso financeiro e conteúdo do Excel](https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/api/src/modules/reports/dashboard-backup.integration.test.ts)
+
 ## HI01 · Pesquisar e filtrar alterações no Histórico
 
 1. Abra [**Histórico**](https://crm.organizastudios.com/historico).
@@ -3374,7 +3370,7 @@ Confira o usuário na lista. A seção **Filiais** aparece para usuário comum q
 
 **Fontes:**
 - [Lista e ações dos usuários](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/AdminUsersContent.tsx)
-- [Cadastro e seleção de filiais](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/settings/UserFormModal.tsx)
+- [Cadastro e seleção de filiais](https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/settings/UserFormModal.tsx)
 
 ## CF04 · Selecionar, copiar ou limpar permissões de um usuário
 
@@ -3388,7 +3384,7 @@ Reabra o cadastro e confira as permissões. Para usar ações de um módulo, o u
 **Perguntas:** Como copiar permissões de um usuário? | Como retirar ou mudar permissões de um usuário comum? | Como liberar o Financeiro para uma funcionária e restringir para outra?
 
 **Fontes:**
-- [Cópia e salvamento das permissões](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/settings/UserFormModal.tsx)
+- [Cópia e salvamento das permissões](https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/settings/UserFormModal.tsx)
 - [Seleção e limpeza de permissões](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/PermissionEditor.tsx)
 
 ## CF05 · Editar, desativar ou ativar um usuário
@@ -3405,7 +3401,7 @@ Confira os dados e a situação na lista. A gestão de usuários está disponív
 
 **Fontes:**
 - [Lista e ações Ativar e Desativar](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/AdminUsersContent.tsx)
-- [Campos e salvamento da edição](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/settings/UserFormModal.tsx)
+- [Campos e salvamento da edição](https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/settings/UserFormModal.tsx)
 
 ## CF06 · Redefinir a senha ou encerrar sessões de outro usuário
 
@@ -3436,7 +3432,7 @@ Reabra o cadastro para conferir o nome de Agenda e o percentual salvo.
 **Perguntas:** Como ligar um usuário à agenda? | Onde cadastro a comissão de um profissional da agenda?
 
 **Fontes:**
-- [Dados de Agenda e comissão no usuário](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/settings/UserFormModal.tsx)
+- [Dados de Agenda e comissão no usuário](https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/settings/UserFormModal.tsx)
 - [Campos do profissional](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/UserAgendaFields.tsx)
 
 ## CF08 · Cadastrar uma filial
@@ -3701,6 +3697,25 @@ O conector só consulta os guias do manual do CRM. Ele não lê nem altera os da
 **Fontes:**
 - [Navegação de Integrações](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/settings/IntegrationsContent.tsx)
 - [Situação, endereço, cópia e passos do conector](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/settings/McpConnectorContent.tsx)
+
+## CF25 · Cadastrar o expediente semanal de uma profissional
+
+1. Como administrador, abra [**Configurações › Usuários**](https://crm.organizastudios.com/configuracoes?secao=usuarios).
+2. Clique em **Editar** na linha da profissional. Se ela ainda não estiver vinculada à Agenda, configure esse vínculo e salve o usuário primeiro.
+3. Em **Expediente**, clique em **Editar expediente**.
+4. No dia em que ela atende, clique em **Adicionar intervalo**.
+5. Informe o início e o fim do intervalo. Para registrar uma pausa, deixe um espaço entre dois intervalos.
+6. Clique em **Salvar expediente**.
+7. Reabra **Editar expediente** para conferir os horários salvos.
+
+Use horários em passos de cinco minutos, com até seis intervalos sem sobreposição por dia. Se precisar retirar um intervalo, clique no **X** da linha e salve. O expediente serve para calcular horários livres no relatório. A Agenda continua aceitando atendimentos fora do expediente.
+
+**Perguntas:** Como cadastrar o expediente de uma profissional? | Onde mudo os dias e horários de trabalho da instrutora? | Como colocar o intervalo de almoço no expediente?
+
+**Fontes:**
+- [Vínculo e acesso ao expediente no usuário](https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/settings/UserFormModal.tsx)
+- [Dias, intervalos e botão de salvar](https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/settings/ProfessionalAvailabilityModal.tsx)
+- [Teste de edição e salvamento dos horários](https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/settings/professional-availability.integration.test.tsx)
 
 ## MP01 · Atualizar seu nome ou sua foto de perfil
 

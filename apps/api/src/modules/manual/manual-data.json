@@ -1,6 +1,6 @@
 {
-  "revisao": "9d2dcc404f9a0dbc3889e61a076d50339bd778ce",
-  "material": "38a05fc572f0c307b7a2612a69c820d091c82b043a7040fa5b468c9252c76849",
+  "revisao": "695d1ba040cc9d1a677b3a39bef67d6fdd237001",
+  "material": "e033e21cefc77c00cb5cc303bb5a90a2abd245b9e92f8b0e94b74767bcd4553f",
   "manualPath": "docs/manual-crm-organiza-studios.md",
   "manualSha256": "b9b3ff872c3f7cc62654d9361ca6981c59ef5e549fd3ff14f13aecd80a851bce",
   "sourceHashes": {
@@ -175,7 +175,7 @@
     "apps/web/src/features/finance/CommissionsList.tsx": "17f06bb9d7adc150e217186a9167b5a44aff9096753c30357b5376425a752e2d",
     "apps/web/src/features/finance/CommissionRuleModal.tsx": "b217b5a92ccf71c7d35cf4c8ab26d8f2be276b19d3a68ddb2e46281c86c0d056",
     "apps/web/src/features/finance/CommissionReconciliationModal.tsx": "df551b35ee041cc720399c2bb41923779665b26d9aef843028fdde11fa90eedf",
-    "apps/web/src/features/settings/UserFormModal.tsx": "584e88c96518c1c590f6459893b04fc57a9bcb7ea8cefe5ec81a1007f4190c49",
+    "apps/web/src/features/settings/UserFormModal.tsx": "8c9e310c422b44567754b32db45e3ebea7cb16daa4bea44a4af55993321390c6",
     "apps/web/src/features/finance/PayrollSection.tsx": "38fe3b839a2791ff0daceaa5fac5d518adfefc4ee17a9551dec3c95f3dec6cd9",
     "apps/web/src/features/finance/PayrollEntryModal.tsx": "117afcf1dd8e85ee24f1662afeb3368774651a41d276e3d1aad25562b6eab40b",
     "apps/web/src/features/finance/PayrollAdvanceModal.tsx": "c11d62d8d6282b7a153393d7e72df4cde489390edc95c5c024c6cbabeea7b28c",
@@ -194,6 +194,9 @@
     "apps/web/src/features/reports/SalesInsights.tsx": "4687ee45b79d1f395396665d6107613396568235f36b9ca89a09eb857226a342",
     "apps/web/src/features/reports/ClinicIndicators.tsx": "8832ef262c528344bee1f5d59eaf4a88f606ae4c6af06cfaa69a79dcac42519d",
     "apps/web/src/features/reports/ProfitTables.tsx": "b147c69d143980b5ec3671719e9fccb98843a67645735d490abfcdfa35e140f4",
+    "apps/web/src/features/reports/ReportsDetails.tsx": "a52cb9039f1462633394546f85ddd2ab6e5357d93cb60c0860bb6811bc0bf435",
+    "apps/web/src/features/reports/dashboard-backup.integration.test.tsx": "a3d61c323326a34e89cd13c7ce9186dade44aa6f3a85f2551b3b65ba43bec250",
+    "apps/api/src/modules/reports/dashboard-backup.integration.test.ts": "ae38917511fd9efc4e5a2aa9d56bbfbd5d150e597e6344a3b0328d6f0ceb1cae",
     "apps/web/src/features/history/HistoryPage.tsx": "77dc8077049220151b3309c0dfeaf3b58f77815f4160d02d93a1813128a766bf",
     "apps/web/src/features/history/HistoryDetailsModal.tsx": "1301196b05b046a4b3345c2c897ad0733b138482d21ec7f5e7435400f6e27518",
     "apps/web/src/features/settings/SettingsPage.tsx": "82845ddf181fe80f2a56bbd7e9918d4649fca58afd9002a5607d81feb57e2215",
@@ -225,12 +228,14 @@
     "apps/web/src/features/settings/CatalogSection.tsx": "b7b6e97b453b28c148fdb6bc902db041868fe3d510c53234f042735b87be4db1",
     "apps/web/src/features/settings/AdministrativeRegistrySection.tsx": "075a8b1b4ad298d3ca15d0e8189fe86510c650d9cc6ccaeb819667e3d31fddce",
     "apps/web/src/features/settings/McpConnectorContent.tsx": "f1b48dc4216125dddc3e9d9cf806dac12dc3e1d8b5e6cd1e516b77a1357ff341",
+    "apps/web/src/features/settings/ProfessionalAvailabilityModal.tsx": "b82adaccac6d79126ccd5e16b1f8c0016b7bd1f35bbf257abb92bd2b8585f7f5",
+    "apps/web/src/features/settings/professional-availability.integration.test.tsx": "c6ffc82d9959464d38c6191d083fad55d7f3654c9a9a4c60febc0df5a0d75550",
     "apps/web/src/features/profile/ProfilePage.tsx": "aa360accfe63823c45459d5e0f8910e1f48880740dbdf54e2fd55b1cffa42d29",
     "apps/web/src/features/trash/SendToTrashModal.tsx": "b22fc267294fa933fb375e424a866508503b56a70c1c103e7bd1677d4b3094f2",
     "apps/api/src/storage/memory/trash.ts": "3851fbf774fa1e4aad0691430f4fd6be6deecdcc3d24844c39da089e84ecd98a",
     "apps/web/src/features/trash/TrashModal.tsx": "99cf3b20c146f63a68639e3465648ae65eb2756ccec9d4c6b894f081ddf02dc2",
     "apps/web/src/features/trash/PurgeConfirmModal.tsx": "431247cc24391c5df720e8892632dfe3861addeb38ece271af4b6e83ed79d57f",
-    "docs/guias-mcp-fluxos-verificados.md": "fc1ca7a698a88a74042bbfec1a803f6e18aa8b0ec44b9bf31939aed9befef9c5"
+    "docs/guias-mcp-fluxos-verificados.md": "bc79fcc5877a8b167e0a6423b171740d6bc47578a1501c33dccdc9c674ccf7f0"
   },
   "excluidos": [
     "Agendar um atendimento",
@@ -294,23 +299,23 @@
         },
         {
           "titulo": "AgendaCard.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/9d2dcc404f9a0dbc3889e61a076d50339bd778ce/apps/web/src/features/agenda/AgendaCard.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/695d1ba040cc9d1a677b3a39bef67d6fdd237001/apps/web/src/features/agenda/AgendaCard.tsx"
         },
         {
           "titulo": "AppointmentDetailsModal.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/9d2dcc404f9a0dbc3889e61a076d50339bd778ce/apps/web/src/features/agenda/AppointmentDetailsModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/695d1ba040cc9d1a677b3a39bef67d6fdd237001/apps/web/src/features/agenda/AppointmentDetailsModal.tsx"
         },
         {
           "titulo": "agenda-card-menu.integration.test.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/9d2dcc404f9a0dbc3889e61a076d50339bd778ce/apps/web/src/features/agenda/agenda-card-menu.integration.test.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/695d1ba040cc9d1a677b3a39bef67d6fdd237001/apps/web/src/features/agenda/agenda-card-menu.integration.test.tsx"
         },
         {
           "titulo": "appointment-attendance.integration.test.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/9d2dcc404f9a0dbc3889e61a076d50339bd778ce/apps/web/src/features/agenda/appointment-attendance.integration.test.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/695d1ba040cc9d1a677b3a39bef67d6fdd237001/apps/web/src/features/agenda/appointment-attendance.integration.test.tsx"
         },
         {
           "titulo": "agenda-cancelled.integration.test.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/9d2dcc404f9a0dbc3889e61a076d50339bd778ce/apps/web/src/features/agenda/agenda-cancelled.integration.test.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/695d1ba040cc9d1a677b3a39bef67d6fdd237001/apps/web/src/features/agenda/agenda-cancelled.integration.test.tsx"
         }
       ],
       "fontes": [
@@ -340,11 +345,11 @@
         },
         {
           "titulo": "LeadModal.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/9d2dcc404f9a0dbc3889e61a076d50339bd778ce/apps/web/src/features/commercial/LeadModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/695d1ba040cc9d1a677b3a39bef67d6fdd237001/apps/web/src/features/commercial/LeadModal.tsx"
         },
         {
           "titulo": "lead-form-conversion.integration.test.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/9d2dcc404f9a0dbc3889e61a076d50339bd778ce/apps/web/src/features/commercial/lead-form-conversion.integration.test.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/695d1ba040cc9d1a677b3a39bef67d6fdd237001/apps/web/src/features/commercial/lead-form-conversion.integration.test.tsx"
         }
       ],
       "fontes": [
@@ -372,15 +377,15 @@
         },
         {
           "titulo": "LeadCard.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/9d2dcc404f9a0dbc3889e61a076d50339bd778ce/apps/web/src/features/commercial/LeadCard.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/695d1ba040cc9d1a677b3a39bef67d6fdd237001/apps/web/src/features/commercial/LeadCard.tsx"
         },
         {
           "titulo": "LeadConvertModal.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/9d2dcc404f9a0dbc3889e61a076d50339bd778ce/apps/web/src/features/commercial/LeadConvertModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/695d1ba040cc9d1a677b3a39bef67d6fdd237001/apps/web/src/features/commercial/LeadConvertModal.tsx"
         },
         {
           "titulo": "lead-form-conversion.integration.test.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/9d2dcc404f9a0dbc3889e61a076d50339bd778ce/apps/web/src/features/commercial/lead-form-conversion.integration.test.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/695d1ba040cc9d1a677b3a39bef67d6fdd237001/apps/web/src/features/commercial/lead-form-conversion.integration.test.tsx"
         }
       ],
       "fontes": [
@@ -405,15 +410,15 @@
         },
         {
           "titulo": "GroupsPage.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/9d2dcc404f9a0dbc3889e61a076d50339bd778ce/apps/web/src/features/groups/GroupsPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/695d1ba040cc9d1a677b3a39bef67d6fdd237001/apps/web/src/features/groups/GroupsPage.tsx"
         },
         {
           "titulo": "GroupModal.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/9d2dcc404f9a0dbc3889e61a076d50339bd778ce/apps/web/src/features/groups/GroupModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/695d1ba040cc9d1a677b3a39bef67d6fdd237001/apps/web/src/features/groups/GroupModal.tsx"
         },
         {
           "titulo": "groups.spec.ts",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/9d2dcc404f9a0dbc3889e61a076d50339bd778ce/e2e/groups.spec.ts"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/695d1ba040cc9d1a677b3a39bef67d6fdd237001/e2e/groups.spec.ts"
         }
       ],
       "fontes": [
@@ -437,15 +442,15 @@
         },
         {
           "titulo": "GroupsPage.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/9d2dcc404f9a0dbc3889e61a076d50339bd778ce/apps/web/src/features/groups/GroupsPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/695d1ba040cc9d1a677b3a39bef67d6fdd237001/apps/web/src/features/groups/GroupsPage.tsx"
         },
         {
           "titulo": "GroupDetailsModal.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/9d2dcc404f9a0dbc3889e61a076d50339bd778ce/apps/web/src/features/groups/GroupDetailsModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/695d1ba040cc9d1a677b3a39bef67d6fdd237001/apps/web/src/features/groups/GroupDetailsModal.tsx"
         },
         {
           "titulo": "groups.spec.ts",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/9d2dcc404f9a0dbc3889e61a076d50339bd778ce/e2e/groups.spec.ts"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/695d1ba040cc9d1a677b3a39bef67d6fdd237001/e2e/groups.spec.ts"
         }
       ],
       "fontes": [
@@ -469,11 +474,11 @@
         },
         {
           "titulo": "GroupsPage.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/9d2dcc404f9a0dbc3889e61a076d50339bd778ce/apps/web/src/features/groups/GroupsPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/695d1ba040cc9d1a677b3a39bef67d6fdd237001/apps/web/src/features/groups/GroupsPage.tsx"
         },
         {
           "titulo": "groups.spec.ts",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/9d2dcc404f9a0dbc3889e61a076d50339bd778ce/e2e/groups.spec.ts"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/695d1ba040cc9d1a677b3a39bef67d6fdd237001/e2e/groups.spec.ts"
         }
       ],
       "fontes": [
@@ -500,11 +505,11 @@
         },
         {
           "titulo": "PlanModal.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/9d2dcc404f9a0dbc3889e61a076d50339bd778ce/apps/web/src/features/plans/PlanModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/695d1ba040cc9d1a677b3a39bef67d6fdd237001/apps/web/src/features/plans/PlanModal.tsx"
         },
         {
           "titulo": "plans-finance.spec.ts",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/9d2dcc404f9a0dbc3889e61a076d50339bd778ce/e2e/plans-finance.spec.ts"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/695d1ba040cc9d1a677b3a39bef67d6fdd237001/e2e/plans-finance.spec.ts"
         }
       ],
       "fontes": [
@@ -532,7 +537,7 @@
         },
         {
           "titulo": "WaitlistEntryModal.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/9d2dcc404f9a0dbc3889e61a076d50339bd778ce/apps/web/src/features/waitlist/WaitlistEntryModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/695d1ba040cc9d1a677b3a39bef67d6fdd237001/apps/web/src/features/waitlist/WaitlistEntryModal.tsx"
         },
         {
           "titulo": "waitlist-page.integration.test.tsx",
@@ -568,11 +573,11 @@
         },
         {
           "titulo": "SettleModal.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/9d2dcc404f9a0dbc3889e61a076d50339bd778ce/apps/web/src/features/finance/SettleModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/695d1ba040cc9d1a677b3a39bef67d6fdd237001/apps/web/src/features/finance/SettleModal.tsx"
         },
         {
           "titulo": "plans-finance.spec.ts",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/9d2dcc404f9a0dbc3889e61a076d50339bd778ce/e2e/plans-finance.spec.ts"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/695d1ba040cc9d1a677b3a39bef67d6fdd237001/e2e/plans-finance.spec.ts"
         }
       ],
       "fontes": [
@@ -5007,7 +5012,7 @@
       "referencias": [
         {
           "titulo": "Configuração de salário no usuário",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/settings/UserFormModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/settings/UserFormModal.tsx"
         },
         {
           "titulo": "Lista da folha por filial",
@@ -5425,6 +5430,35 @@
       ]
     },
     {
+      "id": "RL12",
+      "titulo": "Baixar o backup do painel em Excel",
+      "trecho": "## Baixar o backup do painel em Excel\n\n1. Abra [**Relatórios**](https://crm.organizastudios.com/relatorios).\n2. Confira a filial selecionada.\n3. Em **Período de análise**, escolha um intervalo de até 31 dias.\n4. Em **Visão geral**, abra **Indicadores**.\n5. Clique em **Baixar backup (Excel)**.\n6. Abra a planilha e confira as abas **Turmas**, **Calendário** e **Lista de espera**.\n\nO botão depende da permissão de exportar relatórios gerenciais. Se ele estiver desativado, confira a duração do período. Valores financeiros exigem acesso ao Financeiro. O calendário calcula os horários livres a partir do expediente cadastrado, descontando atendimentos, aulas e bloqueios. Feriados e profissionais sem expediente aparecem sem horários livres.",
+      "referencias": [
+        {
+          "titulo": "Aba Indicadores, limite de datas e botão de backup",
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/reports/ReportsDetails.tsx"
+        },
+        {
+          "titulo": "Teste de download e de período maior que 31 dias",
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/reports/dashboard-backup.integration.test.tsx"
+        },
+        {
+          "titulo": "Escopo de filial, acesso financeiro e conteúdo do Excel",
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/api/src/modules/reports/dashboard-backup.integration.test.ts"
+        }
+      ],
+      "perguntas": [
+        "Como baixar o backup do painel em Excel?",
+        "Onde exporto a planilha com turmas, horários livres e lista de espera?",
+        "Como consultar os horários livres das profissionais numa planilha?"
+      ],
+      "fontes": [
+        "apps/web/src/features/reports/ReportsDetails.tsx",
+        "apps/web/src/features/reports/dashboard-backup.integration.test.tsx",
+        "apps/api/src/modules/reports/dashboard-backup.integration.test.ts"
+      ]
+    },
+    {
       "id": "HI01",
       "titulo": "Pesquisar e filtrar alterações no Histórico",
       "trecho": "## Pesquisar e filtrar alterações no Histórico\n\n1. Abra [**Histórico**](https://crm.organizastudios.com/historico).\n2. Escolha a **Área**, o **Tipo de atividade** ou o **Responsável** que deseja consultar.\n3. Se precisar, delimite o período nos campos **De** e **Até**.\n4. Clique em **Pesquisar e filtrar** para atualizar a lista.\n5. Use **Limpar filtros** para voltar à lista geral.\n\nConfira se os registros correspondem à área, à atividade, à pessoa ou ao período que você selecionou.",
@@ -5526,7 +5560,7 @@
         },
         {
           "titulo": "Cadastro e seleção de filiais",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/settings/UserFormModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/settings/UserFormModal.tsx"
         }
       ],
       "perguntas": [
@@ -5545,7 +5579,7 @@
       "referencias": [
         {
           "titulo": "Cópia e salvamento das permissões",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/settings/UserFormModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/settings/UserFormModal.tsx"
         },
         {
           "titulo": "Seleção e limpeza de permissões",
@@ -5573,7 +5607,7 @@
         },
         {
           "titulo": "Campos e salvamento da edição",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/settings/UserFormModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/settings/UserFormModal.tsx"
         }
       ],
       "perguntas": [
@@ -5616,7 +5650,7 @@
       "referencias": [
         {
           "titulo": "Dados de Agenda e comissão no usuário",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/settings/UserFormModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/settings/UserFormModal.tsx"
         },
         {
           "titulo": "Campos do profissional",
@@ -6028,6 +6062,35 @@
       "fontes": [
         "apps/web/src/features/settings/IntegrationsContent.tsx",
         "apps/web/src/features/settings/McpConnectorContent.tsx"
+      ]
+    },
+    {
+      "id": "CF25",
+      "titulo": "Cadastrar o expediente semanal de uma profissional",
+      "trecho": "## Cadastrar o expediente semanal de uma profissional\n\n1. Como administrador, abra [**Configurações › Usuários**](https://crm.organizastudios.com/configuracoes?secao=usuarios).\n2. Clique em **Editar** na linha da profissional. Se ela ainda não estiver vinculada à Agenda, configure esse vínculo e salve o usuário primeiro.\n3. Em **Expediente**, clique em **Editar expediente**.\n4. No dia em que ela atende, clique em **Adicionar intervalo**.\n5. Informe o início e o fim do intervalo. Para registrar uma pausa, deixe um espaço entre dois intervalos.\n6. Clique em **Salvar expediente**.\n7. Reabra **Editar expediente** para conferir os horários salvos.\n\nUse horários em passos de cinco minutos, com até seis intervalos sem sobreposição por dia. Se precisar retirar um intervalo, clique no **X** da linha e salve. O expediente serve para calcular horários livres no relatório. A Agenda continua aceitando atendimentos fora do expediente.",
+      "referencias": [
+        {
+          "titulo": "Vínculo e acesso ao expediente no usuário",
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/settings/UserFormModal.tsx"
+        },
+        {
+          "titulo": "Dias, intervalos e botão de salvar",
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/settings/ProfessionalAvailabilityModal.tsx"
+        },
+        {
+          "titulo": "Teste de edição e salvamento dos horários",
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/settings/professional-availability.integration.test.tsx"
+        }
+      ],
+      "perguntas": [
+        "Como cadastrar o expediente de uma profissional?",
+        "Onde mudo os dias e horários de trabalho da instrutora?",
+        "Como colocar o intervalo de almoço no expediente?"
+      ],
+      "fontes": [
+        "apps/web/src/features/settings/UserFormModal.tsx",
+        "apps/web/src/features/settings/ProfessionalAvailabilityModal.tsx",
+        "apps/web/src/features/settings/professional-availability.integration.test.tsx"
       ]
     },
     {
