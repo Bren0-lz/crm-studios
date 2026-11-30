@@ -108,7 +108,7 @@ for (const duringEdit of [false, true]) {
       name: "Detalhes do atendimento",
     });
     const edit = details.getByRole("button", { name: "Editar", exact: true });
-    const editor = page.getByRole("dialog").filter({
+    const editor = page.locator('[role="dialog"]').filter({
       has: page.getByRole("heading", {
         name: "Editar atendimento",
         exact: true,
@@ -119,7 +119,7 @@ for (const duringEdit of [false, true]) {
     if (duringEdit) {
       await edit.click();
       await editor
-        .getByLabel("Observação", { exact: true })
+        .getByRole("textbox", { name: "Observação", exact: true })
         .fill("Alteração não salva");
     }
     const enabled = await api.put("/admin/auto-finalization", {
