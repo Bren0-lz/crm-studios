@@ -43,8 +43,22 @@ describe("ListPagination (PG1)", () => {
     expect(screen.getByText("Página 3 de 3 · 51 clientes")).toBeInTheDocument();
   });
 
-  it("não aparece quando tudo cabe em uma página", () => {
+  it("permite mudar o tamanho mesmo se tudo couber em uma página", () => {
     renderPagination(1, 25);
-    expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("combobox", { name: "Itens por página" }),
+    ).toHaveValue("25");
+    expect(screen.getByRole("button", { name: "Próxima" })).toBeDisabled();
+  });
+
+  it("mostra a página atual, vizinhas e extremos em listas longas", () => {
+    const changePage = renderPagination(40, 2500);
+    expect(screen.getByRole("button", { name: "Página 40" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.queryByRole("button", { name: "Página 50" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Página 100" }));
+    expect(changePage).toHaveBeenCalledWith(100);
   });
 });

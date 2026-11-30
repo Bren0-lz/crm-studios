@@ -2,7 +2,8 @@
 .app-shell {
   display: grid;
   min-height: 100vh;
-  grid-template-columns: 232px minmax(0, 1fr);
+  --sidebar-width: 232px;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
   background: var(--cream);
 }
 

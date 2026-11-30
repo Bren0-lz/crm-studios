@@ -93,7 +93,7 @@ describe("Lista de espera paginada no servidor (PG8)", () => {
       target: { value: "service:s2" },
     });
     await rows(10);
-    expect(within(list).queryByText(/Página/)).not.toBeInTheDocument();
+    expect(within(list).getByText(/Página 1 de 1/)).toBeInTheDocument();
     const last = urls.filter((url) => url.includes("/waitlist/page")).at(-1);
     expect(last).toContain("item=service%3As2");
     expect(last).toContain("offset=0");

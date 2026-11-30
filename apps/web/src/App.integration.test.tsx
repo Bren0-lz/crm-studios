@@ -5114,15 +5114,13 @@ describe("application shell", () => {
         await screen.findByRole("button", { name: "Editar Cliente 54" }),
       ).toBeInTheDocument();
 
-      // Tudo numa página: os controles somem.
+      // Tudo numa página: a barra continua disponível.
       fireEvent.click(screen.getByRole("button", { name: /^pilates/ }));
       await waitFor(() => expect(rows()).toHaveLength(5));
       expect(
-        screen.queryByRole("navigation", { name: "Paginação de clientes" }),
-      ).not.toBeInTheDocument();
-      expect(
-        screen.queryByRole("button", { name: /Próxima/ }),
-      ).not.toBeInTheDocument();
+        screen.getByRole("navigation", { name: "Paginação de clientes" }),
+      ).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /Próxima/ })).toBeDisabled();
     } finally {
       click.mockRestore();
       URL.createObjectURL = originalCreate;
@@ -5130,7 +5128,7 @@ describe("application shell", () => {
     }
   });
 
-  it("hides the patient pagination when every patient fits on one page", async () => {
+  it("keeps the page size available when every patient fits on one page", async () => {
     localStorage.setItem("crm.auth.token", "test-token");
     localStorage.setItem(
       "crm.auth.user",
@@ -5167,9 +5165,9 @@ describe("application shell", () => {
       screen.getAllByRole("button", { name: /^Editar Cliente/ }),
     ).toHaveLength(20);
     expect(
-      screen.queryByRole("navigation", { name: "Paginação de clientes" }),
-    ).not.toBeInTheDocument();
-    expect(screen.queryByText(/^Página \d/)).not.toBeInTheDocument();
+      screen.getByRole("navigation", { name: "Paginação de clientes" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Página 1 de 1/)).toBeInTheDocument();
   });
 
   it("lets the owner list, create and delete holidays in settings", async () => {
@@ -9902,7 +9900,7 @@ describe("users and permissions", () => {
     expect(
       await screen.findByRole("button", { name: "Ver Helena Almeida" }),
     ).toBeInTheDocument();
-    const nav = screen.getByRole("navigation");
+    const nav = screen.getByRole("navigation", { name: "Navegação principal" });
     expect(
       within(nav).getByRole("link", { name: "Visão geral" }),
     ).toBeInTheDocument();

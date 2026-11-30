@@ -107,7 +107,7 @@ describe("PG9: paginação no servidor", () => {
       target: { value: pilatesId },
     });
     await waitFor(() => expect(rows(region)).toHaveLength(10));
-    expect(within(region).queryByText(/Página/)).not.toBeInTheDocument();
+    expect(within(region).getByText(/Página 1 de 1/)).toBeInTheDocument();
     expect(urls.at(-1)).toContain(`serviceId=${pilatesId}&offset=0`);
   });
 

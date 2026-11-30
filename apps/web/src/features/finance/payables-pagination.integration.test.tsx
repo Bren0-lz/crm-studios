@@ -140,7 +140,7 @@ describe("payables and commissions pagination on the server", () => {
           ?.textContent,
       ).toBe("A vencer12"),
     );
-    expect(screen.queryByText(/^Página \d/)).not.toBeInTheDocument();
+    expect(screen.getByText(/Página 1 de 1/)).toBeInTheDocument();
     expect(
       urls.some((url) =>
         url.endsWith(
