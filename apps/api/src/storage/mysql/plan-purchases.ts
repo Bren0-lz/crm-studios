@@ -1,3 +1,4 @@
+import { operationIdSql } from "./sql.js";
 import type {
   Appointment,
   IssuedDocument,
@@ -180,7 +181,7 @@ export function createPlanPurchasesRepository(context: MysqlRepositoryContext) {
           );
           if (group.rows[0] && active.rows.length < group.rows[0].capacity) {
             await client.query(
-              `UPDATE group_enrollments SET status='active',queue_position=NULL,enrolled_at=GREATEST(enrolled_at,NOW(6)),created_by_user_id=$3,updated_at=NOW(6) WHERE clinic_id=$1 AND id=$2`,
+              `UPDATE group_enrollments SET status='active',queue_position=NULL,enrolled_at=GREATEST(enrolled_at,NOW(6)),created_by_user_id=$3,operation_id=${operationIdSql()},updated_at=NOW(6) WHERE clinic_id=$1 AND id=$2`,
               [clinicId, current.id, actorId],
             );
             await client.query(

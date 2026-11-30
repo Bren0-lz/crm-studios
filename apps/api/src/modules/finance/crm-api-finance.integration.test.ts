@@ -223,9 +223,22 @@ describe("CRM API", () => {
     );
     expect(linkEvents.map((item) => item.metadata)).toEqual(
       expect.arrayContaining([
-        { professionalId: ana, previousProfessionalId: null },
-        { professionalId: other, previousProfessionalId: ana },
-        { professionalId: null, previousProfessionalId: other },
+        // Cada registro leva o comando da API que o gravou (QM16).
+        {
+          professionalId: ana,
+          previousProfessionalId: null,
+          operationId: expect.any(String),
+        },
+        {
+          professionalId: other,
+          previousProfessionalId: ana,
+          operationId: expect.any(String),
+        },
+        {
+          professionalId: null,
+          previousProfessionalId: other,
+          operationId: expect.any(String),
+        },
       ]),
     );
     const commissionEvents = events.filter(

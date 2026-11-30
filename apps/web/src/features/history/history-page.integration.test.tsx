@@ -96,6 +96,68 @@ describe("history page", () => {
     ).toBeInTheDocument();
   });
 
+  it("shows one entry per action with its summary and the other records of the command", async () => {
+    session();
+    const appointment = (id: string) => ({
+      ...event,
+      id,
+      action: "appointment.created",
+      module: "agenda" as const,
+      entityType: "appointment.created",
+      actorName: "Maria Souza",
+    });
+    vi.spyOn(api, "auditHistory").mockResolvedValue({
+      items: [
+        {
+          ...event,
+          id: "plan-sale",
+          action: "plan.created",
+          module: "plans",
+          entityType: "plan.created",
+          summary:
+            "Venda do plano Pilates 2x — Helena Almeida — R$ 480,00 · 2 atendimentos agendados (Pilates, seg/qua 9h)",
+          groupedEvents: [
+            appointment("appointment-1"),
+            appointment("appointment-2"),
+            {
+              ...event,
+              id: "credit",
+              action: "session.movement",
+              module: "plans",
+              entityType: "session.movement",
+            },
+          ],
+        },
+      ],
+      nextCursor: null,
+    });
+    open();
+    const title = await screen.findByRole("heading", {
+      name: "Venda do plano Pilates 2x — Helena Almeida — R$ 480,00 · 2 atendimentos agendados (Pilates, seg/qua 9h)",
+    });
+    const entry = title.closest("article")!;
+    expect(
+      within(entry).getByText("Plano contratado · Planos e sessões"),
+    ).toBeInTheDocument();
+    expect(
+      within(entry).getByText(
+        "Atendimento agendado (2); Saldo de sessões alterado",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("article")).toHaveLength(1);
+    fireEvent.click(
+      within(entry).getByRole("button", { name: "Ver detalhes" }),
+    );
+    const dialog = await screen.findByRole("dialog");
+    expect(
+      within(dialog).getByRole("heading", { name: "Registros desta ação" }),
+    ).toBeInTheDocument();
+    expect(within(dialog).getAllByText("Atendimento agendado")).toHaveLength(2);
+    expect(
+      within(dialog).getByText("Saldo de sessões alterado"),
+    ).toBeInTheDocument();
+  });
+
   it("shows loading and the independent history menu, then the empty state", async () => {
     session();
     let resolve!: (value: import("@crm/contracts").AdminAuditPage) => void;

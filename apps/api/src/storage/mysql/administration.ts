@@ -41,6 +41,7 @@ import {
 import type { Pool, PoolClient } from "../../infrastructure/mysql-client.js";
 import {
   DomainError,
+  HISTORY_OPERATION_LIMIT,
   lastAdminError,
   type CommissionRecalculationRequest,
   passwordColumns,
@@ -1113,6 +1114,20 @@ export function createAdministrationRepository(
         items,
         nextCursor: events.length > 50 ? items.at(-1)!.id : null,
       };
+    },
+
+    async listHistoryByOperations(
+      clinicId: string,
+      operationIds: readonly string[],
+      filters: AuditHistoryFilters = {},
+    ) {
+      if (!operationIds.length) return [];
+      return repositoryContext.readAdminAuditEvents(
+        clinicId,
+        HISTORY_OPERATION_LIMIT,
+        undefined,
+        { ...filters, operationIds },
+      );
     },
 
     async listProfessionals(clinicId: string) {

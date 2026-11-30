@@ -14,6 +14,11 @@ export function HistoryDetailsModal({
   const [tab, setTab] = useState<"summary" | "technical">("summary");
   const id = useId();
   const summary = formatAuditEvent(event);
+  // Os outros registros gravados pelo mesmo comando (QM16).
+  const grouped = (event.groupedEvents ?? []).map((record) => ({
+    id: record.id,
+    ...formatAuditEvent(record),
+  }));
   const tabs = [
     { key: "summary", label: "Resumo" },
     { key: "technical", label: "Detalhes técnicos" },
@@ -95,12 +100,30 @@ export function HistoryDetailsModal({
           <AuditFields
             fields={[
               { label: "O que aconteceu", value: summary.title },
+              ...(summary.label
+                ? [{ label: "Tipo de registro", value: summary.label }]
+                : []),
               { label: "Área", value: summary.category },
               { label: "Quem realizou", value: summary.actor },
               { label: "Quando", value: summary.date },
               ...summary.details,
             ]}
           />
+          {grouped.length > 0 && (
+            <>
+              <h3>Registros desta ação</h3>
+              <dl className="audit-fields">
+                {grouped.map((record) => (
+                  <div key={record.id}>
+                    <dt>{record.title}</dt>
+                    <dd>
+                      {record.actor} · {record.date}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </>
+          )}
         </div>
         <div
           role="tabpanel"

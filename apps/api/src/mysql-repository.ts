@@ -415,6 +415,7 @@ export class MysqlClinicRepository implements ClinicRepository {
     this.listAdminAuditEvents = this.administration.listAdminAuditEvents;
     this.listHistoryActors = this.administration.listHistoryActors;
     this.listAdminAuditPage = this.administration.listAdminAuditPage;
+    this.listHistoryByOperations = this.administration.listHistoryByOperations;
     this.listProfessionals = this.administration.listProfessionals;
     this.createProfessional = this.administration.createProfessional;
     this.listRooms = this.administration.listRooms;
@@ -740,6 +741,10 @@ export class MysqlClinicRepository implements ClinicRepository {
   readonly listAdminAuditPage: ReturnType<
     typeof createAdministrationRepository
   >["listAdminAuditPage"];
+
+  readonly listHistoryByOperations: ReturnType<
+    typeof createAdministrationRepository
+  >["listHistoryByOperations"];
 
   readonly listProfessionals: ReturnType<
     typeof createAdministrationRepository

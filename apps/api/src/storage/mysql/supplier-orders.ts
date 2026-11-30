@@ -1,3 +1,4 @@
+import { operationIdSql } from "./sql.js";
 import type {
   ProductSize,
   SupplierOrder,
@@ -178,7 +179,7 @@ export function createSupplierOrdersRepository(
             item.quantity,
           );
           await client.query(
-            `INSERT INTO stock_movements(clinic_id,product_id,kind,quantity,balance_after,notes,actor_user_id,size) VALUES($1,$2,'purchase',$3,$4,$5,$6,$7)`,
+            `INSERT INTO stock_movements(clinic_id,product_id,kind,quantity,balance_after,notes,actor_user_id,size,operation_id) VALUES($1,$2,'purchase',$3,$4,$5,$6,$7,${operationIdSql()})`,
             [
               clinicId,
               product.id,

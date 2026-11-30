@@ -61,7 +61,12 @@ import {
   type ScheduleBlockRow,
   branchClause,
 } from "./helpers.js";
-import { branchOrDefault, localToday, writeAndRead } from "./sql.js";
+import {
+  branchOrDefault,
+  localToday,
+  writeAndRead,
+  operationIdSql,
+} from "./sql.js";
 
 export function createAgendaRepository(
   repositoryContext: MysqlRepositoryContext,
@@ -499,7 +504,7 @@ export function createAgendaRepository(
            previous_starts_at, previous_ends_at,
            previous_professional_id, previous_room_id,
            starts_at, ends_at, professional_id, room_id
-         ) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+         ,operation_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,${operationIdSql()})`,
           [
             clinicId,
             appointmentId,
@@ -953,7 +958,7 @@ export function createAgendaRepository(
             client,
             `INSERT INTO appointments
              (clinic_id, patient_id, professional_id, room_id, service_id,
-              starts_at, ends_at, notes, series_id, visit_type, branch_id, id, patient_plan_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,${branchOrDefault("$11", "$1")}, $12, $13)`,
+              starts_at, ends_at, notes, series_id, visit_type, branch_id, id, patient_plan_id,operation_id) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,${branchOrDefault("$11", "$1")}, $12, $13,${operationIdSql()})`,
             [
               clinicId,
               input.patientId,
@@ -1470,7 +1475,7 @@ export function createAgendaRepository(
           );
         // A confirmação é a matrícula do Histórico (o instante passa a ser o dela).
         await client.query(
-          `UPDATE group_enrollments SET status='active',queue_position=NULL,enrolled_at=GREATEST(enrolled_at,NOW(6)),created_by_user_id=COALESCE($3,created_by_user_id),updated_at=NOW(6) WHERE clinic_id=$1 AND id=$2`,
+          `UPDATE group_enrollments SET status='active',queue_position=NULL,enrolled_at=GREATEST(enrolled_at,NOW(6)),created_by_user_id=COALESCE($3,created_by_user_id),operation_id=${operationIdSql()},updated_at=NOW(6) WHERE clinic_id=$1 AND id=$2`,
           [clinicId, enrollmentId, actorUserId ?? null],
         );
         await client.query(
@@ -1530,7 +1535,7 @@ export function createAgendaRepository(
           );
         const attendance = await writeAndRead<GroupAttendanceRow>(
           client,
-          `INSERT INTO group_attendance(clinic_id,session_id,patient_id,status,notes,recorded_by_user_id) VALUES($1,$2,$3,$4,$5,$6) ON DUPLICATE KEY UPDATE status=VALUES(status),notes=VALUES(notes),recorded_by_user_id=VALUES(recorded_by_user_id),recorded_at=NOW(6)`,
+          `INSERT INTO group_attendance(clinic_id,session_id,patient_id,status,notes,recorded_by_user_id,operation_id) VALUES($1,$2,$3,$4,$5,$6,${operationIdSql()}) ON DUPLICATE KEY UPDATE status=VALUES(status),notes=VALUES(notes),recorded_by_user_id=VALUES(recorded_by_user_id),recorded_at=NOW(6),operation_id=VALUES(operation_id)`,
           [
             clinicId,
             sessionId,
@@ -1632,7 +1637,7 @@ export function createAgendaRepository(
           attendance = (
             await writeAndRead<GroupAttendanceRow>(
               client,
-              `INSERT INTO group_attendance(clinic_id,session_id,patient_id,status,recorded_by_user_id, id) VALUES ($1,$2,$3,'replacement',$4, $6)`,
+              `INSERT INTO group_attendance(clinic_id,session_id,patient_id,status,recorded_by_user_id, id,operation_id) VALUES ($1,$2,$3,'replacement',$4, $6,${operationIdSql()})`,
               [
                 clinicId,
                 input.sessionId,

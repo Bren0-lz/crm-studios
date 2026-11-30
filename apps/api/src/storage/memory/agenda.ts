@@ -56,6 +56,7 @@ export function createAgendaRepository(
     enrollment.updatedAt = timestamp;
     if (Date.parse(enrollment.enrolledAt) < Date.parse(timestamp)) {
       enrollment.enrolledAt = timestamp;
+      repositoryContext.restampOperation(enrollment.id);
       enrollment.startsOn = clinicDate(timestamp);
     }
   };
@@ -1297,6 +1298,7 @@ export function createAgendaRepository(
       if (attendance) {
         attendance.status = input.status;
         attendance.recordedAt = now();
+        repositoryContext.restampOperation(attendance.id);
         if (input.notes) attendance.notes = input.notes;
         else delete attendance.notes;
       } else {

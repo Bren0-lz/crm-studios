@@ -140,6 +140,7 @@ import {
   demoServices,
   demoPlanTemplates,
 } from "../../demo-scenarios.js";
+import { currentOperationId } from "../operation-scope.js";
 import { clinicDateOf } from "../../modules/finance/daily-cash.js";
 import {
   findWeeklyScheduleConflicts,
@@ -853,6 +854,7 @@ export class MemoryRepositoryContext {
   })[] = [];
 
   constructor(withRichDemo = false) {
+    this.trackOperationRecords();
     for (const patient of this.patients)
       for (const tag of patient.tags)
         this.ensurePatientTag(patient.clinicId, tag);
@@ -1139,14 +1141,73 @@ export class MemoryRepositoryContext {
     user.customModules = user.role !== "admin" && user.permissions.length > 0;
   }
 
-  systemHistoryEvents(clinicId: string): AdminAuditEvent[] {
-    if (clinicId !== CLINIC_ID) return [];
-    const sources: {
-      records: readonly object[];
-      module: AppModule;
-      action: string;
-      event?: boolean;
-    }[] = [
+  /**
+   * Comando da API que gravou cada registro do histórico (QM16): id do registro → `operationId`.
+   * É o `operation_id` das tabelas no MySQL. Preenchido na inserção (`trackOperationRecords`).
+   */
+  readonly recordOperations = new Map<string, string>();
+
+  /**
+   * Marca com o comando em curso cada registro inserido nas listas que alimentam o histórico
+   * (`push`/`unshift` e `splice` que só insere). Substituir um registro existente (mesmo id,
+   * ou `splice` que remove) não muda o comando que o criou.
+   */
+  private trackOperationRecords() {
+    const stamp = (items: readonly unknown[]) => {
+      const operationId = currentOperationId();
+      if (!operationId) return;
+      for (const item of items) {
+        const id = (item as { id?: unknown } | null)?.id;
+        if (typeof id === "string" && !this.recordOperations.has(id))
+          this.recordOperations.set(id, operationId);
+      }
+    };
+    for (const { records } of this.historySources()) {
+      const list = records as unknown[];
+      const { push, unshift, splice } = list;
+      Object.defineProperties(list, {
+        push: {
+          value(...items: unknown[]) {
+            stamp(items);
+            return push.apply(list, items);
+          },
+        },
+        unshift: {
+          value(...items: unknown[]) {
+            stamp(items);
+            return unshift.apply(list, items);
+          },
+        },
+        splice: {
+          value(...args: [number, number?, ...unknown[]]) {
+            if (args[1] === 0) stamp(args.slice(2));
+            return (splice as (...items: unknown[]) => unknown[]).apply(
+              list,
+              args,
+            );
+          },
+        },
+      });
+    }
+  }
+
+  /**
+   * O registro passou a representar o comando em curso (ex.: confirmação da matrícula, nova
+   * marcação de presença, que movem o instante do registro). Fora de requisição, fica solto.
+   */
+  restampOperation(id: string) {
+    const operationId = currentOperationId();
+    if (operationId) this.recordOperations.set(id, operationId);
+    else this.recordOperations.delete(id);
+  }
+
+  private historySources(): {
+    records: readonly object[];
+    module: AppModule;
+    action: string;
+    event?: boolean;
+  }[] {
+    return [
       { records: this.patients, module: "patients", action: "patient.created" },
       {
         records: this.appointments,
@@ -1321,7 +1382,11 @@ export class MemoryRepositoryContext {
         action: "contract.created",
       },
     ];
-    return sources.flatMap((source) =>
+  }
+
+  systemHistoryEvents(clinicId: string): AdminAuditEvent[] {
+    if (clinicId !== CLINIC_ID) return [];
+    return this.historySources().flatMap((source) =>
       source.records.flatMap((record) => {
         const data = record as Record<string, unknown>;
         const createdAt =
@@ -1362,6 +1427,8 @@ export class MemoryRepositoryContext {
           source: source.action,
           importedHistory: true,
         };
+        const operationId = this.recordOperations.get(data.id);
+        if (operationId) metadata.operationId = operationId;
         if (source.module === "clinical") {
           for (const key of [
             "clinicalRecordId",
@@ -1431,6 +1498,10 @@ export class MemoryRepositoryContext {
     const actorName = this.users.find(
       (user) => user.id === actorUserId,
     )?.fullName;
+    // Comando da API em curso (QM16): o histórico agrupa os registros por ele.
+    const operationId = currentOperationId();
+    if (operationId && metadata.operationId === undefined)
+      metadata = { ...metadata, operationId };
     this.adminAuditEvents.push({
       id: uuid(),
       clinicId,

@@ -214,6 +214,13 @@ export interface AdminAuditEvent {
   actorName?: string;
   metadata: Record<string, unknown>;
   createdAt: string;
+  /**
+   * Resumo da ação (QM16), ex.: "Venda do plano X — Cliente — R$ 480,00 · 2 atendimentos
+   * agendados (Pilates, seg/qua 9h)". Ausente nos registros antigos (fica o rótulo).
+   */
+  summary?: string;
+  /** Os outros registros gravados pelo mesmo comando da API (mais novo primeiro). */
+  groupedEvents?: AdminAuditEvent[];
 }
 
 export interface AdminAuditPage {

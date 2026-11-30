@@ -967,6 +967,16 @@ export interface ClinicRepository {
     cursor?: string,
     filters?: AuditHistoryFilters,
   ): Promise<AdminAuditPage>;
+  /**
+   * Registros do histórico gravados pelos comandos informados (`metadata.operationId`, QM16),
+   * na ordem da listagem (mais novo primeiro), com os mesmos filtros de `listAdminAuditPage`
+   * e no máximo `HISTORY_OPERATION_LIMIT` registros.
+   */
+  listHistoryByOperations(
+    clinicId: string,
+    operationIds: readonly string[],
+    filters?: AuditHistoryFilters,
+  ): Promise<AdminAuditEvent[]>;
   listHistoryActors(clinicId: string): Promise<HistoryActor[]>;
   /** Registra um evento na auditoria administrativa (ex.: `patients.exported`). */
   recordAdminAuditEvent(
@@ -2345,6 +2355,12 @@ export function passwordColumns(password: PasswordToStore) {
     ? { passwordHash: password, passwordEncrypted: null }
     : password;
 }
+
+/**
+ * Máximo de registros lidos por `listHistoryByOperations` (os comandos de uma página do
+ * histórico). Uma ação com mais registros que isso mostra só os mais novos.
+ */
+export const HISTORY_OPERATION_LIMIT = 1000;
 
 export class DomainError extends Error {
   constructor(
