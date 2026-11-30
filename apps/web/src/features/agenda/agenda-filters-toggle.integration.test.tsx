@@ -79,8 +79,9 @@ describe("agenda filters toggle (mobile)", () => {
     expect(parts[1]).toContainElement(
       screen.getByRole("checkbox", { name: "Mostrar cancelados" }),
     );
+    // QV9: a legenda de situações fica atrás do botão "Legenda" (painel suspenso).
     expect(parts[1]).toContainElement(
-      screen.getByRole("list", { name: "Legenda dos status" }),
+      screen.getByRole("button", { name: "Legenda" }),
     );
     expect(parts[2]).toContainElement(
       screen.getByRole("combobox", { name: "Profissional" }),

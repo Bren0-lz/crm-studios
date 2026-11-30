@@ -1,32 +1,12 @@
 import type { ClinicalMeasurement } from "@crm/contracts";
 import { describe, expect, it } from "vitest";
 import {
-  filterClinicalPatients,
   goalProgress,
   measurementSeries,
   patientAge,
 } from "./model";
 
-const ana = { id: "a", fullName: "Ana Gomes", tags: [] };
-const bia = { id: "b", fullName: "Bia Lima", tags: [] };
-const caio = { id: "c", fullName: "Caio Souza", tags: [] };
-
 describe("clinical chart model", () => {
-  it("lists clients alphabetically and searches by name without accents", () => {
-    expect(
-      filterClinicalPatients([caio, bia, ana], "").map((item) => item.id),
-    ).toEqual(["a", "b", "c"]);
-    expect(
-      filterClinicalPatients([caio, bia, ana], "SOUZA").map((item) => item.id),
-    ).toEqual(["c"]);
-    expect(
-      filterClinicalPatients(
-        [{ id: "d", fullName: "Débora Lú", tags: [] }],
-        "debora lu",
-      ),
-    ).toHaveLength(1);
-  });
-
   it("measures goal progress whether the target goes up or down", () => {
     expect(goalProgress({ baselineValue: 90, targetValue: 130 }, 110)).toBe(50);
     expect(goalProgress({ baselineValue: 8, targetValue: 2 }, 5)).toBe(50);

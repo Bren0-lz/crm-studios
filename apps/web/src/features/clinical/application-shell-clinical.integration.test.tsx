@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import App from "../../App";
 import { storedUser } from "../../test-support/legacy-fixtures";
 import "../../test-support/legacy-setup";
+import { patientOptionsPageResponse } from "../../test-support/patient-options";
 
 describe("application shell", () => {
   it("opens the assessment form and offers no clinical evolution", async () => {
@@ -34,7 +35,7 @@ describe("application shell", () => {
             closures: [],
           }
         : url.includes("/patients")
-          ? [patient]
+          ? (patientOptionsPageResponse(url, [patient]) ?? [patient])
           : [];
       return { ok: true, status: 200, json: async () => body } as Response;
     });
@@ -131,7 +132,7 @@ describe("application shell", () => {
             addenda: [],
           }
         : url.includes("/patients")
-          ? [patient]
+          ? (patientOptionsPageResponse(url, [patient]) ?? [patient])
           : [];
       return { ok: true, status: 200, json: async () => body } as Response;
     });

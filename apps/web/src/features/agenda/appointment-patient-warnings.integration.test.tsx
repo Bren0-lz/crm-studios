@@ -7,6 +7,7 @@ import {
 import { jsonResponse } from "../../test-support/http";
 import "../../test-support/legacy-setup";
 import { AppointmentPatientWarnings } from "./AppointmentPatientWarnings";
+import { receivableListResponse } from "../../test-support/receivable-list";
 
 const authorization: Authorization = {
   user: null,
@@ -43,12 +44,9 @@ describe("AppointmentPatientWarnings", () => {
 
   it("opens the overdue payment details from the warning", async () => {
     vi.mocked(fetch).mockImplementation(async (url) =>
-      String(url).includes("/finance/summary")
-        ? jsonResponse({
-            openInCents: 0,
-            overdueInCents: 30000,
-            paidThisMonthInCents: 0,
-            receivables: [
+      String(url).includes("/finance/receivables/")
+        ? jsonResponse(
+            receivableListResponse(String(url), [
               {
                 id: "r1",
                 patientId: patient.id,
@@ -97,8 +95,8 @@ describe("AppointmentPatientWarnings", () => {
                 status: "open",
                 overdue: true,
               },
-            ],
-          })
+            ]),
+          )
         : jsonResponse([]),
     );
     const onNestedModalChange = vi.fn();

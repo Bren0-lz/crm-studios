@@ -1,5 +1,6 @@
 import { withQuotedPrefix } from "@crm/contracts";
 import type { TrashImpact, TrashItem, TrashKind } from "@crm/contracts";
+import type { EventPageQuery } from "@crm/contracts";
 import type {
   WaitlistEntry,
   WaitlistEntryData,
@@ -1214,10 +1215,12 @@ export interface ClinicRepository {
   listServices(clinicId: string): Promise<Service[]>;
   /** Nome de outro serviço da clínica (inclui inativos): 409 `SERVICE_NAME_TAKEN`. */
   createService(clinicId: string, input: ServiceInput): Promise<Service>;
+  /** `patientId` (PG10): só os atendimentos desse cliente (ficha do cliente). */
   listAppointments(
     clinicId: string,
     from: string,
     to: string,
+    patientId?: string,
   ): Promise<Appointment[]>;
   /**
    * Aulas experimentais não canceladas do cliente ou do lead (todas as filiais), da mais nova
@@ -1971,6 +1974,17 @@ export interface ClinicRepository {
     eventId: string,
     inputs: (LeadInput & { extraFields?: ExtraFields })[],
   ): Promise<{ created: number; linked: number; skipped: number }>;
+  /**
+   * Clientes (todos, com `canonicalId` seguindo o `merged_into_patient_id`) e participantes do
+   * evento, os mesmos dados que `importEventParticipants` usa, para a prévia dos duplicados (EV6).
+   */
+  listEventImportMatches(
+    clinicId: string,
+    eventId: string,
+  ): Promise<{
+    patients: (ContactDuplicateCandidate & { canonicalId: string })[];
+    participants: ContactDuplicateCandidate[];
+  }>;
   /** Clientes (não mesclados) e leads em aberto da clínica, para os avisos da importação (LI1). */
   listContactImportCandidates(clinicId: string): Promise<{
     patients: ContactDuplicateCandidate[];
@@ -2037,6 +2051,11 @@ export interface ClinicRepository {
     status: LeadTaskStatus,
   ): Promise<LeadTask | null>;
   /** Eventos do comercial visíveis nas filiais da consulta (os da rede sempre), do mais novo. */
+  /** Eventos paginados (PG9): mesmo filtro e ordem de `listEvents`, com `total` no banco. */
+  listEventPage(
+    clinicId: string,
+    query: EventPageQuery,
+  ): Promise<ListPage<CommercialEvent>>;
   listEvents(
     clinicId: string,
     query?: EventListQuery,

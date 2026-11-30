@@ -68,6 +68,7 @@ import {
   broadcastInputSchema,
   broadcastSkipReasonLabels,
   broadcastSkipReasons,
+  campaignAudienceKindLabels,
   clinicSettingsInputSchema,
   formatTaxId,
   formatCnpj,
@@ -2415,6 +2416,44 @@ describe("campanhas de WhatsApp", () => {
     ).toBe(false);
   });
 
+  it("participantes de eventos exigem pelo menos um evento escolhido (EV7)", () => {
+    const eventId = "44444444-4444-4444-8444-444444444444";
+    const result = whatsappCampaignAudienceSchema.safeParse({
+      mode: "segment",
+      audience: "event_participants",
+    });
+    expect(result.success).toBe(false);
+    expect(result.error?.issues[0]).toMatchObject({
+      message: "Escolha pelo menos um evento.",
+      path: ["leadFilter", "eventIds"],
+    });
+    expect(
+      whatsappCampaignAudienceSchema.parse({
+        mode: "segment",
+        audience: "event_participants",
+        leadFilter: { eventIds: [eventId] },
+      }),
+    ).toMatchObject({
+      audience: "event_participants",
+      leadFilter: { eventIds: [eventId], stages: [] },
+    });
+    expect(
+      whatsappCampaignAudienceSchema.parse({ mode: "segment" }),
+    ).toMatchObject({ leadFilter: { eventIds: [] } });
+    expect(
+      autoCampaignInputSchema.parse({
+        name: "Participantes",
+        trigger: "lead_new",
+        steps: [{ offset: 1, message: "Oi, {{nome}}" }],
+        leadFilter: { eventIds: [eventId] },
+      }).leadFilter,
+    ).toMatchObject({ eventIds: [eventId] });
+    expect(campaignAudienceKindLabels.event_participants).toBe(
+      "Participantes de eventos",
+    );
+    expect(broadcastSkipReasonLabels.duplicate_contact).toBeTruthy();
+  });
+
   it("só o aniversário aceita incluir leads; eventos de lead alcançam só leads", () => {
     const base = {
       name: "Leads",
@@ -3516,9 +3555,9 @@ describe("Telegram: assuntos por destino (TG7)", () => {
         topics: ["patients", "appointments", "patients"],
       }),
     ).toEqual({ topics: ["appointments", "patients"] });
-    expect(telegramGroupTopicsInputSchema.safeParse({ topics: [] }).success).toBe(
-      false,
-    );
+    expect(
+      telegramGroupTopicsInputSchema.safeParse({ topics: [] }).success,
+    ).toBe(false);
     expect(
       telegramGroupTopicsInputSchema.safeParse({ topics: ["financeiro"] })
         .success,

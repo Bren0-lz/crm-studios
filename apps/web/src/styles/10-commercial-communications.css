@@ -25,6 +25,30 @@
   padding-bottom: var(--space-2);
 }
 
+/* QV9: as colunas têm largura mínima (grid-auto-columns acima) e não espremem; quando há
+   etapas fora da vista, um botão de seta na borda indica e rola uma coluna por vez (a barra
+   de rolagem some em sistemas com barra sobreposta). */
+.kanban-board-frame {
+  position: relative;
+  min-width: 0;
+}
+.kanban-scroll-button {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  box-shadow: var(--shadow-sm);
+  transform: translateY(-50%);
+}
+.kanban-scroll-before {
+  left: var(--space-1);
+}
+.kanban-scroll-after {
+  right: var(--space-1);
+}
+
 /* Durante a troca de ordem das etapas, sem encaixe: o navegador não "segue" a coluna
    encaixada até o novo lugar (a rolagem fica onde estava). */
 .kanban-board.reordering {
@@ -33,6 +57,7 @@
 
 .kanban-column {
   display: flex;
+  min-width: calc(var(--space-8) * 4);
   min-height: 0;
   flex-direction: column;
   scroll-snap-align: start;
@@ -1746,7 +1771,9 @@
   top: calc(var(--topbar-offset) + var(--space-4));
   display: flex;
   flex-direction: column;
-  height: calc(100vh - var(--topbar-offset) - var(--space-8) * 2 - var(--space-3));
+  height: calc(
+    100vh - var(--topbar-offset) - var(--space-8) * 2 - var(--space-3)
+  );
 }
 
 .template-studio > .template-body-input {

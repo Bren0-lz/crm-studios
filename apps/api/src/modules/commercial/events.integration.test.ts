@@ -278,6 +278,87 @@ describe("eventos do comercial", () => {
     expect(detail.indicators.converted).toBe(1);
   });
 
+  it("finaliza o cadastro do participante sem plano e o conta em convertidos (EV5)", async () => {
+    const { app, headers } = await setup();
+    const event = (
+      await app.inject({
+        method: "POST",
+        url: "/events",
+        headers,
+        payload: eventPayload,
+      })
+    ).json() as CommercialEvent;
+    const participant = (
+      await app.inject({
+        method: "POST",
+        url: "/leads",
+        headers,
+        payload: {
+          fullName: "Duda Participante",
+          phone: "11977771234",
+          source: eventLeadSource(event.name),
+          interest: EVENT_LEAD_DEFAULT_INTEREST,
+          tags: [],
+          eventId: event.id,
+        },
+      })
+    ).json() as Lead;
+    const finish = (patient: Record<string, unknown>) =>
+      app.inject({
+        method: "POST",
+        url: "/patients/guided",
+        headers,
+        payload: {
+          next: "none",
+          leadId: participant.id,
+          patient: {
+            fullName: "Duda Participante",
+            phone: "11977771234",
+            tags: [],
+            ...patient,
+          },
+        },
+      });
+    // CD1: CPF, WhatsApp e contato de emergência continuam obrigatórios.
+    const cpf = nextTestCpf();
+    for (const missing of [
+      "cpf",
+      "whatsapp",
+      "emergencyContactName",
+      "emergencyContactPhone",
+    ]) {
+      const patient: Record<string, unknown> = { cpf, ...testPatientContact };
+      delete patient[missing];
+      const refused = await finish(patient);
+      expect(refused.statusCode, missing).toBe(400);
+    }
+    const finished = await finish({ cpf, ...testPatientContact });
+    expect(finished.statusCode, finished.body).toBe(201);
+    const result = finished.json() as {
+      patient: { id: string };
+      plan?: unknown;
+    };
+    expect(result.plan).toBeUndefined();
+    const plans = (
+      await app.inject({ method: "GET", url: "/plans", headers })
+    ).json() as { patientId: string }[];
+    expect(
+      plans.filter((plan) => plan.patientId === result.patient.id),
+    ).toEqual([]);
+
+    const detail = (
+      await app.inject({ method: "GET", url: `/events/${event.id}`, headers })
+    ).json() as CommercialEventDetail;
+    expect(detail.participants).toEqual([
+      expect.objectContaining({
+        id: participant.id,
+        eventId: event.id,
+        convertedPatientId: result.patient.id,
+      }),
+    ]);
+    expect(detail.indicators.converted).toBe(1);
+  });
+
   it("registra contato feito ou tentativa do participante e atualiza os indicadores", async () => {
     const { app, headers } = await setup();
     const event = (

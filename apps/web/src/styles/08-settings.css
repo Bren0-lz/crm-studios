@@ -895,15 +895,6 @@
   min-width: 0;
 }
 
-.settings-page .page-header {
-  margin-bottom: var(--space-5);
-}
-
-.settings-page .page-header h1 {
-  font-size: var(--text-3xl);
-  letter-spacing: -0.01em;
-}
-
 .settings-tabs {
   display: flex;
   gap: var(--space-2);

@@ -132,7 +132,12 @@ export function createAgendaRepository(
       return result.rows.map((row) => row.patientId);
     },
 
-    async listAppointments(clinicId: string, from: string, to: string) {
+    async listAppointments(
+      clinicId: string,
+      from: string,
+      to: string,
+      patientId?: string,
+    ) {
       const result = await repositoryContext.pool.query<AppointmentRow>(
         `
         SELECT ${appointmentColumns}
@@ -140,9 +145,16 @@ export function createAgendaRepository(
         ${appointmentJoins}
         WHERE a.clinic_id = $1 AND a.deleted_at IS NULL AND a.starts_at < $3 AND a.ends_at > $2
           AND ($4 IS NULL OR JSON_CONTAINS($4, JSON_QUOTE(a.branch_id)))
+          AND ($5 IS NULL OR a.patient_id = $5)
         ORDER BY a.starts_at
       `,
-        [clinicId, from, to, repositoryContext.branchReadIds()],
+        [
+          clinicId,
+          from,
+          to,
+          repositoryContext.branchReadIds(),
+          patientId ?? null,
+        ],
       );
       return result.rows.map(mapAppointment);
     },

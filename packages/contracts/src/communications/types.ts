@@ -266,6 +266,16 @@ export interface CampaignLeadFilterOptions {
   interests: string[];
   tags: string[];
   responsibles: Array<{ id: string; name: string }>;
+  /** Eventos para o público "Participantes de eventos"; ausente sem acesso aos eventos. */
+  events?: CampaignEventOption[] | undefined;
+}
+
+/** Evento que pode ser escolhido no público "Participantes de eventos". */
+export interface CampaignEventOption {
+  id: string;
+  name: string;
+  startsAt: string;
+  participantCount: number;
 }
 
 export type AutoCampaignTrigger = z.infer<typeof autoCampaignTriggerSchema>;

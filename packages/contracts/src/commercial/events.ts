@@ -2,7 +2,8 @@ import { z } from "zod";
 import { LEAD_LOST_STAGE } from "./stages.js";
 import type { Lead } from "./types.js";
 import { leadInputSchema } from "./model.js";
-import { splitPhone } from "../common/model.js";
+import { emptyQueryToUndefined, splitPhone } from "../common/model.js";
+import { listPageSchema } from "../common/pagination.js";
 import {
   EXTRA_FIELDS_LABEL,
   type ExtraFields,
@@ -121,10 +122,19 @@ export interface ContactImportAnalysis<Field extends string, Input> {
   errors: string[];
   totals: { valid: number; error: number };
 }
-export type EventImportAnalysis = ContactImportAnalysis<
+/**
+ * Destino da linha válida na prévia (EV6), pela mesma regra da gravação (EN1): `create`
+ * participante novo, `link` já é cliente (entra ligado ao cadastro) e `skip` já participa do
+ * evento ou repete uma linha anterior do arquivo (não será importada). O motivo vai em `warnings`.
+ */
+export type EventImportRowPlan = "create" | "link" | "skip";
+type EventImportBase = ContactImportAnalysis<
   EventImportField,
   EventImportParticipantInput
 >;
+export type EventImportAnalysis = Omit<EventImportBase, "rows"> & {
+  rows: (EventImportBase["rows"][number] & { plan?: EventImportRowPlan })[];
+};
 /**
  * Resultado da importação (EN1): `created` participantes novos, `linked` participantes ligados a
  * um cliente já cadastrado (mesmo telefone, e-mail ou CPF), `skipped` contatos que já eram
@@ -174,6 +184,13 @@ export const eventListQuerySchema = z.object({
   serviceId: z.uuid().optional(),
 });
 export type EventListQuery = z.infer<typeof eventListQuerySchema>;
+
+/** `GET /events/page`: filtro da lista + `offset`/`limit` (padrão 25), mais recentes primeiro. */
+export const eventPageQuerySchema = z.object({
+  serviceId: z.preprocess(emptyQueryToUndefined, z.uuid().optional()),
+  ...listPageSchema.shape,
+});
+export type EventPageQuery = z.infer<typeof eventPageQuerySchema>;
 
 /** Indicadores do evento, só estes quatro. */
 export interface EventIndicators {

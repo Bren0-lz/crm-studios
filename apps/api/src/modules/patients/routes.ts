@@ -276,6 +276,36 @@ export function registerPatientsRoutes(context: RouteContext) {
     },
   );
 
+  // Lista mínima paginada (PG9): busca pelo nome no banco, em ordem alfabética, para telas
+  // que escolhem o cliente numa lista (Prontuários). Mesmo acesso de `/patients/options`.
+  app.get(
+    "/patients/options/page",
+    { preHandler: authenticate },
+    async (request) => {
+      const { search, offset, limit } = patientPageQuerySchema
+        .pick({ search: true, offset: true, limit: true })
+        .parse(request.query);
+      const [page, tag] = await Promise.all([
+        repository.listPatientPage(
+          request.user.clinicId,
+          patientPageQuerySchema.parse({ search, offset, limit }),
+          await patientListContext(request),
+        ),
+        taggerFor(request),
+      ]);
+      return {
+        ...page,
+        items: page.items
+          .map(tag)
+          .map(({ id, fullName, tags }): PatientOption => ({
+            id,
+            fullName,
+            tags,
+          })),
+      };
+    },
+  );
+
   app.get(
     "/patients/export",
     { preHandler: authenticate },

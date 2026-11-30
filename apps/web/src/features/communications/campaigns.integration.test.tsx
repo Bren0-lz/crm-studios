@@ -766,6 +766,132 @@ describe("campanhas de WhatsApp", () => {
     );
   });
 
+  it("por filtros, manda para os participantes dos eventos escolhidos (EV7)", async () => {
+    const previews: Array<{ audience: Record<string, unknown> }> = [];
+    setup("/comunicacoes", (url, init) => {
+      if (url.includes("/communications/campaigns/preview")) {
+        const body = JSON.parse(String(init?.body));
+        previews.push(body);
+        return {
+          matched: 3,
+          recipients: 1,
+          leads: 1,
+          included: [
+            { leadId: "l1", patientName: "Ana Aulão", phone: "11977770001" },
+          ],
+          skipped: [
+            {
+              leadId: "l2",
+              patientName: "Ana Feira",
+              reason: "duplicate_contact",
+            },
+            { leadId: "l3", patientName: "Duda", reason: "no_destination" },
+          ],
+        };
+      }
+      if (url.endsWith("/communications/campaigns")) return [];
+      if (url.endsWith("/communications/templates")) return [template];
+      if (url.includes("/campaigns/filter-options"))
+        return {
+          services: [],
+          professionals: [],
+          cities: [],
+          neighborhoods: [],
+          sources: [],
+          occupations: [],
+          interests: [],
+          levels: [],
+          finance: true,
+          leads: {
+            stages: [{ stage: "new_contact", label: "Novo contato" }],
+            sources: [],
+            interests: [],
+            tags: [],
+            responsibles: [],
+            events: [
+              {
+                id: "e1111111-1111-4111-8111-111111111111",
+                name: "Aulão na praça",
+                startsAt: "2026-10-20T12:00:00Z",
+                participantCount: 29,
+              },
+              {
+                id: "e2222222-2222-4222-8222-222222222222",
+                name: "Feira de saúde",
+                startsAt: "2026-09-10T12:00:00Z",
+                participantCount: 1,
+              },
+            ],
+          },
+        };
+      return undefined;
+    });
+    await screen.findByText("Nenhuma campanha ainda");
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "Nova campanha" }).at(0)!,
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Nova campanha" });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Continuar" }));
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Por filtros" }),
+    );
+    fireEvent.click(
+      within(dialog).getByRole("button", { name: "Participantes de eventos" }),
+    );
+    // Sem evento escolhido, não consulta nem deixa conferir.
+    expect(
+      within(dialog).getByText(
+        "Escolha pelo menos um evento para ver quem recebe.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("button", { name: "Conferir quem recebe" }),
+    ).toBeDisabled();
+    expect(
+      within(dialog).queryByRole("button", { name: /^Filtros/ }),
+    ).toBeNull();
+    const events = await within(dialog).findByRole("group", {
+      name: "Eventos",
+    });
+    fireEvent.click(
+      within(events).getByRole("button", {
+        name: /Aulão na praça.*29 participantes/,
+      }),
+    );
+    fireEvent.click(
+      within(events).getByRole("button", {
+        name: /Feira de saúde.*1 participante$/,
+      }),
+    );
+    await waitFor(() =>
+      expect(previews.at(-1)).toMatchObject({
+        audience: {
+          mode: "segment",
+          audience: "event_participants",
+          leadFilter: {
+            eventIds: [
+              "e1111111-1111-4111-8111-111111111111",
+              "e2222222-2222-4222-8222-222222222222",
+            ],
+          },
+        },
+      }),
+    );
+    const results = within(dialog).getByRole("region", {
+      name: "Participantes encontrados",
+    });
+    expect(await within(results).findByText("Ana Aulão")).toBeInTheDocument();
+    const total = within(results).getByRole("status");
+    expect(total).toHaveTextContent("participante vai receber esta campanha");
+    expect(total).not.toHaveTextContent("· 1 lead");
+    expect(
+      within(results).getByText("Mesmo WhatsApp de outra pessoa da campanha"),
+    ).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("button", { name: "Conferir quem recebe" }),
+    ).toBeEnabled();
+  });
+
   it("por filtros, lista na hora quem a etiqueta encontrou", async () => {
     const previews: unknown[] = [];
     setup("/comunicacoes", (url, init) => {

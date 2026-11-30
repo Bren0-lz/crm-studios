@@ -5,7 +5,6 @@ import {
   type PatientPlan,
   type Receivable,
   EXTRA_FIELDS_LABEL,
-  LIST_MAX_PAGE_SIZE,
   formatCpf,
   formatPaymentHistoryForWhatsApp,
   formatPhone,
@@ -44,6 +43,7 @@ import type { DataDomain } from "../../shared/api/data-version";
 import { ClinicalWorkspacePanel } from "../clinical/index";
 import { PatientMessagePreferences } from "../communications/index";
 import { SignatureLinkRecord } from "../contracts/index";
+import { loadReceivables } from "../finance/index";
 import {
   PlanCancelModal,
   PlanCard,
@@ -117,31 +117,20 @@ interface PatientFinanceFilter {
   to: string;
 }
 
-/**
- * Todas as parcelas do cliente com os filtros, de todas as filiais, em ordem de vencimento:
- * pede as páginas de `GET /finance/receivables/page` (100 por vez) até chegar ao total, para a
- * lista e o "Copiar" cobrirem todas as parcelas filtradas, não só a primeira página.
- */
-async function loadPatientReceivables(
+/** Parcelas do cliente com os filtros, de todas as filiais, em ordem de vencimento. */
+function loadPatientReceivables(
   patientId: string,
   filter: PatientFinanceFilter,
 ) {
-  const params = {
-    patientId,
-    situation: filter.situation,
-    from: filter.from,
-    to: filter.to,
-  };
-  const items: Receivable[] = [];
-  for (;;) {
-    const page = await api.receivablePage(
-      params,
-      { offset: items.length, limit: LIST_MAX_PAGE_SIZE },
-      allBranches,
-    );
-    items.push(...page.items);
-    if (!page.items.length || items.length >= page.total) return items;
-  }
+  return loadReceivables(
+    {
+      patientId,
+      situation: filter.situation,
+      from: filter.from,
+      to: filter.to,
+    },
+    allBranches,
+  );
 }
 
 function appointmentWindow() {
@@ -245,9 +234,8 @@ export function PatientRecordTabs({
     "agenda",
     async () => {
       const range = appointmentWindow();
-      return (await api.appointments(range.from, range.to, allBranches)).filter(
-        (item) => item.patientId === id,
-      );
+      // Só os atendimentos do cliente, filtrados no servidor.
+      return api.appointments(range.from, range.to, allBranches, id);
     },
   );
   const [financeFilter, setFinanceFilter] = useState<PatientFinanceFilter>({

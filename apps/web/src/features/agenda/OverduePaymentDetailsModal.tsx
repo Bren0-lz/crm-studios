@@ -2,11 +2,12 @@ import type { Receivable } from "@crm/contracts";
 import { receivableDisplayInstallment } from "@crm/contracts";
 import { ArrowUpRight, Wallet } from "lucide-react";
 import { useEffect, useState } from "react";
-import { allBranches, api } from "../../api";
+import { allBranches } from "../../api";
 import { EmptyState } from "../../shared/components/EmptyState";
 import { ErrorBanner } from "../../shared/components/ErrorBanner";
 import { LoadingBlock } from "../../shared/components/LoadingBlock";
 import { Modal } from "../../shared/components/Modal";
+import { loadReceivables } from "../finance/index";
 import {
   currency,
   formatIsoDate,
@@ -38,21 +39,13 @@ export function OverduePaymentDetailsModal({
   const today = localIsoDate();
   useEffect(() => {
     let active = true;
-    api
-      .financialSummary(allBranches)
+    // Só as parcelas vencidas do cliente (PG10); `overdue` usa o dia da clínica, como a etiqueta.
+    loadReceivables({ patientId, situation: "overdue" }, allBranches)
       .then(
-        (summary) =>
+        (items) =>
           active &&
           setState({
-            items: summary.receivables
-              .filter(
-                // `overdue` vem da API (fuso da clínica), mesma regra da etiqueta.
-                (item) =>
-                  item.patientId === patientId &&
-                  item.status === "open" &&
-                  item.overdue,
-              )
-              .sort((a, b) => a.dueDate.localeCompare(b.dueDate)),
+            items: items.filter((item) => item.status === "open"),
             error: "",
           }),
       )

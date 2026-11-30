@@ -195,7 +195,7 @@
 
 .appointment-row {
   display: grid;
-  grid-template-columns: 66px 3px minmax(0, 1fr) auto auto;
+  grid-template-columns: 66px minmax(0, 1fr) auto auto;
   gap: 17px;
   align-items: center;
   padding: 16px 23px;
@@ -212,18 +212,8 @@
   font-weight: 600;
 }
 
-.appointment-line {
-  align-self: stretch;
-  border-radius: 8px;
-  background: var(--terracotta);
-}
-
 .dashboard-schedule-error {
   padding: var(--space-4) calc(var(--space-6) - 1px) 0;
-}
-
-.group-session-row .appointment-line {
-  background: var(--green);
 }
 
 .appointment-copy strong,

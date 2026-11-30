@@ -61,6 +61,7 @@ export class MysqlClinicRepository implements ClinicRepository {
   readonly updateWaitlistEntry: ClinicRepository["updateWaitlistEntry"];
   readonly deleteWaitlistEntry: ClinicRepository["deleteWaitlistEntry"];
   readonly listEvents: ClinicRepository["listEvents"];
+  readonly listEventPage: ClinicRepository["listEventPage"];
   readonly getEvent: ClinicRepository["getEvent"];
   readonly createEvent: ClinicRepository["createEvent"];
   readonly updateEvent: ClinicRepository["updateEvent"];
@@ -316,6 +317,7 @@ export class MysqlClinicRepository implements ClinicRepository {
     this.deleteWaitlistEntry = waitlist.deleteWaitlistEntry;
     const events = createEventsRepository(this.context);
     this.listEvents = events.listEvents;
+    this.listEventPage = events.listEventPage;
     this.getEvent = events.getEvent;
     this.createEvent = events.createEvent;
     this.updateEvent = events.updateEvent;
@@ -601,6 +603,7 @@ export class MysqlClinicRepository implements ClinicRepository {
     this.findLeadDuplicates = this.commercial.findLeadDuplicates;
     this.createLead = this.commercial.createLead;
     this.importEventParticipants = this.commercial.importEventParticipants;
+    this.listEventImportMatches = this.commercial.listEventImportMatches;
     this.listContactImportCandidates =
       this.commercial.listContactImportCandidates;
     this.importLeads = this.commercial.importLeads;
@@ -1303,6 +1306,9 @@ export class MysqlClinicRepository implements ClinicRepository {
   readonly importEventParticipants: ReturnType<
     typeof createCommercialRepository
   >["importEventParticipants"];
+  readonly listEventImportMatches: ReturnType<
+    typeof createCommercialRepository
+  >["listEventImportMatches"];
   readonly listContactImportCandidates: ClinicRepository["listContactImportCandidates"];
   readonly importLeads: ClinicRepository["importLeads"];
 

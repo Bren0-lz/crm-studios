@@ -16,7 +16,6 @@ export function DashboardGroupSessionRow({
       <span className="time">
         {timeLabel.format(new Date(session.startsAt))}
       </span>
-      <span className="appointment-line" />
       <div className="appointment-copy">
         <strong>{session.groupName}</strong>
         <span>

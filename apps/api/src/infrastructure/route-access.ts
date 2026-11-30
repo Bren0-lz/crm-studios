@@ -271,6 +271,16 @@ export const ROUTE_ACCESS: Record<string, RouteAccess> = {
     "clinical",
     "waitlist",
   ),
+  "GET /patients/options/page": viewAny(
+    "patients",
+    "agenda",
+    "communications",
+    "contracts",
+    "groups",
+    "plans",
+    "clinical",
+    "waitlist",
+  ),
   "POST /patients": operation("patients.create"),
   // Cadastro guiado (T064): a rota exige também editar o módulo do passo (agenda/plans/groups).
   "POST /patients/guided": operation("patients.create"),
@@ -373,6 +383,7 @@ export const ROUTE_ACCESS: Record<string, RouteAccess> = {
   "PATCH /lead-tasks/:id/status": operation("crm.tasks_status"),
   // Eventos do comercial (participantes são leads ligados ao evento).
   "GET /events": view("events"),
+  "GET /events/page": view("events"),
   "GET /events/:id": view("events"),
   "GET /events/:id/participants/export.xlsx": view("events"),
   "POST /events/:id/import/preview": operation("crm.create"),
@@ -385,6 +396,8 @@ export const ROUTE_ACCESS: Record<string, RouteAccess> = {
   // Contatos sugeridos (relacionamento).
   "GET /relationship/settings": viewAny("relationship", "settings"),
   "GET /relationship/suggestions": view("relationship"),
+  "GET /relationship/suggestions/page": view("relationship"),
+  "GET /relationship/suggestions/counts": view("relationship"),
   "GET /relationship/birthdays": view("relationship"),
   "GET /relationship/birthdays/upcoming": view("relationship"),
   "GET /relationship/activities": view("relationship"),

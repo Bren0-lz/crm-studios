@@ -367,9 +367,9 @@ Gate completo em todos, na ordem da tabela.
 | QV5 | Textos duplicados ("Sala Sala de Dança", "Cliente / Cliente") | DONE |
 | QV6 | Barra de progresso do plano com semântica definida e legenda "0 de 8 usadas" | DONE |
 | QV7 | Espaço entre seções em Turmas | DONE |
-| QV8 | `PageHeader` igual em Configurações; botões `button-sm` em Serviços e salas, com preço e duração | TODO |
-| QV9 | Legenda da agenda em uma linha/popover; colunas do kanban com `min-width` e indicação de rolagem | TODO |
-| QV10 | Sem borda/faixa lateral colorida em nenhum lugar do sistema, inclusive a agenda (pedido do dono, 19/10) — ver abaixo | TODO |
+| QV8 | `PageHeader` igual em Configurações; botões `button-sm` em Serviços e salas, com preço e duração | DONE |
+| QV9 | Legenda da agenda em uma linha/popover; colunas do kanban com `min-width` e indicação de rolagem | DONE |
+| QV10 | Sem borda/faixa lateral colorida em nenhum lugar do sistema, inclusive a agenda (pedido do dono, 19/10) — ver abaixo | DONE |
 
 **QV10 — detalhe.** Remover toda faixa lateral colorida (`border-left` colorido ou `box-shadow: inset Npx 0 0`).
 Triagem de 19/10: `.month-group` (05-agenda.css:300), `.day-event.group` (05-agenda.css:386),
@@ -389,7 +389,7 @@ destaque no lugar sem perguntar. Os divisores neutros de 1px entre colunas (ex.:
   crédito da comanda consumido uma vez.
 - **Gate:** gate completo e `npm run test:e2e -- --workers=1`
 - **Depende de:** QV10
-- **Status:** TODO
+- **Status:** DONE
 
 ### QR2 — Fluxo do dia a dia e itens não testados (manual)
 
@@ -938,7 +938,7 @@ atualizado no mesmo PR):
   - Testes web.
 - **Gate:** gate completo
 - **Depende de:** EV3
-- **Status:** TODO
+- **Status:** DONE
 
 ### EV5 — Finalizar cadastro do participante
 
@@ -951,7 +951,7 @@ atualizado no mesmo PR):
   - Testes API e web.
 - **Gate:** gate completo
 - **Depende de:** EV4
-- **Status:** TODO
+- **Status:** DONE
 
 ### EV6 — Importar participantes por planilha
 
@@ -964,17 +964,21 @@ atualizado no mesmo PR):
   - Testes API e web.
 - **Gate:** gate completo
 - **Depende de:** EV5
-- **Status:** TODO
+- **Status:** DONE
 
 ### EV7 — Mensagem para a lista do evento?
 
 - **Origem:** B2-05 ⏸. **Pergunta ao estúdio:** "Querem mandar mensagem para a lista do
   evento?" A resposta na reunião foi "Não, não. É esse sistema de mensagem aí": não ficou claro
   se querem incluir os participantes nas Campanhas.
-- **Escopo:** nada de envio em massa até a resposta.
+- **Decisão do dono (29/11/2026):** se ainda não existir, criar nas campanhas **manuais e
+  automáticas** um público "Participantes de eventos": a equipe escolhe esse público e depois um
+  ou mais eventos específicos.
+- **Escopo:** público "Participantes de eventos" com seleção de um ou mais eventos nas campanhas
+  manuais e automáticas, reaproveitando o fluxo atual de campanhas (envio continua o mesmo).
 - **Gate:** gate completo
 - **Depende de:** EV6
-- **Status:** BLOCKED
+- **Status:** DONE
 
 ### RC1 — Recibo para assinatura: modelo, migração e repositório
 
@@ -1073,7 +1077,7 @@ atualizado no mesmo PR):
   marcado no código como pendente).
 - **Gate:** gate completo
 - **Depende de:** RC5
-- **Status:** DOING (regra imediata definida pelo dono; validação geral bloqueada por duas migrações 0052 já na main)
+- **Status:** DONE
 
 ### RC7 — Pagamento e recibo no fim do envio do contrato
 
@@ -2409,7 +2413,7 @@ o pior é `/notifications`, chamado em toda página.
   `patientOptions()` inteiro); `GET /events/page`; sugestões de Relacionamento paginadas, com o
   filtro de motivo no servidor (`BirthdayDashboardCard` pede só aniversários).
 - **Gate:** gate completo + `npm run test:mysql`
-- **Status:** TODO
+- **Status:** DONE
 
 ### PG10 — Ficha do cliente só com os dados dela
 
@@ -2417,7 +2421,7 @@ o pior é `/notifications`, chamado em toda página.
   `PlanPaymentStep` pedem planos, atendimentos, recebíveis e documentos por `patientId` (novos
   parâmetros opcionais onde faltar) em vez de carregar tudo e filtrar no navegador.
 - **Gate:** gate completo + `npm run test:mysql`
-- **Status:** TODO
+- **Status:** DONE
 
 ### PA1 — Notificações com contagens no SQL
 

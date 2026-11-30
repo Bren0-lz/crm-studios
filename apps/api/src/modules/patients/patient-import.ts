@@ -26,6 +26,11 @@ import {
   parseCsv,
   readXlsxRows,
 } from "../../infrastructure/spreadsheet.js";
+import {
+  isBlankImportRow as isBlankRow,
+  normalizeImportHeader as normalizeHeader,
+  readImportSheet,
+} from "../../infrastructure/import-sheet.js";
 export { decodeCsvText, parseCsv, readXlsxRows };
 
 type PhoneField = (typeof patientImportPhoneFields)[number];
@@ -96,18 +101,6 @@ const fieldLabels: Record<ImportField, string> = {
   emergencyContactPhone: "telefone de emergência",
   emergencyContactWhatsapp: "WhatsApp de emergência",
 };
-
-function normalizeHeader(value: string): string {
-  return value
-    .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, "");
-}
-
-function isBlankRow(row: readonly string[]): boolean {
-  return row.every((cell) => cell.trim() === "");
-}
 
 function validDate(year: number, month: number, day: number): boolean {
   const date = new Date(Date.UTC(year, month - 1, day));
@@ -242,21 +235,6 @@ export function detectPatientImportMapping(
   });
 }
 
-function importColumns(
-  header: readonly string[],
-  dataRows: readonly (readonly string[])[],
-): PatientImportColumn[] {
-  return header.map((title, index) => {
-    const samples: string[] = [];
-    for (const row of dataRows) {
-      const text = (row[index] ?? "").trim();
-      if (text) samples.push(text.slice(0, 80));
-      if (samples.length === 3) break;
-    }
-    return { index, title: title.trim(), samples };
-  });
-}
-
 /**
  * Analisa as linhas lidas de CSV/XLSX: a primeira linha não vazia é o cabeçalho. `mapping` diz o
  * campo de cada coluna (ausente = reconhecido pelo título, ver `detectPatientImportMapping`).
@@ -270,32 +248,15 @@ export function validatePatientImport(
   configuredTags?: readonly Pick<PatientTag, "name">[],
   mapping?: readonly (PatientImportField | null)[],
 ): PatientImportAnalysis {
-  const headerIndex = rows.findIndex((row) => !isBlankRow(row));
-  const header = headerIndex >= 0 ? rows[headerIndex] : undefined;
-  if (!header)
+  const sheet = readImportSheet(rows);
+  if (!sheet)
     return emptyAnalysis(
       "O arquivo está vazio. Inclua um cabeçalho com as colunas nome e telefone.",
     );
-
-  // Linhas de dados podem ter mais células que o cabeçalho (coluna sem título); colunas vazias
-  // no fim (comuns em XLSX com formatação) ficam de fora.
-  const width = rows.reduce((max, row, index) => {
-    if (index < headerIndex) return max;
-    let last = row.length;
-    while (last > max && (row[last - 1] ?? "").trim() === "") last -= 1;
-    return Math.max(max, last);
-  }, 0);
-  const titles = Array.from(
-    { length: width },
-    (_, index) => header[index] ?? "",
-  );
+  const { headerIndex, titles, columns: columnInfo } = sheet;
   const appliedMapping = mapping
     ? titles.map((_, index) => mapping[index] ?? null)
     : detectPatientImportMapping(titles);
-  const columnInfo = importColumns(
-    titles,
-    rows.slice(headerIndex + 1).filter((row) => !isBlankRow(row)),
-  );
 
   const columns = new Map<ImportField, number>();
   // A planilha exportada separa o telefone em "DDD (Telefone)" + "Telefone".

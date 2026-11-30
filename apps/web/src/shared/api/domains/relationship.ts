@@ -1,3 +1,5 @@
+import type { ContactSuggestionCounts, ListPage } from "@crm/contracts";
+import { pageQuery } from "../page-query";
 import type {
   BirthdayEntry,
   ContactActivity,
@@ -21,6 +23,19 @@ export const relationshipApi = {
     }),
   contactSuggestions: () =>
     request<ContactSuggestion[]>("/relationship/suggestions"),
+  /** Contatos sugeridos agrupados por cliente, paginados e filtrados no servidor (PG9). */
+  contactSuggestionPage: (
+    filter: { reason?: string; patientId?: string },
+    page: { offset: number; limit: number },
+  ) =>
+    request<ListPage<ContactSuggestion[]>>(
+      `/relationship/suggestions/page${pageQuery(filter, page)}`,
+    ),
+  /** Chips de "Situação" (clientes e sugestões por motivo). */
+  contactSuggestionCounts: (filter: { patientId?: string }) =>
+    request<ContactSuggestionCounts>(
+      `/relationship/suggestions/counts${pageQuery(filter)}`,
+    ),
   birthdays: (month: string) =>
     request<BirthdayEntry[]>(
       `/relationship/birthdays?month=${encodeURIComponent(month)}`,

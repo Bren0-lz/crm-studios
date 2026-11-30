@@ -2,6 +2,7 @@ import {
   buildLeadFilterOptions,
   LEAD_AUDIENCE_CLOSED_STAGES,
   leadAudienceFilterSchema,
+  type CampaignEventOption,
   type CampaignLeadFilterOptions,
   type Lead,
   type LeadAudienceFilter,
@@ -40,7 +41,10 @@ export function filterLeadsForAudience(
   const sources = new Set(filter.sources.map(normalized));
   const interests = new Set(filter.interests.map(normalized));
   const responsible = new Set(filter.responsibleUserIds);
+  const events = new Set(filter.eventIds);
   return leads.filter((lead) => {
+    if (events.size && !(lead.eventId && events.has(lead.eventId)))
+      return false;
     if (stages.size ? !stages.has(lead.stage) : closed.has(lead.stage))
       return false;
     if (lead.convertedPatientId && !stages.has("won")) return false;
@@ -85,14 +89,19 @@ export function leadDestination(lead: Lead) {
   );
 }
 
-/** Etapas do funil, origens, interesses, etiquetas e responsáveis para o filtro de leads. */
+/**
+ * Etapas do funil, origens, interesses, etiquetas e responsáveis para o filtro de leads; com
+ * `withEvents` (acesso aos eventos), também os eventos do público "Participantes de eventos".
+ */
 export async function campaignLeadFilterOptions(
   repository: ClinicRepository,
   clinicId: string,
+  withEvents = false,
 ): Promise<CampaignLeadFilterOptions> {
-  const [leads, stages] = await Promise.all([
+  const [leads, stages, events] = await Promise.all([
     repository.listLeads(clinicId),
     repository.listLeadStages(clinicId),
+    withEvents ? repository.listEvents(clinicId) : undefined,
   ]);
   const options = buildLeadFilterOptions(leads);
   return {
@@ -103,5 +112,22 @@ export async function campaignLeadFilterOptions(
       a.localeCompare(b, "pt-BR"),
     ),
     responsibles: options.responsibles,
+    ...(events
+      ? {
+          events: events.map((event): CampaignEventOption => ({
+            id: event.id,
+            name: event.name,
+            startsAt: event.startsAt,
+            participantCount: event.participantCount,
+          })),
+        }
+      : {}),
   };
+}
+
+/** O filtro de leads restringe a participantes de eventos (exige acesso aos eventos). */
+export function leadFilterUsesEvents(
+  filter: { eventIds?: readonly string[] | undefined } | undefined,
+) {
+  return (filter?.eventIds?.length ?? 0) > 0;
 }
