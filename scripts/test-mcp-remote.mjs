@@ -141,12 +141,12 @@ async function verifyManual(url, token) {
       ],
       [
         "CF25",
-        "Onde mudo os dias e horários de trabalho da instrutora?",
+        "Como cadastrar a disponibilidade semanal da profissional?",
         "Editar expediente",
       ],
       [
         "RL12",
-        "Onde exporto a planilha com turmas, horários livres e lista de espera?",
+        "Como baixar o backup do dashboard em Excel?",
         "Baixar backup (Excel)",
       ],
     ];

@@ -60,6 +60,8 @@ describe("busca nos guias", () => {
     ["Como abrir as pendências de assinatura de recibo pelo sino?", "FI35"],
     ["Onde excluo um plano de cliente para a lixeira?", "LX04"],
     ["Onde mudo os dias e horários de trabalho da instrutora?", "CF25"],
+    ["Como cadastrar a disponibilidade semanal da profissional?", "CF25"],
+    ["Como baixar o backup do dashboard em Excel?", "RL12"],
     [
       "Onde exporto a planilha com turmas, horários livres e lista de espera?",
       "RL12",

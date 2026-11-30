@@ -3288,7 +3288,7 @@ Use o mesmo período para comparar as abas. Em **Vendas**, use **Exportar Excel 
 
 O botão depende da permissão de exportar relatórios gerenciais. Se ele estiver desativado, confira a duração do período. Valores financeiros exigem acesso ao Financeiro. O calendário calcula os horários livres a partir do expediente cadastrado, descontando atendimentos, aulas e bloqueios. Feriados e profissionais sem expediente aparecem sem horários livres.
 
-**Perguntas:** Como baixar o backup do painel em Excel? | Onde exporto a planilha com turmas, horários livres e lista de espera? | Como consultar os horários livres das profissionais numa planilha?
+**Perguntas:** Como baixar o backup do painel em Excel? | Como baixar o backup do dashboard em Excel? | Onde exporto a planilha com turmas, horários livres e lista de espera? | Como consultar os horários livres das profissionais numa planilha?
 
 **Fontes:**
 - [Aba Indicadores, limite de datas e botão de backup](https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/reports/ReportsDetails.tsx)
@@ -3710,7 +3710,7 @@ O conector só consulta os guias do manual do CRM. Ele não lê nem altera os da
 
 Use horários em passos de cinco minutos, com até seis intervalos sem sobreposição por dia. Se precisar retirar um intervalo, clique no **X** da linha e salve. O expediente serve para calcular horários livres no relatório. A Agenda continua aceitando atendimentos fora do expediente.
 
-**Perguntas:** Como cadastrar o expediente de uma profissional? | Onde mudo os dias e horários de trabalho da instrutora? | Como colocar o intervalo de almoço no expediente?
+**Perguntas:** Como cadastrar o expediente de uma profissional? | Como cadastrar a disponibilidade semanal da profissional? | Onde mudo os dias e horários de trabalho da instrutora? | Como colocar o intervalo de almoço no expediente?
 
 **Fontes:**
 - [Vínculo e acesso ao expediente no usuário](https://github.com/Bren0-lz/crm-studios/blob/447edddbfb3177abf05704238e8c38dcb60bdfbd/apps/web/src/features/settings/UserFormModal.tsx)
