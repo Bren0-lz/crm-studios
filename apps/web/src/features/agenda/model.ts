@@ -15,6 +15,12 @@ export const agendaKindOrder: Record<AgendaEntry["kind"], number> = {
   appointment: 2,
 };
 
+export function canChangeAppointment(appointment: Appointment) {
+  return (
+    appointment.status === "scheduled" || appointment.status === "confirmed"
+  );
+}
+
 export function sortAgendaEntries({
   appointments = [],
   groupSessions = [],

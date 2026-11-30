@@ -1,3 +1,4 @@
+import type { APIRequestContext } from "@playwright/test";
 import {
   test,
   expect,
@@ -7,11 +8,8 @@ import {
   clinicToday,
 } from "./fixtures.js";
 
-test("auto finalization completes past appointments and lists them by period", async ({
-  page,
-  api,
-}) => {
-  const patient = await seedPatient(api, "Cliente Finalização Automática");
+async function seedPastAppointment(api: APIRequestContext, name: string) {
+  const patient = await seedPatient(api, name);
   const services = await (await api.get("/services")).json();
   const professionals = await (await api.get("/professionals")).json();
   const rooms = await (await api.get("/rooms")).json();
@@ -29,9 +27,21 @@ test("auto finalization completes past appointments and lists them by period", a
       professionalId: professionals[0].id,
       roomId: rooms[0].id,
       startsAt: `${yesterday}T10:00:00-03:00`,
+      notes: "Observação original",
     },
   });
   expect(created.status(), await created.text()).toBe(201);
+  return { patient, appointment: await created.json() };
+}
+
+test("auto finalization completes past appointments and lists them by period", async ({
+  page,
+  api,
+}) => {
+  const { patient } = await seedPastAppointment(
+    api,
+    "Cliente Finalização Automática",
+  );
 
   await login(page);
   await page.goto("/configuracoes?secao=finalizacao");
@@ -77,3 +87,73 @@ test("auto finalization completes past appointments and lists them by period", a
     ).toHaveAttribute("href", "/agenda/concluidos");
   }
 });
+
+for (const duringEdit of [false, true]) {
+  test(`refreshes the Agenda when the appointment is finalized ${duringEdit ? "during" : "before"} editing`, async ({
+    page,
+    api,
+  }) => {
+    const { patient, appointment } = await seedPastAppointment(
+      api,
+      "Cliente Edição após Finalização",
+    );
+    await login(page);
+    await page.goto("/agenda");
+    await page.getByRole("button", { name: "Dia anterior" }).click();
+    const card = page.getByRole("button", {
+      name: `Detalhes de ${patient.fullName}`,
+    });
+    await card.click();
+    const details = page.getByRole("dialog", {
+      name: "Detalhes do atendimento",
+    });
+    const edit = details.getByRole("button", { name: "Editar", exact: true });
+    const editor = page.getByRole("dialog", { name: "Editar atendimento" });
+    await expect(details.getByText("Agendado", { exact: true })).toBeVisible();
+
+    if (duringEdit) {
+      await edit.click();
+      await editor
+        .getByLabel("Observação", { exact: true })
+        .fill("Alteração não salva");
+    }
+    const enabled = await api.put("/admin/auto-finalization", {
+      data: { enabled: true, delayMinutes: 15 },
+    });
+    expect(enabled.ok(), await enabled.text()).toBe(true);
+
+    if (duringEdit) {
+      const update = page.waitForResponse(
+        (response) =>
+          response.request().method() === "PATCH" &&
+          response.url().endsWith(`/appointments/${appointment.id}`),
+      );
+      await editor.getByRole("button", { name: "Salvar alterações" }).click();
+      const response = await update;
+      expect(response.status()).toBe(409);
+      expect(await response.json()).toMatchObject({
+        code: "APPOINTMENT_UPDATE_FORBIDDEN",
+      });
+    } else {
+      await edit.click();
+    }
+
+    await expect(
+      details.getByText("Finalizado", { exact: true }),
+    ).toBeVisible();
+    await expect(details.getByRole("alert")).toContainText(
+      "O atendimento foi finalizado automaticamente.",
+    );
+    await expect(
+      details.getByText("Observação original", { exact: true }),
+    ).toBeVisible();
+    await expect(edit).toHaveCount(0);
+    await expect(editor).toHaveCount(0);
+    await details.getByRole("button", { name: "Fechar", exact: true }).click();
+    await card.click();
+    await expect(
+      details.getByText("Finalizado", { exact: true }),
+    ).toBeVisible();
+    await expect(edit).toHaveCount(0);
+  });
+}
