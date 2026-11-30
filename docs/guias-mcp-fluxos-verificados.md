@@ -164,7 +164,7 @@ Para reativar, abra a ficha do cliente inativo e clique em **Reativar cliente**.
 
 **Fontes:**
 - [Lista, filtro por Serviço e atalho Participantes](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventsPage.tsx)
-- [Tela de detalhes do evento](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventDetailPage.tsx)
+- [Tela de detalhes do evento](https://github.com/Bren0-lz/crm-studios/blob/93b5adef2f93d295aa1ac48db5f6384bd76c2e1e/apps/web/src/features/events/EventDetailPage.tsx)
 
 ## EV02 · Cadastrar um evento
 
@@ -214,7 +214,7 @@ A janela informa a origem com que o participante entra no CRM comercial. Contato
 **Perguntas:** Como adicionar um participante ao evento? | Como colocar uma pessoa em um evento já criado? | Onde incluo alguém na lista do evento? | Como cadastrar um participante de evento?
 
 **Fontes:**
-- [Ação de inclusão na tela do evento](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventDetailPage.tsx)
+- [Ação de inclusão na tela do evento](https://github.com/Bren0-lz/crm-studios/blob/93b5adef2f93d295aa1ac48db5f6384bd76c2e1e/apps/web/src/features/events/EventDetailPage.tsx)
 - [Formulário de participante](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/events/EventParticipantModal.tsx)
 
 ## EV06 · Buscar um participante dentro de um evento
@@ -230,7 +230,7 @@ O campo de busca aparece quando o evento já tem participantes.
 **Perguntas:** Como buscar um participante de evento? | Como encontrar uma pessoa na lista de participantes? | Onde pesquiso o nome de alguém inscrito no evento? | Como filtrar participantes do evento?
 
 **Fontes:**
-- [Busca, filtro de status e mensagem sem resultados](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventDetailPage.tsx)
+- [Busca, filtro de status e mensagem sem resultados](https://github.com/Bren0-lz/crm-studios/blob/93b5adef2f93d295aa1ac48db5f6384bd76c2e1e/apps/web/src/features/events/EventDetailPage.tsx)
 
 ## FI11 · Criar uma conta a receber manual
 
@@ -1849,7 +1849,7 @@ Use um arquivo CSV ou XLSX de até 2 MB, com os títulos na primeira linha. O v�
 **Perguntas:** Como importar participantes de um evento? | Como trago os inscritos de uma planilha? | Onde subo o CSV de participantes do evento?
 
 **Fontes:**
-- [Ação de importação no evento](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventDetailPage.tsx)
+- [Ação de importação no evento](https://github.com/Bren0-lz/crm-studios/blob/93b5adef2f93d295aa1ac48db5f6384bd76c2e1e/apps/web/src/features/events/EventDetailPage.tsx)
 - [Planilha, prévia e resumo da importação](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventImportModal.tsx)
 - [Teste da prévia com clientes existentes e linhas repetidas](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/event-import-duplicates.integration.test.tsx)
 
@@ -1865,7 +1865,7 @@ A planilha XLSX traz o nome do evento no nome do arquivo.
 **Perguntas:** Como exportar participantes de um evento? | Como baixar a lista de inscritos do evento? | Onde baixo a planilha de participantes?
 
 **Fontes:**
-- [Botão e geração da planilha](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventDetailPage.tsx)
+- [Botão e geração da planilha](https://github.com/Bren0-lz/crm-studios/blob/93b5adef2f93d295aa1ac48db5f6384bd76c2e1e/apps/web/src/features/events/EventDetailPage.tsx)
 
 ## EV09 · Converter um participante do evento em cliente
 
@@ -1881,7 +1881,7 @@ A pessoa passa a aparecer como **Cliente** em **Participantes** e entra no total
 **Perguntas:** Como transformar um participante do evento em cliente? | Onde completo o cadastro de cliente de um inscrito?
 
 **Fontes:**
-- [Ação na lista de participantes](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventDetailPage.tsx)
+- [Ação na lista de participantes](https://github.com/Bren0-lz/crm-studios/blob/93b5adef2f93d295aa1ac48db5f6384bd76c2e1e/apps/web/src/features/events/EventDetailPage.tsx)
 - [Solicitação de dados e conversão](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/events/EventConvertModal.tsx)
 - [Atalho dentro de Registrar contato](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventContactModal.tsx)
 - [Campos obrigatórios do cadastro de cliente](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/patients/PatientModal.tsx)
@@ -1900,7 +1900,7 @@ O registro é salvo para o participante. Volte à lista do evento para conferir 
 **Perguntas:** Como registrar contato com um participante? | Como anotar um telefonema para um inscrito do evento? | Onde registro uma tentativa de falar com um participante?
 
 **Fontes:**
-- [Ação na lista do evento](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventDetailPage.tsx)
+- [Ação na lista do evento](https://github.com/Bren0-lz/crm-studios/blob/93b5adef2f93d295aa1ac48db5f6384bd76c2e1e/apps/web/src/features/events/EventDetailPage.tsx)
 - [Campos e salvamento do contato](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventContactModal.tsx)
 
 ## EV11 · Remover um participante de um evento
@@ -1916,7 +1916,7 @@ O participante sai da lista desse evento. Se estiver no funil comercial como lea
 **Perguntas:** Como remover um participante de um evento? | Como tirar alguém da lista de participantes? | O que acontece com o lead se removo o participante?
 
 **Fontes:**
-- [Ação e confirmação de remoção](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventDetailPage.tsx)
+- [Ação e confirmação de remoção](https://github.com/Bren0-lz/crm-studios/blob/93b5adef2f93d295aa1ac48db5f6384bd76c2e1e/apps/web/src/features/events/EventDetailPage.tsx)
 
 ## EV12 · Marcar uma avaliação para um participante de evento
 
@@ -1932,7 +1932,7 @@ O participante continua na lista com **Avaliação em** seguido da data e do hor
 **Perguntas:** Como marcar uma avaliação pelo evento? | Como agendar uma avaliação para um participante de evento? | Quero marcar uma avaliação para uma inscrita sem sumir com ela do evento.
 
 **Fontes:**
-- [Botão e condições na lista de participantes](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventDetailPage.tsx)
+- [Botão e condições na lista de participantes](https://github.com/Bren0-lz/crm-studios/blob/93b5adef2f93d295aa1ac48db5f6384bd76c2e1e/apps/web/src/features/events/EventDetailPage.tsx)
 - [Formulário e gravação do agendamento](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/commercial/LeadAppointmentModal.tsx)
 - [Teste de agendamento e retorno à lista](https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/event-evaluation.integration.test.tsx)
 
