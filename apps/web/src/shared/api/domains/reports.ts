@@ -76,6 +76,11 @@ export const reportsApi = {
     requestBlob(
       `/reports/management.xlsx?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`,
     ),
+  /** Backup do painel (EN13): turmas, calendário e lista de espera; até 31 dias. */
+  dashboardBackupXlsx: (from: string, to: string) =>
+    requestBlob(
+      `/reports/dashboard-backup.xlsx?${new URLSearchParams({ from, to })}`,
+    ),
   /** Todas as filiais do usuário: a tela filtra e compara as filiais. */
   financialReport: (from: string, to: string) =>
     request<FinancialReport>(

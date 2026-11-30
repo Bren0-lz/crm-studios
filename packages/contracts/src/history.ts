@@ -288,6 +288,11 @@ export const historyActions: {
     module: "settings",
     label: "Cadastro administrativo atualizado",
   },
+  {
+    action: "professional.availability_updated",
+    module: "settings",
+    label: "Expediente do profissional atualizado",
+  },
 
   {
     action: "plan_template.created",

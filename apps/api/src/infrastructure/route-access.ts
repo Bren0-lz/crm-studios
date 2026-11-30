@@ -99,6 +99,8 @@ export const ROUTE_ACCESS: Record<string, RouteAccess> = {
   "POST /admin/users/:id/reset-password": "admin",
   "POST /admin/users/:id/reveal-password": "admin",
   "PUT /admin/users/:id/professional": "admin",
+  // Expediente do profissional: editado no cadastro do usuário, como o profissional.
+  "PUT /professionals/:id/availability": "admin",
   "PUT /admin/users/:id/commission": "admin",
   "GET /clinic/branding": "login",
   // Tela de login: nome e logotipo do estúdio, sem sessão.
@@ -159,6 +161,13 @@ export const ROUTE_ACCESS: Record<string, RouteAccess> = {
     "contracts",
     "finance",
     "crm",
+  ),
+  // Expediente das profissionais (DP1): leitura de apoio (horários livres) e da tela de usuários.
+  "GET /professionals/availability": viewAny("agenda", "groups", "settings"),
+  "GET /professionals/:id/availability": viewAny(
+    "agenda",
+    "groups",
+    "settings",
   ),
   "GET /rooms": viewAny("agenda", "groups", "crm"),
   // Eventos: serviço do evento e filtro da lista.
@@ -675,6 +684,10 @@ export const ROUTE_ACCESS: Record<string, RouteAccess> = {
     "reports.dre_export",
   ),
   "GET /reports/management": operation("reports.management"),
+  "GET /reports/dashboard-backup.xlsx": operation(
+    "reports.management",
+    "reports.management_export",
+  ),
   "GET /reports/financial": operation("reports.dre"),
   "GET /reports/financial/export": operation(
     "reports.dre",
