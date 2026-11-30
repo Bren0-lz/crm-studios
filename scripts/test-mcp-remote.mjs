@@ -89,6 +89,12 @@ async function verifyManual(url, token) {
     // senão um PR do CRM que muda PatientModal deixaria o CI vermelho.
     const packaged = new Set(data.capitulos.map((chapter) => chapter.id));
     assert(packaged.size > 0, "Nenhum guia entrou no pacote.");
+    const index = await call("listar_guias", {});
+    assert.equal(
+      index.areas.reduce((total, area) => total + area.guias, 0),
+      packaged.size,
+      "O índice servido não corresponde ao corpus deste checkout.",
+    );
     const skipped = [];
     if (packaged.has("cadastrar-cliente")) {
       const found = await call("buscar_guias", {
@@ -110,6 +116,42 @@ async function verifyManual(url, token) {
       const read = await call("ler_guias", { ids: ["GR04"] });
       assert.match(read.guias[0].trecho, /\*\*Matricular\*\*/);
     } else skipped.push("GR04");
+    const newFlows = [
+      ["EV12", "Como marcar uma avaliação pelo evento?", "Marcar avaliação"],
+      [
+        "CO12",
+        "Como mandar mensagem de WhatsApp para a lista de um evento?",
+        "Participantes de eventos",
+      ],
+      [
+        "CO13",
+        "Como automatizar uma mensagem para quem entrou na lista do evento?",
+        "Lead novo",
+      ],
+      ["PL12", "Como copiar só as parcelas pagas de uma aluna?", "Copiar"],
+      [
+        "FI35",
+        "Como abrir as pendências de assinatura de recibo pelo sino?",
+        "Recibo não assinado",
+      ],
+      [
+        "LX04",
+        "Onde excluo um plano de cliente para a lixeira?",
+        "Enviar para a lixeira",
+      ],
+    ];
+    const validatedFlows = [];
+    for (const [id, consulta, label] of newFlows) {
+      if (!packaged.has(id)) continue;
+      const found = await call("buscar_guias", { consulta });
+      assert.equal(found.guias[0]?.id, id);
+      assert.equal(found.guias[0]?.aderencia, "alta");
+      assert.equal(found.confirmacao.necessaria, false);
+      const read = await call("ler_guias", { ids: [id] });
+      assert(read.guias[0]?.trecho.includes(`**${label}**`));
+      assert(read.guias[0].referencias.length > 0);
+      validatedFlows.push(id);
+    }
     const missing = await call("buscar_guias", {
       consulta: "Como emitir nota fiscal eletrônica?",
     });
@@ -122,6 +164,8 @@ async function verifyManual(url, token) {
         {
           inicializacao: "OK",
           ferramentas: tools.map((tool) => tool.name),
+          guiasNoIndice: packaged.size,
+          novosGuiasValidados: validatedFlows,
           cadastroCliente: skipped.includes("cadastrar-cliente")
             ? "fora do pacote"
             : "OK",

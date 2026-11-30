@@ -50,6 +50,15 @@ describe("busca nos guias", () => {
     ["Onde vejo as parcelas na ficha do cliente?", "PL11"],
     ["A fila da campanha permite registrar resposta de NPS?", "CO09"],
     ["Como ver os lançamentos de uma categoria da DRE?", "RL07"],
+    ["Como marcar uma avaliação pelo evento?", "EV12"],
+    ["Como mandar mensagem de WhatsApp para a lista de um evento?", "CO12"],
+    [
+      "Como automatizar uma mensagem para quem entrou na lista do evento?",
+      "CO13",
+    ],
+    ["Como copiar só as parcelas pagas de uma aluna?", "PL12"],
+    ["Como abrir as pendências de assinatura de recibo pelo sino?", "FI35"],
+    ["Onde excluo um plano de cliente para a lixeira?", "LX04"],
   ])("põe o guia da pergunta cadastrada primeiro: %s", (query, id) => {
     const { status, guias } = searchGuides(query);
     expect(status).toBe("guias_relacionados");

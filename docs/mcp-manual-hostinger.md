@@ -1,6 +1,6 @@
 # MCP do manual — piloto na Hostinger
 
-Implementação para revisão; **não publicada em produção**. Não altera o login do CRM, não faz migração e não cria acesso ao banco. Não precisa de assinatura do ChatGPT, de chamadas ao Sites nem de chave OpenAI.
+Servidor de consulta ao manual do CRM. O acesso remoto depende da configuração do piloto e do conector usado pela equipe. A seção de validação registra as revisões conferidas.
 
 ## Servidor e transporte
 
@@ -35,11 +35,11 @@ O limite é 120 requisições autenticadas por minuto por processo, incluindo no
 
 O código salvo do Sites não pôde ser obtido: sua versão 4 foi localizada, mas o download do arquivo de fonte não pôde ser autorizado/resolvido. A busca deste servidor é local e usa exclusivamente os tutoriais permitidos do repositório. Não usa o serviço do Sites nem pesquisa a main pela rede durante as consultas.
 
-O corpus `apps/api/src/modules/manual/manual-data.json` contém os guias verificados de `docs/guias-mcp-fluxos-verificados.md`, a ajuda de clientes e os tutoriais legados ainda válidos (241 em 25/11/2026), referências fixas ao código/testes e hashes dos arquivos conferidos. Nunca contém arquivos brutos dos testes, fixtures, cadastros ou resultados do banco. `search.ts` só lê esse corpus empacotado; `routes.ts` não recebe o repositório do CRM. As referências podem apontar a testes no GitHub como evidência, mas o conteúdo desses arquivos não é servido pela ferramenta. Em repositório privado, a IA usa o trecho retornado; abrir a referência pode exigir acesso ao GitHub.
+O corpus `apps/api/src/modules/manual/manual-data.json` contém os guias verificados de `docs/guias-mcp-fluxos-verificados.md`, a ajuda de clientes e os tutoriais legados revisados, com referências fixas e hashes das fontes. A busca usa o texto empacotado desses guias. Para abrir referências ao código e aos testes, pode ser necessário acesso ao repositório no GitHub.
 
-Nove tutoriais vieram de `docs/manual-crm-organiza-studios.md`: somente os que ainda têm fontes idênticas à revisão auditada foram reaproveitados. Seis tutoriais antigos foram excluídos por mudança nas fontes: agendamento, remarcação, cadastro de cliente, estorno de parcela, evento e relatórios. O cadastro ganhou um tutorial novo em `docs/ajuda-mcp-clientes.md`, conferido contra a revisão `0e3485f61844fd9aa9d2adb79791ed09c0b28409`, inclusive o teste atual que confirma ausência da antiga janela **Cliente cadastrado**. Os outros cinco fluxos não têm tutorial atualizado neste piloto.
+Os seis tutoriais legados arquivados têm guias atuais no pacote. Agendamento (**AG02**), remarcação (**AG07**), estorno de parcela (**FI06**), cadastro de evento (**EV02**) e relatórios por período (**RL01**) estão no catálogo verificado. O cadastro simples vem de `docs/ajuda-mcp-clientes.md`, com o ID `cadastrar-cliente`.
 
-Cada resposta inclui `revisao.fontes` (commit das fontes conferidas), `revisao.material` (SHA-256 do corpus), cobertura parcial e referências por trecho. Correspondência de palavras exige cobertura mínima e prioriza títulos. A busca é conservadora, sem modelo de IA: algumas formulações podem precisar de outra consulta. Sem evidência, retorna `evidencia_insuficiente`, `trechos: []` e orientação explícita para não inventar passos.
+As ferramentas do catálogo informam `revisao.fontes` com o commit conferido e `revisao.material` com o SHA-256 do corpus. A busca retorna `guias_relacionados`, `so_guias_parciais` ou `nenhum_guia`. Use `ler_guias` para ler os passos e as referências. Se a busca pedir confirmação, esclareça qual tarefa a pessoa quer executar antes de orientar.
 
 **A interface publicada foi conferida em 23/11/2026:** o JavaScript e o CSS públicos são idênticos, byte a byte, aos gerados pelo build Hostinger da base inicial `5a0889d0d2a18c1b542c116e949bfd1dd99080bc`. Depois dessa comparação, a branch incorporou a main `8c39314434d6ba8c32c6cb43f86ba9bc12378ac5`; a ajuda de clientes foi revalidada contra a nova versão, que também contém o modo **Consultar cliente**. Os hashes abaixo documentam a versão publicada no momento da inspeção, anterior à atualização final da branch. A comparação foi somente de arquivos estáticos, sem login nem acesso a dados. Evidência:
 
@@ -100,4 +100,6 @@ Não confunda independência do ChatGPT com disponibilidade de um recurso/plano 
 
 ## Evidência de validação
 
-O relatório do PR e `diario/2026-11-23-MCP1.md` registram os comandos realmente executados e seus resultados. Testes locais usam memória/credenciais fictícias e o cliente oficial MCP. O domínio HTTPS foi lido somente para comparar os arquivos estáticos acima. A validação do novo endpoint no domínio, do proxy hPanel, do commit da API publicada e da conta do cliente permanece pendente até o deploy aprovado. Testes MySQL só cabem com `TEST_DATABASE_URL` de banco isolado; esta funcionalidade não acessa nem altera SQL.
+Em 30/11/2026, o pacote candidato passou na conferência estrita com 249 guias. O percurso local no Chromium abriu 20 telas no computador e no celular com dados fictícios. Os testes de integração cobrem também a cópia do histórico de pagamentos, as campanhas para participantes e os recibos pendentes.
+
+No mesmo dia, a inicialização via HTTPS sem credencial retornou `401 MCP_UNAUTHORIZED`. A ferramenta **Ajuda do CRM Organiza Studios** no ChatGPT confirmou o cadastro simples e retornou evidência parcial para os novos fluxos, usando a revisão de fontes `aee2925385b75c4972ec534dd0f78e645abfde7b`. A validação do catálogo atualizado em produção depende da publicação e de um teste autenticado no conector da conta do cliente.
