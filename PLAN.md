@@ -1590,8 +1590,10 @@ filtros ficam no `dashboard-studios` (EN11–EN13 têm só a parte da API aqui).
 - **Escopo:** `GET /reports/dashboard-backup.xlsx` com abas Turmas, Calendário e Lista de
   espera (período até 31 dias, filial ativa, valores só com `finance.view`).
 - **Gate:** gate completo
-- **Pendente com o dono:** como calcular os "horários livres" da aba Calendário? O CRM não guarda expediente nem disponibilidade de profissional.
-- **Status:** BLOCKED
+- **Decisão do dono (29/11/2026):** opção (c) — os horários livres saem do expediente cadastrado
+  na DP1, descontando atendimentos, aulas de turma e bloqueios da agenda.
+- **Depende de:** DP1
+- **Status:** DONE
 
 ### EN5 — Telegram: agenda para a profissional (5)
 

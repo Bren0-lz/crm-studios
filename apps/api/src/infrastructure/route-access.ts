@@ -671,6 +671,10 @@ export const ROUTE_ACCESS: Record<string, RouteAccess> = {
     "reports.dre_export",
   ),
   "GET /reports/management": operation("reports.management"),
+  "GET /reports/dashboard-backup.xlsx": operation(
+    "reports.management",
+    "reports.management_export",
+  ),
   "GET /reports/financial": operation("reports.dre"),
   "GET /reports/financial/export": operation(
     "reports.dre",

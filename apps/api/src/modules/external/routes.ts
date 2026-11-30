@@ -1,6 +1,5 @@
 import {
   BRANCH_HEADER,
-  describeGroupSchedule,
   type ExternalApiIndex,
   type ExternalBranch,
   type ExternalGroupDetails,
@@ -19,8 +18,6 @@ import {
   externalGroupsQuerySchema,
   externalPatientsQuerySchema,
   type GroupEnrollment,
-  type GroupRevenueRow,
-  groupRevenueOverview,
   isOverdueReceivable,
   loginSchema,
   type MemberOverdue,
@@ -32,7 +29,6 @@ import {
   type Service,
   type ServiceBusinessLine,
   type ServiceLineRef,
-  singlePlanSessionPrices,
 } from "@crm/contracts";
 import { compare } from "bcryptjs";
 import type { FastifyReply, FastifyRequest } from "fastify";
@@ -42,45 +38,18 @@ import { DomainError } from "../../repository.js";
 import { automaticPatientTagger } from "../patients/automatic-tags.js";
 import { patientPayments } from "./patient-payments.js";
 import {
+  daysSince,
+  groupRow,
+  groupsOverview,
+  overdueByPatient,
+  type PatientOverdue,
+  percent,
+} from "../groups/groups-overview.js";
+import {
   externalEndpoints,
   type ProxiedEndpoint,
   proxiedEndpoints,
 } from "./endpoints.js";
-
-const percent = (part: number, total: number) =>
-  total > 0 ? Math.round((part / total) * 100) : 0;
-
-/** Parcelas vencidas somadas por cliente (`isOverdueReceivable`, fuso da clínica). */
-interface PatientOverdue {
-  name: string;
-  amount: number;
-  installments: number;
-  oldest: string;
-}
-
-function overdueByPatient(
-  receivables: readonly Receivable[],
-  today: string,
-): Map<string, PatientOverdue> {
-  const byPatient = new Map<string, PatientOverdue>();
-  for (const receivable of receivables) {
-    if (!isOverdueReceivable(receivable, today)) continue;
-    const current = byPatient.get(receivable.patientId);
-    if (current) {
-      current.amount += receivable.amountInCents;
-      current.installments += 1;
-      if (receivable.dueDate < current.oldest)
-        current.oldest = receivable.dueDate;
-    } else
-      byPatient.set(receivable.patientId, {
-        name: receivable.patientName,
-        amount: receivable.amountInCents,
-        installments: 1,
-        oldest: receivable.dueDate,
-      });
-  }
-  return byPatient;
-}
 
 /** Serviços e linhas dos produtos de onde vêm as parcelas vencidas de um cliente. */
 interface OverdueOrigin {
@@ -122,77 +91,6 @@ function overdueOrigins(
     byPatient.set(receivable.patientId, origin);
   }
   return byPatient;
-}
-
-/** Dias corridos entre o vencimento mais antigo e hoje (aaaa-mm-dd). */
-function daysSince(oldest: string, today: string) {
-  return Math.round(
-    (Date.parse(`${today}T00:00:00.000Z`) -
-      Date.parse(`${oldest}T00:00:00.000Z`)) /
-      86_400_000,
-  );
-}
-
-/**
- * Linha da turma. `businessLine` vem do serviço da turma (`null` sem classificação); a
- * inadimplência (matriculados ativos com parcela vencida e a soma delas) só entra quando
- * `overdue` é informado (acesso ao Financeiro).
- */
-function groupRow(
-  {
-    group,
-    members,
-    enrolled,
-    freeSeats,
-    sessionsPerMonth,
-    currentInCents,
-    potentialInCents,
-  }: GroupRevenueRow,
-  businessLines: ReadonlyMap<string, ServiceBusinessLine | null>,
-  overdue?: ReadonlyMap<string, PatientOverdue>,
-): ExternalGroupRow {
-  const late = overdue
-    ? members.flatMap(({ enrollment }) => {
-        const item = overdue.get(enrollment.patientId);
-        return item ? [item] : [];
-      })
-    : [];
-  return {
-    id: group.id,
-    ...(group.branchId ? { branchId: group.branchId } : {}),
-    name: group.name,
-    active: group.active,
-    serviceId: group.serviceId,
-    serviceName: group.serviceName,
-    professionalId: group.professionalId,
-    professionalName: group.professionalName,
-    roomId: group.roomId,
-    roomName: group.roomName,
-    schedule: describeGroupSchedule(group.weeklySlots ?? []),
-    weeklySlots: group.weeklySlots ?? [],
-    capacity: group.capacity,
-    enrolled,
-    freeSeats,
-    waitlistCount: group.waitlistCount,
-    // `members` vem por nome; o painel mostra na ordem de inscrição (sort estável no empate).
-    memberNames: [...members]
-      .sort((left, right) =>
-        left.enrollment.enrolledAt.localeCompare(right.enrollment.enrolledAt),
-      )
-      .map(({ enrollment }) => enrollment.patientName),
-    occupancyPercent: percent(enrolled, group.capacity),
-    sessionsPerMonth,
-    monthlyRevenueInCents: currentInCents,
-    potentialMonthlyRevenueInCents: potentialInCents,
-    // Serviço sem classificação ou não encontrado: `null` ("Outros" no painel).
-    businessLine: businessLines.get(group.serviceId) ?? null,
-    ...(overdue
-      ? {
-          overdueMembers: late.length,
-          overdueInCents: late.reduce((total, item) => total + item.amount, 0),
-        }
-      : {}),
-  };
 }
 
 /**
@@ -248,55 +146,11 @@ export function registerExternalRoutes({
   requestAccess,
   accessibleBranches,
 }: RouteContext) {
-  /** Turmas com ocupação e faturamento, pelo mesmo cálculo da aba "Visão geral" de Turmas. */
-  async function groupsOverview(
-    clinicId: string,
-    actorUserId: string,
-    includeInactive: boolean,
-  ) {
-    const today = saoPauloToday();
-    const from = `${today}T00:00:00.000Z`;
-    const to = new Date(Date.parse(from) + 86_400_000).toISOString();
-    await repository.renewDuePatientPlans(clinicId, actorUserId);
-    const [workspace, plans, templates, registry] = await Promise.all([
-      repository.getGroupWorkspace(clinicId, from, to),
-      repository.listPatientPlans(clinicId),
-      repository.listPlanTemplates(clinicId),
-      repository.getAdministrativeRegistry(clinicId),
-    ]);
-    const groups = workspace.groups
-      .filter((group) => includeInactive || group.active)
-      .sort((left, right) => left.name.localeCompare(right.name, "pt-BR"));
-    return {
-      today,
-      workspace,
-      plans,
-      services: new Map(
-        registry.services.map((service) => [service.id, service]),
-      ),
-      businessLines: new Map(
-        registry.services.map((service) => [
-          service.id,
-          service.businessLine,
-        ]),
-      ),
-      rows: groupRevenueOverview(
-        groups,
-        workspace.enrollments,
-        plans,
-        singlePlanSessionPrices(templates),
-        today,
-      ),
-    };
-  }
-
   /** Inadimplência por cliente, só para quem tem acesso ao Financeiro (senão `undefined`). */
   async function visibleOverdue(request: FastifyRequest, today: string) {
     if (!requestAccess.get(request)?.permissions.includes("finance.view"))
       return undefined;
-    const summary = await repository.getFinancialSummary(
-      request.user.clinicId,
-    );
+    const summary = await repository.getFinancialSummary(request.user.clinicId);
     return overdueByPatient(summary.receivables, today);
   }
 
@@ -421,6 +275,7 @@ export function registerExternalRoutes({
         request.query,
       );
       const { today, rows, businessLines } = await groupsOverview(
+        repository,
         request.user.clinicId,
         request.user.sub,
         includeInactive,
@@ -457,6 +312,7 @@ export function registerExternalRoutes({
       const { id } = z.object({ id: z.uuid() }).parse(request.params);
       const clinicId = request.user.clinicId;
       const { today, workspace, rows, businessLines } = await groupsOverview(
+        repository,
         clinicId,
         request.user.sub,
         true,
@@ -614,7 +470,8 @@ export function registerExternalRoutes({
         }));
       const groups = workspace.enrollments
         .filter(
-          (item) => item.patientId === patient.id && item.status !== "cancelled",
+          (item) =>
+            item.patientId === patient.id && item.status !== "cancelled",
         )
         .map((item) => {
           const group = groupById.get(item.groupId);
@@ -695,7 +552,11 @@ export function registerExternalRoutes({
       const ids = new Set(receivables.map((item) => item.id));
       const [events, inventory] = await Promise.all([
         receivables.length
-          ? repository.listReceivedPayments(clinicId, "1900-01-01", "9999-12-31")
+          ? repository.listReceivedPayments(
+              clinicId,
+              "1900-01-01",
+              "9999-12-31",
+            )
           : Promise.resolve([]),
         // Produtos e vendas só vêm de comanda: as comandas só são lidas se há cobrança fora de plano.
         receivables.some((item) => !item.planId)
@@ -739,6 +600,7 @@ export function registerExternalRoutes({
     async (request): Promise<ExternalOverdueReport> => {
       const clinicId = request.user.clinicId;
       const { today, workspace, rows, services } = await groupsOverview(
+        repository,
         clinicId,
         request.user.sub,
         true,

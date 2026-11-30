@@ -1,4 +1,8 @@
-import type { ManagementReport } from "@crm/contracts";
+import {
+  DASHBOARD_BACKUP_MAX_DAYS,
+  periodDays,
+  type ManagementReport,
+} from "@crm/contracts";
 import { useState, type ReactNode } from "react";
 import { api } from "../../api";
 import { useAuthorization } from "../../authorization-context";
@@ -30,27 +34,34 @@ export function ReportsDetails({ period }: { period: ReportPeriod }) {
     canAgenda,
   );
   const [exporting, setExporting] = useState(false);
+  const [backingUp, setBackingUp] = useState(false);
   const [exportError, setExportError] = useState({ period, message: "" });
   const filter = period;
   const error =
     loadError || (exportError.period === period ? exportError.message : "");
-  async function exportXlsx() {
-    setExporting(true);
+  async function download(
+    load: (from: string, to: string) => Promise<Blob>,
+    fileName: string,
+    setBusy: (busy: boolean) => void,
+  ) {
+    setBusy(true);
     setExportError({ period, message: "" });
     try {
-      const blob = await api.managementReportXlsx(filter.from, filter.to);
+      const blob = await load(filter.from, filter.to);
       const url = URL.createObjectURL(blob);
       const anchor = window.document.createElement("a");
       anchor.href = url;
-      anchor.download = `relatorio-${filter.from}-${filter.to}.xlsx`;
+      anchor.download = `${fileName}-${filter.from}-${filter.to}.xlsx`;
       anchor.click();
       URL.revokeObjectURL(url);
     } catch (cause) {
       setExportError({ period, message: (cause as Error).message });
     } finally {
-      setExporting(false);
+      setBusy(false);
     }
   }
+  const backupTooLong =
+    periodDays(filter.from, filter.to) > DASHBOARD_BACKUP_MAX_DAYS;
 
   const canSales = can("reports.sales");
   const views = [
@@ -99,16 +110,49 @@ export function ReportsDetails({ period }: { period: ReportPeriod }) {
                 </p>
               </div>
               {can("reports.management_export") && (
-                <button
-                  type="button"
-                  className="secondary-button"
-                  disabled={!report || exporting}
-                  onClick={() => void exportXlsx()}
-                >
-                  {exporting ? "Exportando…" : "Exportar Excel"}
-                </button>
+                <div className="page-actions">
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    disabled={!report || exporting}
+                    onClick={() =>
+                      void download(
+                        api.managementReportXlsx,
+                        "relatorio",
+                        setExporting,
+                      )
+                    }
+                  >
+                    {exporting ? "Exportando…" : "Exportar Excel"}
+                  </button>
+                  <button
+                    type="button"
+                    className="secondary-button"
+                    disabled={backupTooLong || backingUp}
+                    title={
+                      backupTooLong
+                        ? `O backup aceita períodos de até ${DASHBOARD_BACKUP_MAX_DAYS} dias.`
+                        : "Turmas, calendário das profissionais e lista de espera do período."
+                    }
+                    onClick={() =>
+                      void download(
+                        api.dashboardBackupXlsx,
+                        "backup-painel",
+                        setBackingUp,
+                      )
+                    }
+                  >
+                    {backingUp ? "Gerando backup…" : "Baixar backup (Excel)"}
+                  </button>
+                </div>
               )}
             </div>
+            {can("reports.management_export") && backupTooLong && (
+              <p className="panel-context">
+                O backup em Excel aceita períodos de até{" "}
+                {DASHBOARD_BACKUP_MAX_DAYS} dias.
+              </p>
+            )}
             {error && <ErrorBanner error={error} />}
             <ClinicIndicators
               report={report}
