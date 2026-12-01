@@ -1,5 +1,6 @@
 import type { PublicBranding, UserSummary } from "@crm/contracts";
-import { useEffect, useState, type FormEvent } from "react";
+import { Eye, EyeOff } from "lucide-react";
+import { useEffect, useId, useState, type FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, login } from "../../api";
 import { Logo } from "../../shared/components/Logo";
@@ -13,6 +14,8 @@ export function LoginPage({
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const passwordId = useId();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [branding, setBranding] = useState<PublicBranding | null>(null);
@@ -95,15 +98,32 @@ export function LoginPage({
                 autoComplete="email"
               />
             </label>
-            <label>
-              Senha
-              <input
-                type="password"
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                autoComplete="current-password"
-              />
-            </label>
+            <div className="login-field">
+              <label htmlFor={passwordId}>Senha</label>
+              <div className="password-field">
+                <input
+                  id={passwordId}
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  autoComplete="current-password"
+                />
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label={showPassword ? "Ocultar senha" : "Mostrar senha"}
+                  aria-pressed={showPassword}
+                  disabled={loading}
+                  onClick={() => setShowPassword((value) => !value)}
+                >
+                  {showPassword ? (
+                    <EyeOff size={16} aria-hidden="true" />
+                  ) : (
+                    <Eye size={16} aria-hidden="true" />
+                  )}
+                </button>
+              </div>
+            </div>
             {error && (
               <div className="form-error" role="alert">
                 {error}
