@@ -368,7 +368,7 @@ export function createPatientsRepository(
         if (item.clinicId !== clinicId) continue;
         if (digits(item.cpf) && !cpfs.has(digits(item.cpf)))
           cpfs.set(digits(item.cpf), canonical(item));
-        if (!phones.has(digits(item.phone)))
+        if (digits(item.phone) && !phones.has(digits(item.phone)))
           phones.set(digits(item.phone), canonical(item));
       }
       // Decide tudo antes de gravar: a importação é tudo ou nada.
@@ -379,7 +379,9 @@ export function createPatientsRepository(
       for (const input of inputs) {
         const cpf = digits(input.cpf);
         const phone = digits(input.phone);
-        const existing = (cpf && cpfs.get(cpf)) || phones.get(phone);
+        // Sem telefone ("Falta telefone"): a duplicidade fica só pelo CPF.
+        const existing =
+          (cpf && cpfs.get(cpf)) || (phone ? phones.get(phone) : undefined);
         if (existing) {
           // Entrega 10: o cliente já cadastrado recebe o "Outros" da linha (mescla sem apagar).
           if (input.extraFields) merges.push([existing, input.extraFields]);
@@ -388,13 +390,13 @@ export function createPatientsRepository(
         }
         if (
           (cpf && acceptedKeys.has(`cpf:${cpf}`)) ||
-          acceptedKeys.has(phone)
+          (phone && acceptedKeys.has(phone))
         ) {
           skipped += 1;
           continue;
         }
         if (cpf) acceptedKeys.add(`cpf:${cpf}`);
-        acceptedKeys.add(phone);
+        if (phone) acceptedKeys.add(phone);
         accepted.push(input);
       }
       const timestamp = now();

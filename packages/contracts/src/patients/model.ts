@@ -210,6 +210,20 @@ export const optionalCpfSchema = z
   .optional();
 
 /**
+ * Telefone que pode faltar: na importação (o cliente entra com a etiqueta "Falta telefone") e na
+ * edição de quem entrou sem ele (a rota recusa apagar o que já existe). Ausente ou vazio vira "".
+ */
+export const optionalPatientPhoneSchema = z
+  .string()
+  .optional()
+  .transform((value) => (value ?? "").replace(/\D/g, ""))
+  .refine(
+    (digits) =>
+      digits.length === 0 || digits.length === 10 || digits.length === 11,
+    "Informe o telefone com DDD.",
+  );
+
+/**
  * WhatsApp e contato de emergência que podem faltar: na importação (CD3) e na edição de quem
  * foi cadastrado antes da regra (a rota recusa apagar o que já existe).
  */
@@ -221,11 +235,12 @@ export const patientOptionalContactShape = {
 };
 
 /**
- * Linha da planilha de importação: igual ao cadastro, mas o CPF, o WhatsApp e o contato de
- * emergência podem faltar (B6-05).
+ * Linha da planilha de importação: igual ao cadastro, mas o CPF, o telefone, o WhatsApp e o
+ * contato de emergência podem faltar (B6-05).
  */
 export const patientImportInputSchema = patientInputSchema.extend({
   ...patientOptionalContactShape,
+  phone: optionalPatientPhoneSchema,
   cpf: optionalCpfSchema,
   /** Colunas mapeadas como "Outros" (entrega 10); a gravação mescla com o que já existe. */
   extraFields: extraFieldsSchema.optional(),
@@ -241,6 +256,7 @@ export const patientImportInputSchema = patientInputSchema.extend({
  */
 export const patientUpdateInputSchema = patientInputSchema.extend({
   ...patientOptionalContactShape,
+  phone: optionalPatientPhoneSchema,
   cpf: optionalCpfSchema,
 });
 
@@ -730,10 +746,11 @@ export const patientImportFieldSchema = z.enum(
 export const patientImportFields = patientImportFieldSchema.options;
 
 /**
- * Campos sem os quais o cliente não é cadastrado (marcados na tela de importação). O CPF pode
- * faltar na planilha (B6-05): o cliente entra com a etiqueta automática "Falta CPF".
+ * Campos sem os quais o cliente não é cadastrado (marcados na tela de importação). O CPF e o
+ * telefone podem faltar na planilha: o cliente entra com a etiqueta automática "Falta CPF" ou
+ * "Falta telefone".
  */
-export const patientImportRequiredFields = ["fullName", "phone"] as const;
+export const patientImportRequiredFields = ["fullName"] as const;
 
 /** Nome pt-BR de cada campo na tela de mapeamento das colunas. */
 export const patientImportFieldLabels: Record<

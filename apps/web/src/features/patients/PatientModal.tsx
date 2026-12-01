@@ -27,6 +27,7 @@ import {
   withoutAutomaticPatientTags,
   INVALID_CPF_TAG,
   MISSING_CPF_TAG,
+  MISSING_PHONE_TAG,
   type AutomaticPatientTag,
 } from "@crm/contracts";
 import {
@@ -195,6 +196,8 @@ export function PatientModal({
   // B6-05: cadastro novo exige CPF; quem já está sem CPF (importado da planilha) pode ser
   // editado sem ele e mantém a etiqueta "Falta CPF" até preencher. CPF gravado não se apaga.
   const cpfOptional = Boolean(patient) && !patient?.cpf;
+  // O mesmo para o telefone de quem foi importado sem ele ("Falta telefone").
+  const phoneOptional = Boolean(patient) && !patient?.phone;
   // CD1: o mesmo para WhatsApp e contato de emergência — obrigatórios no cadastro novo; quem
   // foi cadastrado antes sem eles segue editável, mas o que já está gravado não se apaga.
   const whatsappOptional = Boolean(patient) && !patient?.whatsapp;
@@ -550,7 +553,7 @@ export function PatientModal({
   const missing = useMissingFields([
     ...(form.fullName.trim() ? [] : ["Nome completo"]),
     ...(form.cpf.trim() || cpfOptional ? [] : ["CPF"]),
-    ...(form.phone.trim() ? [] : ["Telefone"]),
+    ...(form.phone.trim() || phoneOptional ? [] : ["Telefone"]),
     ...(form.whatsapp?.trim() || whatsappOptional ? [] : ["WhatsApp"]),
     ...(form.emergencyContactName?.trim() || emergencyNameOptional
       ? []
@@ -1228,11 +1231,16 @@ export function PatientModal({
                 <label>
                   Telefone
                   <PhoneInput
-                    required
+                    required={!phoneOptional}
                     value={form.phone}
                     onChange={(digits) => field("phone", digits)}
                   />
                 </label>
+                {phoneOptional && (
+                  <span className="field-hint">
+                    {`Cliente sem telefone: preencha quando tiver. A etiqueta “${tagLabel(MISSING_PHONE_TAG)}” sai sozinha.`}
+                  </span>
+                )}
               </div>
               <div className="field-with-hint">
                 <label>

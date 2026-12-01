@@ -774,7 +774,17 @@ describe("shared contracts", () => {
     expect(() =>
       patientImportInputSchema.parse({ ...base, cpf: "529.982.247-24" }),
     ).toThrow("Informe um CPF válido.");
-    expect(patientImportRequiredFields).toEqual(["fullName", "phone"]);
+    expect(patientImportRequiredFields).toEqual(["fullName"]);
+    // Telefone também pode faltar: entra vazio, com a etiqueta "Falta telefone".
+    expect(
+      patientImportInputSchema.parse({ ...base, phone: undefined }).phone,
+    ).toBe("");
+    expect(patientImportInputSchema.parse({ ...base, phone: "" }).phone).toBe(
+      "",
+    );
+    expect(() =>
+      patientImportInputSchema.parse({ ...base, phone: "1234" }),
+    ).toThrow("Informe o telefone com DDD.");
   });
 
   it("rejects an appointment with invalid identifiers", () => {

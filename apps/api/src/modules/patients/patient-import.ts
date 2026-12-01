@@ -251,7 +251,7 @@ export function validatePatientImport(
   const sheet = readImportSheet(rows);
   if (!sheet)
     return emptyAnalysis(
-      "O arquivo está vazio. Inclua um cabeçalho com as colunas nome e telefone.",
+      "O arquivo está vazio. Inclua um cabeçalho com a coluna nome (e, se tiver, telefone).",
     );
   const { headerIndex, titles, columns: columnInfo } = sheet;
   const appliedMapping = mapping
@@ -270,15 +270,10 @@ export function validatePatientImport(
       dddColumns.set(field.slice(0, -"AreaCode".length) as PhoneField, index);
     else columns.set(field as ImportField, index);
   });
-  const missing = (["fullName", "phone"] as const).filter(
-    (field) => !columns.has(field),
-  );
-  if (missing.length > 0) {
-    const names = missing
-      .map((field) => patientImportFieldLabels[field].toLowerCase())
-      .join(" e ");
+  // Só o nome é obrigatório: sem coluna de telefone, os clientes entram com "Falta telefone".
+  if (!columns.has("fullName")) {
     return emptyAnalysis(
-      `Escolha a coluna de ${names} da planilha.`,
+      `Escolha a coluna de ${patientImportFieldLabels.fullName.toLowerCase()} da planilha.`,
       columnInfo,
       appliedMapping,
     );
@@ -371,6 +366,7 @@ export function validatePatientImport(
     }
     const extraFields = extraFieldsFromRow(titles, extraColumns, row);
     if (extraFields) raw.extraFields = extraFields;
+    // Telefone pode faltar: o cliente entra com a etiqueta "Falta telefone".
     // CPF pode faltar na planilha (B6-05): o cliente entra com a etiqueta "Falta CPF". CPF
     // errado não barra a linha: o cliente entra sem CPF e com a etiqueta "CPF inválido".
     if (typeof raw.cpf === "string" && !isValidCpf(raw.cpf)) {
@@ -391,13 +387,8 @@ export function validatePatientImport(
         errors.push(
           `Linha ${line}: "${patientImportFieldLabels[PATIENT_IMPORT_EXTRA_FIELD]}" aceita até ${EXTRA_FIELDS_MAX_KEYS} colunas, cada valor com até ${EXTRA_FIELD_VALUE_MAX} caracteres.`,
         );
-      for (const field of fields) {
-        errors.push(
-          field === "phone" && phone === ""
-            ? `Linha ${line}: telefone é obrigatório.`
-            : `Linha ${line}: ${issueMessage(field)}`,
-        );
-      }
+      for (const field of fields)
+        errors.push(`Linha ${line}: ${issueMessage(field)}`);
     }
     if (parsed.success && configuredTags) {
       // Etiqueta automática ("Pagamento atrasado") vinda da planilha é ignorada.
@@ -421,9 +412,10 @@ export function validatePatientImport(
     const phoneKey = digitsOnly(input.phone);
     let duplicateOf: PatientImportDuplicate | undefined;
     const existingCpf = cpfKey ? existingByCpf.get(cpfKey) : undefined;
-    const existingPhone = existingByPhone.get(phoneKey);
+    // Sem telefone (entra com "Falta telefone"): a duplicidade fica só pelo CPF.
+    const existingPhone = phoneKey ? existingByPhone.get(phoneKey) : undefined;
     const fileCpf = cpfKey ? fileByCpf.get(cpfKey) : undefined;
-    const filePhone = fileByPhone.get(phoneKey);
+    const filePhone = phoneKey ? fileByPhone.get(phoneKey) : undefined;
     if (existingCpf) {
       duplicateOf = {
         kind: "existing",
@@ -456,7 +448,7 @@ export function validatePatientImport(
       continue;
     }
     if (cpfKey) fileByCpf.set(cpfKey, line);
-    fileByPhone.set(phoneKey, line);
+    if (phoneKey) fileByPhone.set(phoneKey, line);
     result.push({ line, status: "valid", fullName, phone, input });
   }
 

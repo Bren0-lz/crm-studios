@@ -4,6 +4,7 @@ import {
   INVALID_CPF_TAG,
   MISSING_CPF_TAG,
   MISSING_EMAIL_TAG,
+  MISSING_PHONE_TAG,
   OVERDUE_PAYMENT_TAG,
   patientTagDisplayColor,
 } from "@crm/contracts";
@@ -64,6 +65,8 @@ const automaticTagHints: Record<string, string> = {
     "Etiqueta automática: cliente sem CPF (importado da planilha). Sai sozinha quando o CPF é preenchido.",
   [INVALID_CPF_TAG]:
     "Etiqueta automática: cliente importado da planilha com CPF errado (entrou sem CPF). Sai sozinha quando o CPF correto é preenchido.",
+  [MISSING_PHONE_TAG]:
+    "Etiqueta automática: cliente sem telefone (importado da planilha). Sai sozinha quando o telefone é preenchido.",
   [INCOMPLETE_REGISTRATION_TAG]:
     "Etiqueta automática: cliente importado da planilha sem WhatsApp ou sem contato de emergência. Sai sozinha quando os dois são preenchidos.",
   [MISSING_EMAIL_TAG]:
@@ -168,11 +171,12 @@ export function PatientsPage() {
   const baseTotal = counts?.total ?? null;
   const tagOptions = configuredTags.tags ?? [];
   // Etiquetas automáticas: "Pagamento atrasado" só para quem vê o Financeiro (a API só calcula
-  // para esse perfil); "Falta CPF" (B6-05), "Cadastro incompleto" e "Sem e-mail" (CD3) para todos.
+  // para esse perfil); "Falta CPF" (B6-05), "Falta telefone", "Cadastro incompleto" e "Sem e-mail" (CD3) para todos.
   const automaticTagOptions = [
     ...(canView("finance") ? [OVERDUE_PAYMENT_TAG] : []),
     MISSING_CPF_TAG,
     INVALID_CPF_TAG,
+    MISSING_PHONE_TAG,
     INCOMPLETE_REGISTRATION_TAG,
     MISSING_EMAIL_TAG,
   ];

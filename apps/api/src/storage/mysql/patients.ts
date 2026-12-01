@@ -557,7 +557,8 @@ export function createPatientsRepository(
         const phones = new Map<string, string>();
         for (const row of existing.rows) {
           if (row.cpf && !cpfs.has(row.cpf)) cpfs.set(row.cpf, row.id);
-          if (!phones.has(row.phone)) phones.set(row.phone, row.id);
+          if (row.phone && !phones.has(row.phone))
+            phones.set(row.phone, row.id);
         }
         const digits = (value: string | undefined) =>
           (value ?? "").replace(/\D/g, "");
@@ -566,7 +567,9 @@ export function createPatientsRepository(
         for (const input of inputs) {
           const cpf = digits(input.cpf);
           const phone = digits(input.phone);
-          const existingId = (cpf && cpfs.get(cpf)) || phones.get(phone);
+          // Sem telefone ("Falta telefone"): a duplicidade fica só pelo CPF.
+          const existingId =
+            (cpf && cpfs.get(cpf)) || (phone ? phones.get(phone) : undefined);
           if (existingId) {
             // Entrega 10: o cliente já cadastrado recebe o "Outros" da linha (mescla sem apagar).
             if (input.extraFields) {
@@ -585,7 +588,7 @@ export function createPatientsRepository(
             input,
           );
           if (cpf) cpfs.set(cpf, patient.id);
-          phones.set(phone, patient.id);
+          if (phone) phones.set(phone, patient.id);
           // CD3: a marca da importação libera as etiquetas "Cadastro incompleto" e "Sem e-mail";
           // o CPF errado da planilha dá "CPF inválido" até o cliente ter um CPF.
           await client.query(
