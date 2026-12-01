@@ -2,6 +2,7 @@ import {
   INCOMPLETE_REGISTRATION_TAG,
   MISSING_CPF_TAG,
   MISSING_EMAIL_TAG,
+  MISSING_PHONE_TAG,
 } from "@crm/contracts";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
@@ -150,7 +151,8 @@ describe("cliente importado sem WhatsApp, contato de emergência ou e-mail (CD3)
                 emergencyContactPhone: "11955570013",
                 email: "joana@example.com",
               }),
-              row(5, "Kaio Planilha", "11955570004", {
+              // Telefone vazio: entra com "Falta telefone".
+              row(5, "Kaio Planilha", "", {
                 whatsapp: "11955570004",
                 emergencyContactName: "Tia",
                 email: "kaio@example.com",
@@ -171,9 +173,9 @@ describe("cliente importado sem WhatsApp, contato de emergência ou e-mail (CD3)
     clickMoreAction("Importar");
     const dialog = screen.getByRole("dialog", { name: "Importar clientes" });
     expect(
-      within(dialog).getByText(/nome e telefone são obrigatórios/),
+      within(dialog).getByText(/só o nome é obrigatório/),
     ).toHaveTextContent(
-      `sem WhatsApp ou contato de emergência, “${INCOMPLETE_REGISTRATION_TAG}”; sem e-mail, “${MISSING_EMAIL_TAG}”`,
+      `sem telefone, “${MISSING_PHONE_TAG}”; sem WhatsApp ou contato de emergência, “${INCOMPLETE_REGISTRATION_TAG}”; sem e-mail, “${MISSING_EMAIL_TAG}”`,
     );
     fireEvent.change(within(dialog).getByLabelText("Planilha de clientes"), {
       target: {
@@ -187,6 +189,7 @@ describe("cliente importado sem WhatsApp, contato de emergência ou e-mail (CD3)
     ).toBeVisible();
     expect(within(dialog).getByText("2 sem e-mail")).toBeVisible();
     expect(within(dialog).queryByText(/sem CPF$/)).not.toBeInTheDocument();
+    expect(within(dialog).getByText("1 sem telefone")).toBeVisible();
     const incomplete = `sem WhatsApp ou contato de emergência (etiqueta “${INCOMPLETE_REGISTRATION_TAG}”)`;
     const withoutEmail = `sem e-mail (etiqueta “${MISSING_EMAIL_TAG}”)`;
     expect(
@@ -199,7 +202,9 @@ describe("cliente importado sem WhatsApp, contato de emergência ou e-mail (CD3)
     ).toBeVisible();
     expect(within(dialog).getByText("Pronta para importar")).toBeVisible();
     expect(
-      within(dialog).getByText(`Pronta para importar · ${incomplete}`),
+      within(dialog).getByText(
+        `Pronta para importar · sem telefone (etiqueta “${MISSING_PHONE_TAG}”) · ${incomplete}`,
+      ),
     ).toBeVisible();
     const table = dialog.querySelector(".patient-import-table") as HTMLElement;
     expect(table).not.toHaveTextContent(MISSING_CPF_TAG);

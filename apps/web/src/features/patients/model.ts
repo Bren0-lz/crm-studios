@@ -6,6 +6,7 @@ import {
   lacksRequiredContact,
   MISSING_CPF_TAG,
   MISSING_EMAIL_TAG,
+  MISSING_PHONE_TAG,
   patientDiscountDescription,
   patientImportFieldLabels,
   patientImportFields,
@@ -168,6 +169,9 @@ export function importRowNotes(
             `CPF inválido na planilha: entra sem CPF (etiqueta “${tagLabel(INVALID_CPF_TAG)}”)`,
           ]
         : [`sem CPF (etiqueta “${tagLabel(MISSING_CPF_TAG)}”)`]),
+    ...(input.phone
+      ? []
+      : [`sem telefone (etiqueta “${tagLabel(MISSING_PHONE_TAG)}”)`]),
     ...(lacksRequiredContact(input)
       ? [
           `sem WhatsApp ou contato de emergência (etiqueta “${tagLabel(INCOMPLETE_REGISTRATION_TAG)}”)`,

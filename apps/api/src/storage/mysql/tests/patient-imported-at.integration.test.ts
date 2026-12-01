@@ -2,7 +2,9 @@ import {
   INCOMPLETE_REGISTRATION_TAG,
   INVALID_CPF_TAG,
   MISSING_EMAIL_TAG,
+  MISSING_PHONE_TAG,
   patientImportInputSchema,
+  patientPageFilterSchema,
   patientUpdateInputSchema,
   withAutomaticPatientTags,
 } from "@crm/contracts";
@@ -148,6 +150,46 @@ for (const storage of ["memory", "mysql"] as const) {
           }),
         );
         expect(withAutomaticPatientTags(updated!, null).tags).toEqual([]);
+      });
+
+      it("importa sem telefone, sem tratar telefones vazios como duplicados, com 'Falta telefone'", async () => {
+        const withoutPhone = (fullName: string) =>
+          patientImportInputSchema.parse({
+            fullName,
+            cpf: nextTestCpf(),
+            email: "sem-fone@example.com",
+            tags: [],
+            ...testPatientContact,
+          });
+        expect(
+          await repository.importPatients(clinicId, [
+            withoutPhone("Vera Sem Fone"),
+            withoutPhone("Wagner Sem Fone"),
+          ]),
+        ).toMatchObject({ created: 2, skipped: 0 });
+        // Nova importação sem telefone também não colide com os já gravados sem ele.
+        expect(
+          await repository.importPatients(clinicId, [
+            withoutPhone("Xênia Sem Fone"),
+          ]),
+        ).toMatchObject({ created: 1, skipped: 0 });
+
+        const [vera] = await repository.listPatients(clinicId, "Vera Sem Fone");
+        expect(vera?.phone).toBe("");
+        expect(withAutomaticPatientTags(vera!, null).tags).toEqual([
+          MISSING_PHONE_TAG,
+        ]);
+        const counts = await repository.countPatientTags(
+          clinicId,
+          patientPageFilterSchema.parse({}),
+          {
+            today: "2026-12-01",
+            renewalHorizon: "2026-12-31",
+            birthMonth: 12,
+            overdueToday: null,
+          },
+        );
+        expect(counts.tags[MISSING_PHONE_TAG]).toBe(3);
       });
     },
   );

@@ -31,6 +31,7 @@ describe("nome e cor das etiquetas automáticas (AT1)", () => {
       ["overdue_payment", "Pagamento atrasado"],
       ["missing_cpf", "Falta CPF"],
       ["invalid_cpf", "CPF inválido"],
+      ["missing_phone", "Falta telefone"],
       ["incomplete_registration", "Cadastro incompleto"],
       ["missing_email", "Sem e-mail"],
     ]);

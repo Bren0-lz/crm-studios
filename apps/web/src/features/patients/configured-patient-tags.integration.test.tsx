@@ -376,6 +376,7 @@ describe("configured patient tags", () => {
       "Pagamento atrasado0",
       "Falta CPF0",
       "CPF inválido0",
+      "Falta telefone0",
       "Cadastro incompleto0",
       "Sem e-mail0",
     ]);
