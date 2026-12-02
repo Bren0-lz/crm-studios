@@ -238,8 +238,8 @@ export function detectPatientImportMapping(
 /**
  * Analisa as linhas lidas de CSV/XLSX: a primeira linha não vazia é o cabeçalho. `mapping` diz o
  * campo de cada coluna (ausente = reconhecido pelo título, ver `detectPatientImportMapping`).
- * Cada linha vira `valid`, `error` (com mensagens em pt-BR) ou `duplicate` (CPF ou telefone já na
- * base ou em uma linha válida anterior do arquivo). Com `configuredTags`, etiqueta fora da lista é
+ * Cada linha vira `valid`, `error` (com mensagens em pt-BR) ou `duplicate` (CPF, telefone ou
+ * WhatsApp já na base ou em uma linha válida anterior do arquivo). Com `configuredTags`, etiqueta fora da lista é
  * erro da linha e as aceitas passam a usar a grafia configurada (sem diferenciar maiúsculas/acentos).
  */
 export function validatePatientImport(
@@ -281,14 +281,19 @@ export function validatePatientImport(
 
   const existingByCpf = new Map<string, Patient>();
   const existingByPhone = new Map<string, Patient>();
+  const existingByWhatsapp = new Map<string, Patient>();
   for (const patient of existingPatients) {
     const cpf = digitsOnly(patient.cpf);
     if (cpf) existingByCpf.set(cpf, patient);
     const phone = digitsOnly(patient.phone);
     if (phone) existingByPhone.set(phone, patient);
+    const whatsapp = digitsOnly(patient.whatsapp);
+    if (whatsapp && !existingByWhatsapp.has(whatsapp))
+      existingByWhatsapp.set(whatsapp, patient);
   }
   const fileByCpf = new Map<string, number>();
   const fileByPhone = new Map<string, number>();
+  const fileByWhatsapp = new Map<string, number>();
 
   const result: PatientImportRow[] = [];
   for (let index = headerIndex + 1; index < rows.length; index += 1) {
@@ -410,12 +415,20 @@ export function validatePatientImport(
     const input: PatientImportInput = parsed.data;
     const cpfKey = digitsOnly(input.cpf);
     const phoneKey = digitsOnly(input.phone);
+    const whatsappKey = digitsOnly(input.whatsapp);
     let duplicateOf: PatientImportDuplicate | undefined;
     const existingCpf = cpfKey ? existingByCpf.get(cpfKey) : undefined;
     // Sem telefone (entra com "Falta telefone"): a duplicidade fica só pelo CPF.
     const existingPhone = phoneKey ? existingByPhone.get(phoneKey) : undefined;
     const fileCpf = cpfKey ? fileByCpf.get(cpfKey) : undefined;
     const filePhone = phoneKey ? fileByPhone.get(phoneKey) : undefined;
+    // Linha sem WhatsApp não é duplicada por WhatsApp.
+    const existingWhatsapp = whatsappKey
+      ? existingByWhatsapp.get(whatsappKey)
+      : undefined;
+    const fileWhatsapp = whatsappKey
+      ? fileByWhatsapp.get(whatsappKey)
+      : undefined;
     if (existingCpf) {
       duplicateOf = {
         kind: "existing",
@@ -430,10 +443,19 @@ export function validatePatientImport(
         patientId: existingPhone.id,
         fullName: existingPhone.fullName,
       };
+    } else if (existingWhatsapp) {
+      duplicateOf = {
+        kind: "existing",
+        field: "whatsapp",
+        patientId: existingWhatsapp.id,
+        fullName: existingWhatsapp.fullName,
+      };
     } else if (fileCpf !== undefined) {
       duplicateOf = { kind: "row", field: "cpf", line: fileCpf };
     } else if (filePhone !== undefined) {
       duplicateOf = { kind: "row", field: "phone", line: filePhone };
+    } else if (fileWhatsapp !== undefined) {
+      duplicateOf = { kind: "row", field: "whatsapp", line: fileWhatsapp };
     }
 
     if (duplicateOf) {
@@ -449,6 +471,7 @@ export function validatePatientImport(
     }
     if (cpfKey) fileByCpf.set(cpfKey, line);
     if (phoneKey) fileByPhone.set(phoneKey, line);
+    if (whatsappKey) fileByWhatsapp.set(whatsappKey, line);
     result.push({ line, status: "valid", fullName, phone, input });
   }
 

@@ -546,19 +546,24 @@ export function createPatientsRepository(
           id: string;
           cpf: string | null;
           phone: string;
+          whatsapp: string;
         }>(
           `SELECT coalesce(merged_into_patient_id, id) AS id,
                 REGEXP_REPLACE(coalesce(cpf, ''), '[^0-9]', '') AS cpf,
-                REGEXP_REPLACE(phone, '[^0-9]', '') AS phone
+                REGEXP_REPLACE(phone, '[^0-9]', '') AS phone,
+                REGEXP_REPLACE(coalesce(whatsapp, ''), '[^0-9]', '') AS whatsapp
          FROM patients WHERE clinic_id = $1`,
           [clinicId],
         );
         const cpfs = new Map<string, string>();
         const phones = new Map<string, string>();
+        const whatsapps = new Map<string, string>();
         for (const row of existing.rows) {
           if (row.cpf && !cpfs.has(row.cpf)) cpfs.set(row.cpf, row.id);
           if (row.phone && !phones.has(row.phone))
             phones.set(row.phone, row.id);
+          if (row.whatsapp && !whatsapps.has(row.whatsapp))
+            whatsapps.set(row.whatsapp, row.id);
         }
         const digits = (value: string | undefined) =>
           (value ?? "").replace(/\D/g, "");
@@ -567,9 +572,12 @@ export function createPatientsRepository(
         for (const input of inputs) {
           const cpf = digits(input.cpf);
           const phone = digits(input.phone);
-          // Sem telefone ("Falta telefone"): a duplicidade fica só pelo CPF.
+          const whatsapp = digits(input.whatsapp);
+          // Sem telefone ("Falta telefone") ou sem WhatsApp, esse campo não conta como duplicado.
           const existingId =
-            (cpf && cpfs.get(cpf)) || (phone ? phones.get(phone) : undefined);
+            (cpf && cpfs.get(cpf)) ||
+            (phone ? phones.get(phone) : undefined) ||
+            (whatsapp ? whatsapps.get(whatsapp) : undefined);
           if (existingId) {
             // Entrega 10: o cliente já cadastrado recebe o "Outros" da linha (mescla sem apagar).
             if (input.extraFields) {
@@ -589,6 +597,7 @@ export function createPatientsRepository(
           );
           if (cpf) cpfs.set(cpf, patient.id);
           if (phone) phones.set(phone, patient.id);
+          if (whatsapp) whatsapps.set(whatsapp, patient.id);
           // CD3: a marca da importação libera as etiquetas "Cadastro incompleto" e "Sem e-mail";
           // o CPF errado da planilha dá "CPF inválido" até o cliente ter um CPF.
           await client.query(
