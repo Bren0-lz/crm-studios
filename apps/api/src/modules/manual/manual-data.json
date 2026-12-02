@@ -1,6 +1,6 @@
 {
   "revisao": "2d7038e762fc8ae1a600f1d962b1eec080554abd",
-  "material": "8171ffaa876c4120739bffa73d3cf104ee60eb11c71d9f86c1b328da1a93690b",
+  "material": "e7d1c02083c356ce5e7320767455212f69b5649a27114b1253e6d89797c395c1",
   "manualPath": "docs/manual-crm-organiza-studios.md",
   "manualSha256": "4b77c71bc74320b8815b66356c1d9a4eb223edbb31b3432b75ddea8c9d0d14c1",
   "sourceHashes": {
@@ -43,7 +43,7 @@
     "e2e/client-workspace.spec.ts": "df6eb27227324f70bb31aac8efe9245cbb17bfd40e3c140196648fad0f9f4767",
     "apps/web/src/features/patients/PatientDetailPage.tsx": "d010389027e50bc4a033d951147d5de939785f347e1f3af16c375e509a9a60ef",
     "apps/web/src/features/events/EventsPage.tsx": "3afd2c807c4fdad08411e01dc620564ac8edbaa58754be24463a8dc77f35a120",
-    "apps/web/src/features/events/EventDetailPage.tsx": "a05f426af2be4898bba43b051e9d68c7c3051cb6a8ab74617ff57c6d1bb68275",
+    "apps/web/src/features/events/EventDetailPage.tsx": "39c57f765c5fe893fd22b35efb6bb5fe3b31df02276a43d8507f5aa9a638023b",
     "apps/web/src/features/events/EventModal.tsx": "15963d1413f1d1aeb12542679da452629f9c18f49815ab6afaa63b104b8b90db",
     "apps/web/src/features/events/EventParticipantModal.tsx": "f5d8801cd54dfd5bdf743a7c9be3430748763c4b62ab99149d4ecfc3b2743d9d",
     "apps/web/src/features/finance/FinanceClassificationPanel.tsx": "105054c65500295496918a7ef539f1b5fed1cd5b0cba4a0112cbd604036a55e8",
@@ -235,7 +235,7 @@
     "apps/api/src/storage/memory/trash.ts": "3851fbf774fa1e4aad0691430f4fd6be6deecdcc3d24844c39da089e84ecd98a",
     "apps/web/src/features/trash/TrashModal.tsx": "99cf3b20c146f63a68639e3465648ae65eb2756ccec9d4c6b894f081ddf02dc2",
     "apps/web/src/features/trash/PurgeConfirmModal.tsx": "431247cc24391c5df720e8892632dfe3861addeb38ece271af4b6e83ed79d57f",
-    "docs/guias-mcp-fluxos-verificados.md": "ac52b311bb4369ee0fe6b76346edc4812c98526c88e5af55592f8097da3228c5"
+    "docs/guias-mcp-fluxos-verificados.md": "b88758661bac9c2beedcec711677792487296db798aa93baf54223c907f94155"
   },
   "excluidos": [
     "Agendar um atendimento",
@@ -848,7 +848,7 @@
         },
         {
           "titulo": "Tela de detalhes do evento",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventDetailPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/events/EventDetailPage.tsx"
         }
       ],
       "perguntas": [
@@ -921,7 +921,7 @@
       "referencias": [
         {
           "titulo": "Ação de inclusão na tela do evento",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventDetailPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/events/EventDetailPage.tsx"
         },
         {
           "titulo": "Formulário de participante",
@@ -946,7 +946,7 @@
       "referencias": [
         {
           "titulo": "Busca, filtro de status e mensagem sem resultados",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventDetailPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/events/EventDetailPage.tsx"
         }
       ],
       "perguntas": [
@@ -3313,7 +3313,7 @@
       "referencias": [
         {
           "titulo": "Ação de importação no evento",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventDetailPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/events/EventDetailPage.tsx"
         },
         {
           "titulo": "Planilha, prévia e resumo da importação",
@@ -3342,7 +3342,7 @@
       "referencias": [
         {
           "titulo": "Botão e geração da planilha",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventDetailPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/events/EventDetailPage.tsx"
         }
       ],
       "perguntas": [
@@ -3361,7 +3361,7 @@
       "referencias": [
         {
           "titulo": "Ação na lista de participantes",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventDetailPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/events/EventDetailPage.tsx"
         },
         {
           "titulo": "Solicitação de dados e conversão",
@@ -3394,7 +3394,7 @@
       "referencias": [
         {
           "titulo": "Ação na lista do evento",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventDetailPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/events/EventDetailPage.tsx"
         },
         {
           "titulo": "Campos e salvamento do contato",
@@ -3418,7 +3418,7 @@
       "referencias": [
         {
           "titulo": "Ação e confirmação de remoção",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventDetailPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/events/EventDetailPage.tsx"
         }
       ],
       "perguntas": [
@@ -3437,7 +3437,7 @@
       "referencias": [
         {
           "titulo": "Botão e condições na lista de participantes",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/c1a8b753aefb0b2b6424762ada685a8b04f70270/apps/web/src/features/events/EventDetailPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/events/EventDetailPage.tsx"
         },
         {
           "titulo": "Formulário e gravação do agendamento",

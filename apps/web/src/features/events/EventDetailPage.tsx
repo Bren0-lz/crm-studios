@@ -7,7 +7,17 @@ import {
   type EventParticipant,
   type EventParticipantStatus,
 } from "@crm/contracts";
-import { Download, FileDown, Search, UserPlus, Users } from "lucide-react";
+import {
+  CalendarPlus,
+  Download,
+  FileDown,
+  MessageSquarePlus,
+  Search,
+  UserCheck,
+  UserMinus,
+  UserPlus,
+  Users,
+} from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useParams } from "react-router-dom";
 import { api } from "../../api";
@@ -350,14 +360,15 @@ export function EventDetailPage() {
                       />
                     </div>
                   </div>
-                  <div className="events-actions">
-                    {canConvert && !participant.convertedPatientId && (
+                  <div className="events-actions events-participant-actions">
+                    {canContact && (
                       <button
-                        className="secondary-button button-sm"
-                        aria-label={`${participant.fullName} se tornou cliente`}
-                        onClick={() => setConverting(participant)}
+                        className="primary-button button-sm"
+                        aria-label={`Registrar contato com ${participant.fullName}`}
+                        onClick={() => setContact(participant)}
                       >
-                        Se tornou cliente
+                        <MessageSquarePlus size={16} aria-hidden="true" />
+                        Registrar contato
                       </button>
                     )}
                     {canSchedule && !participant.convertedPatientId && (
@@ -366,24 +377,27 @@ export function EventDetailPage() {
                         aria-label={`Marcar avaliação para ${participant.fullName || "participante sem nome"}`}
                         onClick={() => setScheduling(participant)}
                       >
+                        <CalendarPlus size={16} aria-hidden="true" />
                         Marcar avaliação
                       </button>
                     )}
-                    {canContact && (
+                    {canConvert && !participant.convertedPatientId && (
                       <button
                         className="secondary-button button-sm"
-                        aria-label={`Registrar contato com ${participant.fullName}`}
-                        onClick={() => setContact(participant)}
+                        aria-label={`${participant.fullName} se tornou cliente`}
+                        onClick={() => setConverting(participant)}
                       >
-                        Registrar contato
+                        <UserCheck size={16} aria-hidden="true" />
+                        Se tornou cliente
                       </button>
                     )}
                     {canRemove && (
                       <button
-                        className="secondary-button button-sm"
+                        className="danger-button button-sm"
                         aria-label={`Remover ${participant.fullName || "participante sem nome"} do evento`}
                         onClick={() => setRemoving(participant)}
                       >
+                        <UserMinus size={16} aria-hidden="true" />
                         Remover
                       </button>
                     )}
