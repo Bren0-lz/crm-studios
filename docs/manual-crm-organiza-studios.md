@@ -221,7 +221,7 @@ Os caminhos começam no menu lateral. O nome de uma opção pode variar se o est
 
 **Verificação:** Formulário visto na interface. Criação verificada no código e no teste de ponta a ponta.
 
-**Fontes:** [Turmas](https://crm.organizastudios.com/turmas) · [GroupsPage.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/groups/GroupsPage.tsx) · [GroupModal.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/groups/GroupModal.tsx) · [groups.spec.ts](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/e2e/groups.spec.ts)
+**Fontes:** [Turmas](https://crm.organizastudios.com/turmas) · [GroupsPage.tsx](https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/groups/GroupsPage.tsx) · [GroupModal.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/groups/GroupModal.tsx) · [groups.spec.ts](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/e2e/groups.spec.ts)
 
 <a id="tarefa-7"></a>
 
@@ -241,7 +241,7 @@ Os caminhos começam no menu lateral. O nome de uma opção pode variar se o est
 
 **Verificação:** Abas vistas na interface. Calendário e troca de abas conferidos no teste de ponta a ponta.
 
-**Fontes:** [Turmas](https://crm.organizastudios.com/turmas) · [GroupsPage.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/groups/GroupsPage.tsx) · [GroupDetailsModal.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/groups/GroupDetailsModal.tsx) · [groups.spec.ts](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/e2e/groups.spec.ts)
+**Fontes:** [Turmas](https://crm.organizastudios.com/turmas) · [GroupsPage.tsx](https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/groups/GroupsPage.tsx) · [GroupDetailsModal.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/groups/GroupDetailsModal.tsx) · [groups.spec.ts](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/e2e/groups.spec.ts)
 
 <a id="tarefa-8"></a>
 
@@ -262,7 +262,7 @@ Os caminhos começam no menu lateral. O nome de uma opção pode variar se o est
 
 **Verificação:** Entrada da matrícula vista na interface. Seleção de turma cheia e resultado verificados no teste de ponta a ponta.
 
-**Fontes:** [Turmas](https://crm.organizastudios.com/turmas) · [GroupsPage.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/groups/GroupsPage.tsx) · [groups.spec.ts](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/e2e/groups.spec.ts)
+**Fontes:** [Turmas](https://crm.organizastudios.com/turmas) · [GroupsPage.tsx](https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/groups/GroupsPage.tsx) · [groups.spec.ts](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/e2e/groups.spec.ts)
 
 <a id="tarefa-9"></a>
 

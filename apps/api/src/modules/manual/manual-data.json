@@ -1,8 +1,8 @@
 {
-  "revisao": "2d7038e762fc8ae1a600f1d962b1eec080554abd",
-  "material": "e7d1c02083c356ce5e7320767455212f69b5649a27114b1253e6d89797c395c1",
+  "revisao": "46a6e7aa167cf2da98b8420e116eb54cad08896c",
+  "material": "a46a77ded0502c6475bfc57e028c698ef1a09766eb3aa57de49588d9d1ad4e95",
   "manualPath": "docs/manual-crm-organiza-studios.md",
-  "manualSha256": "4b77c71bc74320b8815b66356c1d9a4eb223edbb31b3432b75ddea8c9d0d14c1",
+  "manualSha256": "74db8645137068d924b246b5af56abebed968f6f7be7ca27564f2b223bd0e005",
   "sourceHashes": {
     "apps/web/src/features/agenda/AgendaCard.tsx": "0d9fdcda18fac410ce389ee5757f0243b83ff88f8c5bd6c7c78986676b5617dc",
     "apps/web/src/features/agenda/AppointmentDetailsModal.tsx": "2d751354c025dc7e61a56c19c6de823eef699567c7cd5f987d48dbaad47576a9",
@@ -14,7 +14,7 @@
     "apps/web/src/features/commercial/lead-form-conversion.integration.test.tsx": "8bea41489819a84f36f907d0580aeec74f47395b831cd95158d22ae2b8565663",
     "apps/web/src/features/commercial/LeadCard.tsx": "45ebf9e86e063a9c6c01452beabcfd6721d10864e561e87baf2d8ddc34216b0b",
     "apps/web/src/features/commercial/LeadConvertModal.tsx": "bb4ef500cd257f0e224ee8591e1164f3f84598dc4dab92133b8f83d2e963b6d4",
-    "apps/web/src/features/groups/GroupsPage.tsx": "330bf2864d0618727ea69328c3f73daf21bd15bc02179ac1b654af91f2d2155c",
+    "apps/web/src/features/groups/GroupsPage.tsx": "695c00eb6698756538e1133ca01a67237cee234260cd5a4db0aa334830a1f999",
     "apps/web/src/features/groups/GroupModal.tsx": "0ce09ff692611c39b51b7ab78166a9461b514c2f96b6e1e7f9f64d8f0d9f84fc",
     "e2e/groups.spec.ts": "43c1c09d17e7b6ac30b8708ded24a2a3eeeb445135edf4f147bf27b6bd947dd5",
     "apps/web/src/features/groups/GroupDetailsModal.tsx": "4699999899704aa1253a386a252b4d5c3b51d2d92ddbbb1927c113dda1e11447",
@@ -91,7 +91,8 @@
     "apps/web/src/features/commercial/LeadAppointmentModal.tsx": "77791d693b31eace1b52c47b64b20c7dc02fe2f5e001b708e222a1587e77e66f",
     "apps/web/src/features/commercial/LeadImportModal.tsx": "958880eefbfec47f565d159621e010701b60a7655004023794cd14676cc34ddf",
     "apps/web/src/features/groups/GroupSessionModal.tsx": "c6f2cbd72c445bacab740e823e49f153188b4b43f426ff2f73ff75a0fa69bf28",
-    "apps/web/src/features/groups/GroupOperationsPanel.tsx": "fe41d3ff34e497ed8815c1a576f3b348a2c6b46f26e557cbff7b86e780c76cf6",
+    "apps/web/src/features/groups/GroupOperationsPanel.tsx": "e2ad2f332d256b8b04e2cc444a6c6273ba29abb14b3ffbb69d07a1d388c7937a",
+    "apps/api/src/storage/mysql/tests/group-deletion.integration.test.ts": "0678226e139469e6bf126c0e1a2be20ba904ad56091bf99efdae53bc84face13",
     "apps/web/src/features/waitlist/WaitlistManageModal.tsx": "3e598a0db85ede6a9eebdfc3bf6af735af60f4a8ed548fdf1bbae3f9f854b94a",
     "apps/web/src/features/waitlist/WaitlistEnrollSection.tsx": "06fab9b1dd5e8f4d48befb54b83f7f7103c38dbe618f88033d55b603e6b92a38",
     "apps/web/src/features/plans/PlanPauseModal.tsx": "a422ae71b453dfa3ad11887bcf72ffb5c1c2d5520a736b5484d9bd9a9fa4b3d5",
@@ -235,7 +236,7 @@
     "apps/api/src/storage/memory/trash.ts": "3851fbf774fa1e4aad0691430f4fd6be6deecdcc3d24844c39da089e84ecd98a",
     "apps/web/src/features/trash/TrashModal.tsx": "99cf3b20c146f63a68639e3465648ae65eb2756ccec9d4c6b894f081ddf02dc2",
     "apps/web/src/features/trash/PurgeConfirmModal.tsx": "431247cc24391c5df720e8892632dfe3861addeb38ece271af4b6e83ed79d57f",
-    "docs/guias-mcp-fluxos-verificados.md": "b88758661bac9c2beedcec711677792487296db798aa93baf54223c907f94155"
+    "docs/guias-mcp-fluxos-verificados.md": "9cc3ba80e743024f3c6e4adde90bee609ea4e62986c54270c0814538b204f36c"
   },
   "excluidos": [
     "Agendar um atendimento",
@@ -299,7 +300,7 @@
         },
         {
           "titulo": "AgendaCard.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/agenda/AgendaCard.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/agenda/AgendaCard.tsx"
         },
         {
           "titulo": "AppointmentDetailsModal.tsx",
@@ -307,15 +308,15 @@
         },
         {
           "titulo": "agenda-card-menu.integration.test.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/agenda/agenda-card-menu.integration.test.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/agenda/agenda-card-menu.integration.test.tsx"
         },
         {
           "titulo": "appointment-attendance.integration.test.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/agenda/appointment-attendance.integration.test.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/agenda/appointment-attendance.integration.test.tsx"
         },
         {
           "titulo": "agenda-cancelled.integration.test.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/agenda/agenda-cancelled.integration.test.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/agenda/agenda-cancelled.integration.test.tsx"
         }
       ],
       "fontes": [
@@ -345,11 +346,11 @@
         },
         {
           "titulo": "LeadModal.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/commercial/LeadModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/commercial/LeadModal.tsx"
         },
         {
           "titulo": "lead-form-conversion.integration.test.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/commercial/lead-form-conversion.integration.test.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/commercial/lead-form-conversion.integration.test.tsx"
         }
       ],
       "fontes": [
@@ -377,15 +378,15 @@
         },
         {
           "titulo": "LeadCard.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/commercial/LeadCard.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/commercial/LeadCard.tsx"
         },
         {
           "titulo": "LeadConvertModal.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/commercial/LeadConvertModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/commercial/LeadConvertModal.tsx"
         },
         {
           "titulo": "lead-form-conversion.integration.test.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/commercial/lead-form-conversion.integration.test.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/commercial/lead-form-conversion.integration.test.tsx"
         }
       ],
       "fontes": [
@@ -410,15 +411,15 @@
         },
         {
           "titulo": "GroupsPage.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/groups/GroupsPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/groups/GroupsPage.tsx"
         },
         {
           "titulo": "GroupModal.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/groups/GroupModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/groups/GroupModal.tsx"
         },
         {
           "titulo": "groups.spec.ts",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/e2e/groups.spec.ts"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/e2e/groups.spec.ts"
         }
       ],
       "fontes": [
@@ -442,15 +443,15 @@
         },
         {
           "titulo": "GroupsPage.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/groups/GroupsPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/groups/GroupsPage.tsx"
         },
         {
           "titulo": "GroupDetailsModal.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/groups/GroupDetailsModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/groups/GroupDetailsModal.tsx"
         },
         {
           "titulo": "groups.spec.ts",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/e2e/groups.spec.ts"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/e2e/groups.spec.ts"
         }
       ],
       "fontes": [
@@ -474,11 +475,11 @@
         },
         {
           "titulo": "GroupsPage.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/groups/GroupsPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/groups/GroupsPage.tsx"
         },
         {
           "titulo": "groups.spec.ts",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/e2e/groups.spec.ts"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/e2e/groups.spec.ts"
         }
       ],
       "fontes": [
@@ -505,11 +506,11 @@
         },
         {
           "titulo": "PlanModal.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/plans/PlanModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/plans/PlanModal.tsx"
         },
         {
           "titulo": "plans-finance.spec.ts",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/e2e/plans-finance.spec.ts"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/e2e/plans-finance.spec.ts"
         }
       ],
       "fontes": [
@@ -537,7 +538,7 @@
         },
         {
           "titulo": "WaitlistEntryModal.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/waitlist/WaitlistEntryModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/waitlist/WaitlistEntryModal.tsx"
         },
         {
           "titulo": "waitlist-page.integration.test.tsx",
@@ -573,11 +574,11 @@
         },
         {
           "titulo": "SettleModal.tsx",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/finance/SettleModal.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/finance/SettleModal.tsx"
         },
         {
           "titulo": "plans-finance.spec.ts",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/e2e/plans-finance.spec.ts"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/e2e/plans-finance.spec.ts"
         }
       ],
       "fontes": [
@@ -848,7 +849,7 @@
         },
         {
           "titulo": "Tela de detalhes do evento",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/events/EventDetailPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/93b5adef2f93d295aa1ac48db5f6384bd76c2e1e/apps/web/src/features/events/EventDetailPage.tsx"
         }
       ],
       "perguntas": [
@@ -921,7 +922,7 @@
       "referencias": [
         {
           "titulo": "Ação de inclusão na tela do evento",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/events/EventDetailPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/93b5adef2f93d295aa1ac48db5f6384bd76c2e1e/apps/web/src/features/events/EventDetailPage.tsx"
         },
         {
           "titulo": "Formulário de participante",
@@ -946,7 +947,7 @@
       "referencias": [
         {
           "titulo": "Busca, filtro de status e mensagem sem resultados",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/events/EventDetailPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/93b5adef2f93d295aa1ac48db5f6384bd76c2e1e/apps/web/src/features/events/EventDetailPage.tsx"
         }
       ],
       "perguntas": [
@@ -1021,7 +1022,7 @@
       "referencias": [
         {
           "titulo": "Seleção da turma, do cliente e confirmação da matrícula",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/groups/GroupsPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/groups/GroupsPage.tsx"
         },
         {
           "titulo": "Situação da matrícula nos detalhes da turma",
@@ -1770,7 +1771,7 @@
         },
         {
           "titulo": "Abertura do encontro indicado pela Agenda",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/groups/GroupsPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/groups/GroupsPage.tsx"
         }
       ],
       "perguntas": [
@@ -2361,7 +2362,7 @@
       "referencias": [
         {
           "titulo": "Lista de turmas e aba de indicadores",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/groups/GroupsPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/groups/GroupsPage.tsx"
         },
         {
           "titulo": "Abas e calendário da turma",
@@ -2385,7 +2386,7 @@
       "referencias": [
         {
           "titulo": "Abertura da turma",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/groups/GroupsPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/groups/GroupsPage.tsx"
         },
         {
           "titulo": "Edição de nome, capacidade e horários",
@@ -2455,7 +2456,7 @@
       "referencias": [
         {
           "titulo": "Crédito, elegibilidade e gravação da reserva",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/groups/GroupOperationsPanel.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/groups/GroupOperationsPanel.tsx"
         }
       ],
       "perguntas": [
@@ -2495,7 +2496,7 @@
         },
         {
           "titulo": "Confirmação da matrícula",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/groups/GroupsPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/groups/GroupsPage.tsx"
         }
       ],
       "perguntas": [
@@ -2536,7 +2537,7 @@
         },
         {
           "titulo": "Seleção da turma, do cliente e confirmação da matrícula",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/groups/GroupsPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/groups/GroupsPage.tsx"
         }
       ],
       "perguntas": [
@@ -2550,6 +2551,30 @@
       "fontes": [
         "apps/web/src/features/groups/GroupDetailsModal.tsx",
         "apps/web/src/features/groups/GroupsPage.tsx"
+      ]
+    },
+    {
+      "id": "GR14",
+      "titulo": "Excluir uma turma",
+      "trecho": "## Excluir uma turma\n\n1. Abra [**Turmas**](https://crm.organizastudios.com/turmas).\n2. Localize a turma e clique em **Abrir turma**.\n3. Em **Dados da turma**, clique em **Excluir turma**, abaixo de **Participantes**.\n4. Confira o nome na janela de confirmação e clique em **Excluir turma**.\n\nA turma sai da lista ativa. As matrículas são encerradas, a lista de espera é esvaziada e as aulas futuras pendentes são canceladas. O histórico e as vendas ficam registrados. A ação depende da permissão **Excluir turma**.",
+      "referencias": [
+        {
+          "titulo": "Abertura e confirmação da exclusão",
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/groups/GroupsPage.tsx"
+        },
+        {
+          "titulo": "Teste da exclusão, dos horários e dos registros preservados",
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/api/src/storage/mysql/tests/group-deletion.integration.test.ts"
+        }
+      ],
+      "perguntas": [
+        "Como excluir uma turma?",
+        "Consigo apagar uma turma criada por engano?",
+        "Onde excluo uma turma do CRM?"
+      ],
+      "fontes": [
+        "apps/web/src/features/groups/GroupsPage.tsx",
+        "apps/api/src/storage/mysql/tests/group-deletion.integration.test.ts"
       ]
     },
     {
@@ -3313,7 +3338,7 @@
       "referencias": [
         {
           "titulo": "Ação de importação no evento",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/events/EventDetailPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/93b5adef2f93d295aa1ac48db5f6384bd76c2e1e/apps/web/src/features/events/EventDetailPage.tsx"
         },
         {
           "titulo": "Planilha, prévia e resumo da importação",
@@ -3342,7 +3367,7 @@
       "referencias": [
         {
           "titulo": "Botão e geração da planilha",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/events/EventDetailPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/93b5adef2f93d295aa1ac48db5f6384bd76c2e1e/apps/web/src/features/events/EventDetailPage.tsx"
         }
       ],
       "perguntas": [
@@ -3361,7 +3386,7 @@
       "referencias": [
         {
           "titulo": "Ação na lista de participantes",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/events/EventDetailPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/93b5adef2f93d295aa1ac48db5f6384bd76c2e1e/apps/web/src/features/events/EventDetailPage.tsx"
         },
         {
           "titulo": "Solicitação de dados e conversão",
@@ -3394,7 +3419,7 @@
       "referencias": [
         {
           "titulo": "Ação na lista do evento",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/events/EventDetailPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/93b5adef2f93d295aa1ac48db5f6384bd76c2e1e/apps/web/src/features/events/EventDetailPage.tsx"
         },
         {
           "titulo": "Campos e salvamento do contato",
@@ -3418,7 +3443,7 @@
       "referencias": [
         {
           "titulo": "Ação e confirmação de remoção",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/events/EventDetailPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/93b5adef2f93d295aa1ac48db5f6384bd76c2e1e/apps/web/src/features/events/EventDetailPage.tsx"
         }
       ],
       "perguntas": [
@@ -3437,7 +3462,7 @@
       "referencias": [
         {
           "titulo": "Botão e condições na lista de participantes",
-          "url": "https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/events/EventDetailPage.tsx"
+          "url": "https://github.com/Bren0-lz/crm-studios/blob/93b5adef2f93d295aa1ac48db5f6384bd76c2e1e/apps/web/src/features/events/EventDetailPage.tsx"
         },
         {
           "titulo": "Formulário e gravação do agendamento",
