@@ -131,11 +131,20 @@ export function defaultPlanTerms(): GuidedSingleForm {
   };
 }
 
+const importDuplicateFieldLabels: Record<
+  PatientImportDuplicate["field"],
+  string
+> = {
+  cpf: "mesmo CPF",
+  phone: "mesmo telefone",
+  whatsapp: "mesmo WhatsApp",
+};
+
 export function describeImportDuplicate(
   duplicate: PatientImportDuplicate,
   input?: PatientImportRow["input"],
 ): string {
-  const field = duplicate.field === "cpf" ? "mesmo CPF" : "mesmo telefone";
+  const field = importDuplicateFieldLabels[duplicate.field];
   return duplicate.kind === "existing"
     ? `Já cadastrado: ${duplicate.fullName} (${field})${input?.extraFields ? ` · “${EXTRA_FIELDS_LABEL}” será atualizado` : ""}`
     : `Repete a linha ${duplicate.line} (${field})`;

@@ -358,6 +358,7 @@ export function createPatientsRepository(
         (value ?? "").replace(/\D/g, "");
       const cpfs = new Map<string, Patient>();
       const phones = new Map<string, Patient>();
+      const whatsapps = new Map<string, Patient>();
       const canonical = (patient: Patient) =>
         (patient.mergedIntoPatientId &&
           repositoryContext.patients.find(
@@ -370,6 +371,8 @@ export function createPatientsRepository(
           cpfs.set(digits(item.cpf), canonical(item));
         if (digits(item.phone) && !phones.has(digits(item.phone)))
           phones.set(digits(item.phone), canonical(item));
+        if (digits(item.whatsapp) && !whatsapps.has(digits(item.whatsapp)))
+          whatsapps.set(digits(item.whatsapp), canonical(item));
       }
       // Decide tudo antes de gravar: a importação é tudo ou nada.
       const accepted: PatientImportInput[] = [];
@@ -379,9 +382,12 @@ export function createPatientsRepository(
       for (const input of inputs) {
         const cpf = digits(input.cpf);
         const phone = digits(input.phone);
-        // Sem telefone ("Falta telefone"): a duplicidade fica só pelo CPF.
+        const whatsapp = digits(input.whatsapp);
+        // Sem telefone ("Falta telefone") ou sem WhatsApp, esse campo não conta como duplicado.
         const existing =
-          (cpf && cpfs.get(cpf)) || (phone ? phones.get(phone) : undefined);
+          (cpf && cpfs.get(cpf)) ||
+          (phone ? phones.get(phone) : undefined) ||
+          (whatsapp ? whatsapps.get(whatsapp) : undefined);
         if (existing) {
           // Entrega 10: o cliente já cadastrado recebe o "Outros" da linha (mescla sem apagar).
           if (input.extraFields) merges.push([existing, input.extraFields]);
@@ -390,13 +396,15 @@ export function createPatientsRepository(
         }
         if (
           (cpf && acceptedKeys.has(`cpf:${cpf}`)) ||
-          (phone && acceptedKeys.has(phone))
+          (phone && acceptedKeys.has(phone)) ||
+          (whatsapp && acceptedKeys.has(`whatsapp:${whatsapp}`))
         ) {
           skipped += 1;
           continue;
         }
         if (cpf) acceptedKeys.add(`cpf:${cpf}`);
         if (phone) acceptedKeys.add(phone);
+        if (whatsapp) acceptedKeys.add(`whatsapp:${whatsapp}`);
         accepted.push(input);
       }
       const timestamp = now();

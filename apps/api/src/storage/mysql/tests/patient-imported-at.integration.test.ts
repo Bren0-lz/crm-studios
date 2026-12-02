@@ -153,24 +153,26 @@ for (const storage of ["memory", "mysql"] as const) {
       });
 
       it("importa sem telefone, sem tratar telefones vazios como duplicados, com 'Falta telefone'", async () => {
-        const withoutPhone = (fullName: string) =>
+        const withoutPhone = (fullName: string, whatsapp: string) =>
           patientImportInputSchema.parse({
             fullName,
             cpf: nextTestCpf(),
             email: "sem-fone@example.com",
             tags: [],
             ...testPatientContact,
+            // WhatsApp repetido seria duplicado: cada um com o seu.
+            whatsapp,
           });
         expect(
           await repository.importPatients(clinicId, [
-            withoutPhone("Vera Sem Fone"),
-            withoutPhone("Wagner Sem Fone"),
+            withoutPhone("Vera Sem Fone", "11955581001"),
+            withoutPhone("Wagner Sem Fone", "11955581002"),
           ]),
         ).toMatchObject({ created: 2, skipped: 0 });
         // Nova importação sem telefone também não colide com os já gravados sem ele.
         expect(
           await repository.importPatients(clinicId, [
-            withoutPhone("Xênia Sem Fone"),
+            withoutPhone("Xênia Sem Fone", "11955581003"),
           ]),
         ).toMatchObject({ created: 1, skipped: 0 });
 
@@ -190,6 +192,46 @@ for (const storage of ["memory", "mysql"] as const) {
           },
         );
         expect(counts.tags[MISSING_PHONE_TAG]).toBe(3);
+      });
+
+      it("não importa cliente com WhatsApp já cadastrado ou repetido no lote", async () => {
+        await repository.createPatient(clinicId, {
+          fullName: "Beto Cadastrado",
+          phone: "11955590001",
+          cpf: nextTestCpf(),
+          tags: [],
+          ...testPatientContact,
+          whatsapp: "(11) 95559-9999",
+        });
+        const withWhatsapp = (
+          fullName: string,
+          phone: string,
+          whatsapp?: string,
+        ) =>
+          patientImportInputSchema.parse({
+            fullName,
+            phone,
+            cpf: nextTestCpf(),
+            whatsapp,
+            tags: [],
+          });
+        expect(
+          await repository.importPatients(clinicId, [
+            withWhatsapp("Caio Repetido", "11955590002", "11955599999"),
+            withWhatsapp("Dora Nova", "11955590003", "11955598888"),
+            withWhatsapp("Edu Repetido", "11955590004", "11955598888"),
+            withWhatsapp("Fábio Sem Whats", "11955590005"),
+            withWhatsapp("Gil Sem Whats", "11955590006"),
+          ]),
+        ).toMatchObject({ created: 3, skipped: 2, updated: 0 });
+        const names = (await repository.listPatients(clinicId)).map(
+          (patient) => patient.fullName,
+        );
+        expect(names).toEqual(
+          expect.arrayContaining(["Dora Nova", "Fábio Sem Whats", "Gil Sem Whats"]),
+        );
+        expect(names).not.toContain("Caio Repetido");
+        expect(names).not.toContain("Edu Repetido");
       });
     },
   );
