@@ -255,6 +255,7 @@ export function createGroupOperationsRepository(
       );
       if (
         meeting.status !== "scheduled" ||
+        !destination.active ||
         group(clinicId, original.groupId).serviceId !== destination.serviceId
       )
         throw new DomainError(

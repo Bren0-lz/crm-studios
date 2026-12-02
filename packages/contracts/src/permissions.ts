@@ -4,6 +4,7 @@ import type { AppModule, UserRole } from "./index.js";
 // This catalog is the authority for operations, their dependencies and legacy migration.
 const additionalPermissions = new Set([
   "groups.rename",
+  "groups.delete",
   "agenda.view_all",
   "agenda.notes",
   "finance.commissions_reconcile",
@@ -189,6 +190,10 @@ const operations = {
     rename: op(
       "Renomear turma",
       "Permite mudar só o nome da turma, sem mexer em horários e vagas.",
+    ),
+    delete: op(
+      "Excluir turma",
+      "Permite tirar uma turma da lista ativa, encerrar matrículas e cancelar aulas futuras pendentes.",
     ),
     enroll: op("Matricular cliente", "Permite colocar um cliente numa turma."),
     cancel_enrollment: op(

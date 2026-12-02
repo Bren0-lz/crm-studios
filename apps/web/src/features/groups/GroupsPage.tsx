@@ -124,6 +124,7 @@ export function GroupsPage() {
   const [cancelTarget, setCancelTarget] = useState<GroupEnrollment | null>(
     null,
   );
+  const [deleteTarget, setDeleteTarget] = useState<GroupClass | null>(null);
   const [patients, setPatients] = useState<PatientOption[]>([]);
   const [professionals, setProfessionals] = useState<Professional[]>([]);
   const [rooms, setRooms] = useState<Room[]>([]);
@@ -310,6 +311,7 @@ export function GroupsPage() {
   }
   const activeEnrollments =
     workspace?.enrollments.filter((item) => item.status === "active") ?? [];
+  const activeGroups = workspace?.groups.filter((group) => group.active);
   const selectedGroup = workspace?.groups.find(
     (item) => item.id === selectedGroupId,
   );
@@ -396,6 +398,26 @@ export function GroupsPage() {
   }
   return (
     <>
+      {deleteTarget &&
+        createPortal(
+          <ActionModal
+            eyebrow="Turmas"
+            title="Excluir turma"
+            subtitle={`Excluir a turma “${deleteTarget.name}”?`}
+            effect="As matrículas serão encerradas, a lista de espera será esvaziada e as aulas futuras pendentes serão canceladas. O histórico e as vendas serão preservados."
+            confirmLabel="Excluir turma"
+            danger
+            onClose={() => setDeleteTarget(null)}
+            onConfirm={async () => {
+              const { name } = await api.deleteGroupClass(deleteTarget.id);
+              setDeleteTarget(null);
+              closeGroupDialogs();
+              toast.success(`Turma “${name}” excluída.`);
+              await load();
+            }}
+          />,
+          document.body,
+        )}
       {cancelTarget &&
         createPortal(
           <ActionModal
@@ -472,7 +494,7 @@ export function GroupsPage() {
           )
         }
       />
-      {!canManage && !can("groups.rename") && (
+      {!canManage && !can("groups.rename") && !can("groups.delete") && (
         <ReadOnlyNotice module="groups" />
       )}
       {error && !selectedGroup && !groupDialog && <ErrorBanner error={error} />}
@@ -483,8 +505,8 @@ export function GroupsPage() {
           <div className="group-overview">
             <div>
               <span>Turmas</span>
-              <strong>{workspace?.groups.length ?? 0}</strong>
-              <small>cadastradas</small>
+              <strong>{activeGroups?.length ?? 0}</strong>
+              <small>ativas</small>
             </div>
             <div>
               <span>Matrículas ativas</span>
@@ -846,7 +868,7 @@ export function GroupsPage() {
             <p className="group-panel-copy">
               Acompanhe ocupação, participantes e lista de espera.
             </p>
-            {workspace?.groups.length === 0 && (
+            {activeGroups?.length === 0 && (
               <EmptyState
                 icon={UsersRound}
                 title="Nenhuma turma cadastrada"
@@ -865,7 +887,7 @@ export function GroupsPage() {
               />
             )}
             <div className="group-card-grid">
-              {workspace?.groups.map((group) => (
+              {activeGroups?.map((group) => (
                 <article className="group-card" key={group.id}>
                   <div>
                     <strong>{group.name}</strong>
@@ -912,7 +934,7 @@ export function GroupsPage() {
                 (item) => item.id === selectedGroup.serviceId,
               )}
               initialSessionId={initialSessionId}
-              nested={Boolean(cancelTarget)}
+              nested={Boolean(cancelTarget || deleteTarget)}
               calendar={{
                 month: calendarMonth,
                 loading: calendarLoading,
@@ -929,7 +951,7 @@ export function GroupsPage() {
               <div className="group-modal-sections">
                 <section className="group-modal-section group-summary">
                   <h3>Dados da turma</h3>
-                  {can("groups.rename") ? (
+                  {selectedGroup.active && can("groups.rename") ? (
                     <form
                       className="group-modal-form"
                       onSubmit={(event) => {
@@ -1053,7 +1075,7 @@ export function GroupsPage() {
                     </div>
                   </dl>
                 </section>
-                {canManage && (
+                {selectedGroup.active && canManage && (
                   <>
                     <div className="group-modal-quick-actions">
                       {can("groups.enroll") && (
@@ -1179,6 +1201,18 @@ export function GroupsPage() {
                     ) && <p>Nenhum participante matriculado.</p>}
                   </div>
                 </section>
+                {selectedGroup.active && can("groups.delete") && (
+                  <div className="modal-actions group-modal-actions">
+                    <button
+                      type="button"
+                      className="danger-button"
+                      disabled={saving}
+                      onClick={() => setDeleteTarget(selectedGroup)}
+                    >
+                      Excluir turma
+                    </button>
+                  </div>
+                )}
               </div>
             </GroupDetailsModal>
           )}

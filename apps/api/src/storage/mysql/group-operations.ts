@@ -238,10 +238,11 @@ export function createGroupOperationsRepository(
           groupId: string;
           serviceId: string;
           capacity: number;
+          active: boolean;
           status: string;
           startsAt: Date;
         }>(
-          `SELECT gs.id,gs.group_id AS "groupId",g.service_id AS "serviceId",g.capacity,gs.status,gs.starts_at AS "startsAt" FROM group_sessions gs JOIN group_classes g ON g.id=gs.group_id AND g.clinic_id=gs.clinic_id WHERE gs.clinic_id=$1 AND JSON_CONTAINS($2, JSON_QUOTE(gs.id)) ORDER BY gs.id FOR UPDATE`,
+          `SELECT gs.id,gs.group_id AS "groupId",g.service_id AS "serviceId",g.capacity,g.active,gs.status,gs.starts_at AS "startsAt" FROM group_sessions gs JOIN group_classes g ON g.id=gs.group_id AND g.clinic_id=gs.clinic_id WHERE gs.clinic_id=$1 AND JSON_CONTAINS($2, JSON_QUOTE(gs.id)) ORDER BY gs.id FOR UPDATE`,
           [clinicId, [input.sessionId, credit.sourceSessionId]],
         );
         const meeting = sessions.rows.find(
@@ -259,6 +260,7 @@ export function createGroupOperationsRepository(
         if (
           !meeting ||
           !original ||
+          !meeting.active ||
           meeting.status !== "scheduled" ||
           meeting.serviceId !== original.serviceId
         )

@@ -526,6 +526,7 @@ export class MysqlClinicRepository implements ClinicRepository {
     this.createGroupClass = this.agenda.createGroupClass;
     this.updateGroupClass = this.agenda.updateGroupClass;
     this.renameGroupClass = this.agenda.renameGroupClass;
+    this.deleteGroupClass = this.agenda.deleteGroupClass;
     this.createGroupEnrollment = this.agenda.createGroupEnrollment;
     this.cancelGroupEnrollment = this.agenda.cancelGroupEnrollment;
     this.confirmGroupEnrollment = this.agenda.confirmGroupEnrollment;
@@ -1056,6 +1057,10 @@ export class MysqlClinicRepository implements ClinicRepository {
   readonly renameGroupClass: ReturnType<
     typeof createAgendaRepository
   >["renameGroupClass"];
+
+  readonly deleteGroupClass: ReturnType<
+    typeof createAgendaRepository
+  >["deleteGroupClass"];
 
   readonly createGroupEnrollment: ReturnType<
     typeof createAgendaRepository

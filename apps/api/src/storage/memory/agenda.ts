@@ -998,7 +998,8 @@ export function createAgendaRepository(
 
     async renameGroupClass(clinicId: string, groupId: string, name: string) {
       const group = repositoryContext.groupClasses.find(
-        (item) => item.clinicId === clinicId && item.id === groupId,
+        (item) =>
+          item.clinicId === clinicId && item.id === groupId && item.active,
       );
       if (!group) return null;
       repositoryContext.resourceBranch(group);
@@ -1010,13 +1011,89 @@ export function createAgendaRepository(
       return group;
     },
 
+    async deleteGroupClass(clinicId: string, groupId: string) {
+      const group = repositoryContext.groupClasses.find(
+        (item) =>
+          item.clinicId === clinicId && item.id === groupId && item.active,
+      );
+      if (!group) return null;
+      repositoryContext.resourceBranch(group);
+
+      const timestamp = now();
+      const attendance = repositoryContext.groupAttendance.filter(
+        (item) => item.clinicId === clinicId,
+      );
+      const pendingReplacement = (item: GroupAttendance) =>
+        item.status === "replacement" &&
+        (item.outcome === undefined || item.outcome === "scheduled");
+      const recordedSessionIds = new Set(
+        attendance
+          .filter(
+            (item) => !pendingReplacement(item) && item.outcome !== "cancelled",
+          )
+          .map((item) => item.sessionId),
+      );
+      const cancelledSessionIds = new Set<string>();
+      for (const session of repositoryContext.groupSessions) {
+        if (
+          session.clinicId !== clinicId ||
+          session.groupId !== groupId ||
+          session.startsAt < timestamp ||
+          session.status !== "scheduled" ||
+          recordedSessionIds.has(session.id)
+        )
+          continue;
+        session.status = "cancelled";
+        cancelledSessionIds.add(session.id);
+      }
+
+      for (const item of attendance) {
+        if (
+          !cancelledSessionIds.has(item.sessionId) ||
+          !pendingReplacement(item)
+        )
+          continue;
+        item.outcome = "cancelled";
+        const credit = repositoryContext.replacementCredits.find(
+          (entry) =>
+            entry.clinicId === clinicId &&
+            entry.patientId === item.patientId &&
+            entry.status === "used" &&
+            entry.usedSessionId === item.sessionId,
+        );
+        if (credit) {
+          credit.status = "available";
+          delete credit.usedSessionId;
+          delete credit.usedAt;
+        }
+      }
+
+      for (const enrollment of repositoryContext.groupEnrollments) {
+        if (
+          enrollment.clinicId !== clinicId ||
+          enrollment.groupId !== groupId ||
+          enrollment.status === "cancelled"
+        )
+          continue;
+        if (enrollment.status === "active")
+          enrollment.endedOn = clinicDate(timestamp);
+        enrollment.status = "cancelled";
+        enrollment.updatedAt = timestamp;
+        delete enrollment.queuePosition;
+      }
+      group.active = false;
+      repositoryContext.refreshGroupCounts(group);
+      return { id: group.id, name: group.name };
+    },
+
     async updateGroupClass(
       clinicId: string,
       groupId: string,
       input: GroupClassUpdateInput,
     ) {
       const group = repositoryContext.groupClasses.find(
-        (item) => item.clinicId === clinicId && item.id === groupId,
+        (item) =>
+          item.clinicId === clinicId && item.id === groupId && item.active,
       );
       if (!group) return null;
       const room = repositoryContext.rooms.find(

@@ -69,7 +69,7 @@ export function GroupsOverviewTab({
     };
   }, [showRevenue, attempt]);
   const rows = groupRevenueOverview(
-    workspace.groups,
+    workspace.groups.filter((group) => group.active),
     workspace.enrollments,
     plans ?? [],
     singlePlanSessionPrices(templates),
@@ -89,7 +89,7 @@ export function GroupsOverviewTab({
       <p className="group-panel-copy">
         Horários, ocupação e faturamento mensal de cada turma.
       </p>
-      {workspace.groups.length === 0 ? (
+      {rows.length === 0 ? (
         <EmptyState
           icon={UsersRound}
           title="Nenhuma turma cadastrada"
