@@ -286,7 +286,7 @@ Se a escolha mostrar **turma cheia (lista de espera)** ou o botão mudar para **
 **Perguntas:** Como matricular um aluno quando tem vaga? | Como matricular um cliente? | Como colocar um aluno em uma turma com vaga? | Como faço uma matrícula em turma? | Como incluir cliente em turma com vagas livres? | Como matricular um cliente numa turma?
 
 **Fontes:**
-- [Seleção da turma, do cliente e confirmação da matrícula](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/groups/GroupsPage.tsx)
+- [Seleção da turma, do cliente e confirmação da matrícula](https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/groups/GroupsPage.tsx)
 - [Situação da matrícula nos detalhes da turma](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/groups/GroupDetailsModal.tsx)
 
 ## PL04 · Contratar uma sessão avulsa pela ficha do cliente
@@ -790,7 +790,7 @@ O CRM abre **Turmas** com o encontro selecionado. A ação depende de acesso ao 
 
 **Fontes:**
 - [Cartão de aula e atalho Abrir encontro](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/agenda/GroupSessionCard.tsx)
-- [Abertura do encontro indicado pela Agenda](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/groups/GroupsPage.tsx)
+- [Abertura do encontro indicado pela Agenda](https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/groups/GroupsPage.tsx)
 
 ## AG24 · Registrar uma pesquisa de satisfação no atendimento
 
@@ -1191,7 +1191,7 @@ Confira o nome da turma e o horário do encontro selecionado. A aba **Visão ger
 **Perguntas:** Onde vejo as aulas de uma turma? | Como localizar uma turma e sua aula no calendário? | Onde vejo o resumo das turmas?
 
 **Fontes:**
-- [Lista de turmas e aba de indicadores](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/groups/GroupsPage.tsx)
+- [Lista de turmas e aba de indicadores](https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/groups/GroupsPage.tsx)
 - [Abas e calendário da turma](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/groups/GroupDetailsModal.tsx)
 
 ## GR03 · Editar dados ou renomear uma turma
@@ -1206,7 +1206,7 @@ Confira o nome na lista e os horários ou vagas nos detalhes da turma.
 **Perguntas:** Como renomear uma turma? | Como editar os dados de uma turma? | Onde mudo o nome da turma no CRM?
 
 **Fontes:**
-- [Abertura da turma](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/groups/GroupsPage.tsx)
+- [Abertura da turma](https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/groups/GroupsPage.tsx)
 - [Edição de nome, capacidade e horários](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/groups/GroupDetailsModal.tsx)
 
 ## GR07 · Registrar a frequência de uma aula de turma
@@ -1249,7 +1249,7 @@ Abra o encontro de destino e confira o aluno na lista de reposições. A tela in
 **Perguntas:** Como reservar reposição de aula de turma? | Onde escolho o encontro para usar um crédito de reposição?
 
 **Fontes:**
-- [Crédito, elegibilidade e gravação da reserva](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/groups/GroupOperationsPanel.tsx)
+- [Crédito, elegibilidade e gravação da reserva](https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/groups/GroupOperationsPanel.tsx)
 
 ## GR10 · Registrar presença de um aluno na reposição
 
@@ -1278,7 +1278,7 @@ Confira a lista de participantes depois de salvar. A vaga passa a poder ser ofer
 
 **Fontes:**
 - [Participantes e ação de cancelar matrícula](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/groups/GroupDetailsModal.tsx)
-- [Confirmação da matrícula](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/groups/GroupsPage.tsx)
+- [Confirmação da matrícula](https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/groups/GroupsPage.tsx)
 
 ## GR12 · Alterar o profissional de um encontro da turma
 
@@ -1307,7 +1307,22 @@ A mudança pode ser conferida ao reabrir aquele encontro. O seletor mostra os pr
 
 **Fontes:**
 - [Participantes e ação de cancelar matrícula](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/groups/GroupDetailsModal.tsx)
-- [Seleção da turma, do cliente e confirmação da matrícula](https://github.com/Bren0-lz/crm-studios/blob/998ecf81eb1679138cfa11c6bb3f60496ca14e91/apps/web/src/features/groups/GroupsPage.tsx)
+- [Seleção da turma, do cliente e confirmação da matrícula](https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/groups/GroupsPage.tsx)
+
+## GR14 · Excluir uma turma
+
+1. Abra [**Turmas**](https://crm.organizastudios.com/turmas).
+2. Localize a turma e clique em **Abrir turma**.
+3. Em **Dados da turma**, clique em **Excluir turma**, abaixo de **Participantes**.
+4. Confira o nome na janela de confirmação e clique em **Excluir turma**.
+
+A turma sai da lista ativa. As matrículas são encerradas, a lista de espera é esvaziada e as aulas futuras pendentes são canceladas. O histórico e as vendas ficam registrados. A ação depende da permissão **Excluir turma**.
+
+**Perguntas:** Como excluir uma turma? | Consigo apagar uma turma criada por engano? | Onde excluo uma turma do CRM?
+
+**Fontes:**
+- [Abertura e confirmação da exclusão](https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/web/src/features/groups/GroupsPage.tsx)
+- [Teste da exclusão, dos horários e dos registros preservados](https://github.com/Bren0-lz/crm-studios/blob/46a6e7aa167cf2da98b8420e116eb54cad08896c/apps/api/src/storage/mysql/tests/group-deletion.integration.test.ts)
 
 ## LE01 · Consultar a procura e filtrar a lista de espera
 

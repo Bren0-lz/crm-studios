@@ -255,6 +255,10 @@ export const agendaApi = {
       method: "PATCH",
       body: JSON.stringify(input),
     }),
+  deleteGroupClass: (id: string) =>
+    request<{ id: string; name: string }>(`/groups/${id}`, {
+      method: "DELETE",
+    }),
   createGroupEnrollment: (input: GroupEnrollmentInput) =>
     request<GroupEnrollment>("/group-enrollments", {
       method: "POST",

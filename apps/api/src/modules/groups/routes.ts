@@ -141,6 +141,14 @@ export function registerGroupsRoutes(context: RouteContext) {
     },
   );
 
+  app.delete("/groups/:id", { preHandler: authenticate }, async (request) => {
+    const { id } = z.object({ id: z.uuid() }).parse(request.params);
+    const group = await repository.deleteGroupClass(request.user.clinicId, id);
+    if (!group)
+      throw new DomainError("GROUP_NOT_FOUND", "Turma não encontrada.", 404);
+    return group;
+  });
+
   app.post(
     "/group-enrollments",
     { preHandler: authenticate },
@@ -166,10 +174,12 @@ export function registerGroupsRoutes(context: RouteContext) {
         id,
       );
       if (!enrollment)
-        return reply.status(404).send({
-          code: "GROUP_ENROLLMENT_NOT_FOUND",
-          message: "Matrícula não encontrada.",
-        });
+        return reply
+          .status(404)
+          .send({
+            code: "GROUP_ENROLLMENT_NOT_FOUND",
+            message: "Matrícula não encontrada.",
+          });
       return enrollment;
     },
   );
@@ -185,12 +195,10 @@ export function registerGroupsRoutes(context: RouteContext) {
         request.user.sub,
       );
       if (!enrollment)
-        return reply
-          .status(404)
-          .send({
-            code: "GROUP_ENROLLMENT_NOT_FOUND",
-            message: "Matrícula não encontrada.",
-          });
+        return reply.status(404).send({
+          code: "GROUP_ENROLLMENT_NOT_FOUND",
+          message: "Matrícula não encontrada.",
+        });
       return enrollment;
     },
   );

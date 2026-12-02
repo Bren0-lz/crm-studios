@@ -63,6 +63,7 @@ import {
 } from "./helpers.js";
 import {
   branchOrDefault,
+  inJsonArray,
   localToday,
   writeAndRead,
   operationIdSql,
@@ -1273,7 +1274,7 @@ export function createAgendaRepository(
     async renameGroupClass(clinicId: string, groupId: string, name: string) {
       return repositoryContext.inTransaction(async (client) => {
         const current = await client.query<{ branchId: string }>(
-          `SELECT branch_id AS "branchId" FROM group_classes WHERE clinic_id=$1 AND id=$2 FOR UPDATE`,
+          `SELECT branch_id AS "branchId" FROM group_classes WHERE clinic_id=$1 AND id=$2 AND active FOR UPDATE`,
           [clinicId, groupId],
         );
         if (!current.rows[0]) return null;
@@ -1293,6 +1294,67 @@ export function createAgendaRepository(
       });
     },
 
+    async deleteGroupClass(clinicId: string, groupId: string) {
+      return repositoryContext.inTransaction(async (client) => {
+        await client.lock(clinicId);
+        const result = await client.query<{
+          id: string;
+          name: string;
+          branchId: string;
+        }>(
+          `SELECT id,name,branch_id AS "branchId" FROM group_classes
+           WHERE clinic_id=$1 AND id=$2 AND active FOR UPDATE`,
+          [clinicId, groupId],
+        );
+        const group = result.rows[0];
+        if (!group) return null;
+        repositoryContext.assertBranchInScope(group.branchId);
+
+        const pending = await client.query<{ id: string }>(
+          `SELECT gs.id FROM group_sessions gs
+           WHERE gs.clinic_id=$1 AND gs.group_id=$2
+             AND gs.starts_at>=NOW(6) AND gs.status='scheduled'
+             AND NOT EXISTS (
+               SELECT 1 FROM group_attendance ga
+               WHERE ga.clinic_id=gs.clinic_id AND ga.session_id=gs.id
+                 AND (ga.status<>'replacement' OR coalesce(ga.outcome,'scheduled') NOT IN ('scheduled','cancelled'))
+             )
+           FOR UPDATE`,
+          [clinicId, groupId],
+        );
+        if (pending.rows.length) {
+          const sessionIds = pending.rows.map((session) => session.id);
+          await client.query(
+            `UPDATE group_attendance ga
+             LEFT JOIN replacement_credits rc ON rc.clinic_id=ga.clinic_id
+               AND rc.patient_id=ga.patient_id AND rc.used_session_id=ga.session_id AND rc.status='used'
+             SET ga.outcome='cancelled',rc.status='available',rc.used_session_id=NULL,rc.used_at=NULL
+             WHERE ga.clinic_id=$1 AND ${inJsonArray("ga.session_id", "$2")}
+               AND ga.status='replacement' AND coalesce(ga.outcome,'scheduled')='scheduled'`,
+            [clinicId, sessionIds],
+          );
+          await client.query(
+            `UPDATE group_sessions SET status='cancelled',updated_at=NOW(6)
+             WHERE clinic_id=$1 AND group_id=$2 AND ${inJsonArray("id", "$3")}`,
+            [clinicId, groupId, sessionIds],
+          );
+        }
+
+        await client.query(
+          `UPDATE group_enrollments
+           SET ended_at=CASE WHEN status='active' THEN NOW(6) ELSE ended_at END,
+               status='cancelled',queue_position=NULL,updated_at=NOW(6)
+           WHERE clinic_id=$1 AND group_id=$2 AND status IN ('active','waitlisted')`,
+          [clinicId, groupId],
+        );
+        await client.query(
+          `UPDATE group_classes SET active=false,updated_at=NOW(6) WHERE clinic_id=$1 AND id=$2`,
+          [clinicId, groupId],
+        );
+        return { id: group.id, name: group.name };
+      });
+    },
+
     async updateGroupClass(
       clinicId: string,
       groupId: string,
@@ -1307,7 +1369,7 @@ export function createAgendaRepository(
           professionalId: string;
           roomId: string;
         }>(
-          `SELECT r.capacity AS "roomCapacity",(SELECT count(*) FROM group_enrollments e WHERE e.group_id=g.id AND e.status='active') AS "activeEnrollments",g.professional_id AS "professionalId",g.room_id AS "roomId" FROM group_classes g JOIN rooms r ON r.id=g.room_id WHERE g.clinic_id=$1 AND g.id=$2 FOR UPDATE`,
+          `SELECT r.capacity AS "roomCapacity",(SELECT count(*) FROM group_enrollments e WHERE e.group_id=g.id AND e.status='active') AS "activeEnrollments",g.professional_id AS "professionalId",g.room_id AS "roomId" FROM group_classes g JOIN rooms r ON r.id=g.room_id WHERE g.clinic_id=$1 AND g.id=$2 AND g.active FOR UPDATE`,
           [clinicId, groupId],
         );
         const current = result.rows[0];

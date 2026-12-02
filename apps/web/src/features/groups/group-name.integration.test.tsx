@@ -43,6 +43,14 @@ function setup(permissions: PermissionKey[], write?: () => Promise<Response>) {
   );
   vi.mocked(fetch).mockImplementation(async (input, options) => {
     const url = String(input);
+    if (options?.method === "DELETE") {
+      group.active = false;
+      return {
+        ok: true,
+        status: 200,
+        json: async () => ({ id: group.id, name: group.name }),
+      } as Response;
+    }
     if (options?.method === "PATCH") {
       if (write) return write();
       group = { ...group, ...JSON.parse(String(options.body)) };
@@ -88,6 +96,55 @@ async function openGroup() {
   fireEvent.click(await screen.findByRole("button", { name: "Abrir turma" }));
   return screen.getByRole("dialog", { name: initial.name });
 }
+
+describe("group deletion", () => {
+  it("hides deletion from users who can only edit the group", async () => {
+    setup(["groups.view", "groups.update"]);
+    expect(
+      within(await openGroup()).queryByRole("button", {
+        name: "Excluir turma",
+      }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("asks for confirmation and removes the inactive group after refresh", async () => {
+    setup(["groups.view", "groups.delete"]);
+    const group = await openGroup();
+    fireEvent.click(
+      within(group).getByRole("button", { name: "Excluir turma" }),
+    );
+    const confirmation = screen.getByRole("dialog", { name: "Excluir turma" });
+    fireEvent.click(
+      within(confirmation).getByRole("button", { name: "Voltar" }),
+    );
+    expect(
+      vi
+        .mocked(fetch)
+        .mock.calls.some(([, options]) => options?.method === "DELETE"),
+    ).toBe(false);
+
+    fireEvent.click(
+      within(group).getByRole("button", { name: "Excluir turma" }),
+    );
+    fireEvent.click(
+      within(screen.getByRole("dialog", { name: "Excluir turma" })).getByRole(
+        "button",
+        { name: "Excluir turma" },
+      ),
+    );
+    expect(
+      await screen.findByText("Nenhuma turma cadastrada"),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Abrir turma" }),
+    ).not.toBeInTheDocument();
+    expect(
+      vi
+        .mocked(fetch)
+        .mock.calls.find(([, options]) => options?.method === "DELETE")?.[0],
+    ).toContain(`/groups/${initial.id}`);
+  });
+});
 
 describe("group name editing", () => {
   it("renames with only the name permission and refreshes the persisted name", async () => {

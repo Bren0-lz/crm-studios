@@ -103,7 +103,7 @@ export function GroupOperationsPanel({
   /** Vagas do encontro: capacidade − matrículas vigentes na data − reposições reservadas. */
   const seatsLeft = (item: GroupSession) => {
     const group = workspace.groups.find((entry) => entry.id === item.groupId);
-    if (!group) return 0;
+    if (!group?.active) return 0;
     const enrolled = new Set(
       workspace.enrollments
         .filter(

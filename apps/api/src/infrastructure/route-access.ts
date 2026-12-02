@@ -233,6 +233,7 @@ export const ROUTE_ACCESS: Record<string, RouteAccess> = {
   "POST /groups": operation("groups.create"),
   "PUT /groups/:id": operation("groups.update"),
   "PATCH /groups/:id/name": operation("groups.rename"),
+  "DELETE /groups/:id": operation("groups.delete"),
   "POST /group-enrollments": operation("groups.enroll"),
   "POST /group-enrollments/:id/confirm": operation("groups.enroll"),
   "POST /group-enrollments/:id/cancel": operation("groups.cancel_enrollment"),

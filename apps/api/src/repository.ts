@@ -1355,6 +1355,10 @@ export interface ClinicRepository {
     groupId: string,
     name: string,
   ): Promise<GroupClass | null>;
+  deleteGroupClass(
+    clinicId: string,
+    groupId: string,
+  ): Promise<{ id: string; name: string } | null>;
   /** `actorUserId`: quem matriculou (autor de "Cliente matriculado em turma" no Histórico). */
   createGroupEnrollment(
     clinicId: string,
