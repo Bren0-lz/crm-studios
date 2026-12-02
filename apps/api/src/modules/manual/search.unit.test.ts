@@ -339,4 +339,41 @@ describe("confirmação do que a pessoa quis dizer", () => {
   it("busca pelo id não pede confirmação", () => {
     expect(searchGuides("AG07").confirmacao).toEqual({ necessaria: false });
   });
+  it.each([
+    [
+      "Quero marcar uma avaliação para a inscrita do workshop, não quero remover da fila",
+      "EV12",
+      /^LX|^EV11$/,
+    ],
+    [
+      "A cliente nova quer guardar os dados sem contratar um plano",
+      "cadastrar-cliente",
+      /^PL/,
+    ],
+    [
+      "Quero passar a sessão para outra data sem cancelar",
+      "AG07",
+      /^cancelar-/,
+    ],
+    ["Quero carregar a planilha de inscritos do workshop", "EV07", /^EV08$/],
+  ])(
+    "preserva a intenção em uma formulação nova: %s",
+    (query, id, incompatible) => {
+      const result = searchGuides(query);
+      expect(result.guias[0]).toMatchObject({ id, aderencia: "alta" });
+      expect(result.confirmacao).toEqual({ necessaria: false });
+      expect(result.guias.map((guide) => guide.id)).not.toContainEqual(
+        expect.stringMatching(incompatible),
+      );
+    },
+  );
+  it("exclui sugestões de apagar até quando a tarefa restante é parcial", () => {
+    const result = searchGuides(
+      "Quero conferir clientes na lista sem excluir ninguém",
+    );
+    expect(result.guias.map((guide) => guide.id)).not.toContainEqual(
+      expect.stringMatching(/^LX|^LE07$/),
+    );
+    expect(result.entendimento.termosDesconhecidos).not.toContain("excluir");
+  });
 });

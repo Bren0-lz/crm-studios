@@ -3,9 +3,11 @@ import {
   INCOMPLETE_REGISTRATION_TAG,
   MISSING_CPF_TAG,
   MISSING_EMAIL_TAG,
+  MISSING_PHONE_TAG,
   OVERDUE_PAYMENT_TAG,
   automaticPatientTagCategoryOf,
   needsCpf,
+  needsPhone,
   isAutomaticPatientTag,
   lacksEmail,
   lacksRequiredContact,
@@ -188,6 +190,34 @@ describe("etiquetas automáticas 'Cadastro incompleto' e 'Sem e-mail' (CD3)", ()
   });
 });
 
+describe("etiqueta automática 'Falta telefone'", () => {
+  it("vale para cliente com telefone vazio que não foi mesclado", () => {
+    expect(needsPhone({ phone: "" })).toBe(true);
+    expect(needsPhone({ phone: "  " })).toBe(true);
+    expect(needsPhone({ phone: "11987654321" })).toBe(false);
+    expect(needsPhone({ phone: "", mergedIntoPatientId: "outro" })).toBe(false);
+    // Resumo sem o campo de telefone não entra na regra.
+    expect(needsPhone({})).toBe(false);
+  });
+
+  it("entra sem telefone e sai quando o telefone é preenchido", () => {
+    expect(
+      withAutomaticPatientTags(
+        { id: "a", tags: ["Pilates", "falta telefone"], cpf: "52998224725", phone: "" },
+        null,
+      ).tags,
+    ).toEqual(["Pilates", MISSING_PHONE_TAG]);
+    expect(
+      withAutomaticPatientTags(
+        { id: "a", tags: [MISSING_PHONE_TAG], cpf: "52998224725", phone: "11987654321" },
+        null,
+      ).tags,
+    ).toEqual([]);
+    expect(isAutomaticPatientTag("Falta Telefone")).toBe(true);
+    expect(automaticPatientTagCategoryOf(MISSING_PHONE_TAG)).toBe("status");
+  });
+});
+
 describe("nome e cor configuráveis das etiquetas automáticas (AT1)", () => {
   it("aplica a personalização sobre o padrão de cada etiqueta", () => {
     const tags = resolveAutomaticPatientTags([
@@ -198,6 +228,7 @@ describe("nome e cor configuráveis das etiquetas automáticas (AT1)", () => {
       "overdue_payment",
       "missing_cpf",
       "invalid_cpf",
+      "missing_phone",
       "incomplete_registration",
       "missing_email",
     ]);
@@ -212,7 +243,7 @@ describe("nome e cor configuráveis das etiquetas automáticas (AT1)", () => {
       color: "#6d28d9",
       customized: false,
     });
-    expect(tags[4]).toMatchObject({
+    expect(tags[5]).toMatchObject({
       defaultName: MISSING_EMAIL_TAG,
       name: "Pedir e-mail",
       customized: true,

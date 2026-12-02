@@ -101,7 +101,7 @@ Os caminhos começam no menu lateral. O nome de uma opção pode variar se o est
 
 **Verificação:** Entrada da Agenda vista na interface. Detalhes e gravação verificados no código e no teste de ponta a ponta.
 
-**Fontes:** [Agenda](https://crm.organizastudios.com/agenda) · [AppointmentDetailsModal.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/agenda/AppointmentDetailsModal.tsx) · [AppointmentRescheduleModal.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/agenda/AppointmentRescheduleModal.tsx) · [agenda.spec.ts](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/e2e/agenda.spec.ts) · [fixtures.ts](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/e2e/fixtures.ts)
+**Fontes:** [Agenda](https://crm.organizastudios.com/agenda) · [AppointmentDetailsModal.tsx](https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/agenda/AppointmentDetailsModal.tsx) · [AppointmentRescheduleModal.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/agenda/AppointmentRescheduleModal.tsx) · [agenda.spec.ts](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/e2e/agenda.spec.ts) · [fixtures.ts](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/e2e/fixtures.ts)
 
 <a id="tarefa-14"></a>
 
@@ -123,7 +123,7 @@ Os caminhos começam no menu lateral. O nome de uma opção pode variar se o est
 
 **Verificação:** Caminho, motivo obrigatório e envio do cancelamento conferidos no código e em testes de integração separados. Cartão e confirmação pendentes na tela publicada.
 
-**Fontes:** [Agenda](https://crm.organizastudios.com/agenda) · [AgendaCard.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/agenda/AgendaCard.tsx) · [AppointmentDetailsModal.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/agenda/AppointmentDetailsModal.tsx) · [agenda-card-menu.integration.test.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/agenda/agenda-card-menu.integration.test.tsx) · [appointment-attendance.integration.test.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/agenda/appointment-attendance.integration.test.tsx) · [agenda-cancelled.integration.test.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/agenda/agenda-cancelled.integration.test.tsx)
+**Fontes:** [Agenda](https://crm.organizastudios.com/agenda) · [AgendaCard.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/agenda/AgendaCard.tsx) · [AppointmentDetailsModal.tsx](https://github.com/Bren0-lz/crm-studios/blob/2d7038e762fc8ae1a600f1d962b1eec080554abd/apps/web/src/features/agenda/AppointmentDetailsModal.tsx) · [agenda-card-menu.integration.test.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/agenda/agenda-card-menu.integration.test.tsx) · [appointment-attendance.integration.test.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/agenda/appointment-attendance.integration.test.tsx) · [agenda-cancelled.integration.test.tsx](https://github.com/Bren0-lz/crm-studios/blob/dd13b30dbf99a361899221397f476792601a54d2/apps/web/src/features/agenda/agenda-cancelled.integration.test.tsx)
 
 <a id="tarefa-3"></a>
 
@@ -325,7 +325,7 @@ Os caminhos começam no menu lateral. O nome de uma opção pode variar se o est
 3. Em **Forma de pagamento recebida**, selecione **Pix**.
 4. Clique em **Confirmar baixa**.
 
-**Como saber se deu certo:** A janela fecha e a parcela aparece como **Paga**.
+**Como saber se deu certo:** A janela fecha. Se você estava em **Vencidas** ou **Em aberto**, clique em **Pagas** para reencontrar a parcela. Confira o selo **Paga** e o botão **Recibo** na linha certa.
 
 **Se o botão não aparecer:** Confira se a parcela está em aberto e se você tem permissão para registrar recebimentos.
 

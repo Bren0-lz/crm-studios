@@ -120,6 +120,7 @@ describe("plano na edição e na remarcação (AP4)", () => {
         appointment={base}
         onClose={() => undefined}
         onSaved={onSaved}
+        onNoLongerEditable={() => undefined}
       />,
     );
     const dialog = await screen.findByRole("dialog", {
@@ -147,6 +148,7 @@ describe("plano na edição e na remarcação (AP4)", () => {
         appointment={{ ...base, planId: fixturePlanId }}
         onClose={() => undefined}
         onSaved={() => undefined}
+        onNoLongerEditable={() => undefined}
       />,
     );
     const plan = await screen.findByLabelText("Plano");

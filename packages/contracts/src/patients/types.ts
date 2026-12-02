@@ -231,15 +231,18 @@ export interface PatientTimelineEntry {
 
 export type PatientImportRowStatus = "valid" | "error" | "duplicate";
 
+/** Campo que repetiu: CPF, telefone ou WhatsApp (mesmos dígitos). */
+export type PatientImportDuplicateField = "cpf" | "phone" | "whatsapp";
+
 /** Com quem a linha importada colide: um cliente já cadastrado ou uma linha anterior do arquivo. */
 export type PatientImportDuplicate =
   | {
       kind: "existing";
-      field: "cpf" | "phone";
+      field: PatientImportDuplicateField;
       patientId: string;
       fullName: string;
     }
-  | { kind: "row"; field: "cpf" | "phone"; line: number };
+  | { kind: "row"; field: PatientImportDuplicateField; line: number };
 
 export interface PatientImportRow {
   /** Número da linha na planilha (o cabeçalho é a linha 1 quando está no topo). */

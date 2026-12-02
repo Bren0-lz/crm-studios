@@ -20,7 +20,9 @@ const csvFile = (csv: string) => ({
 // Contato completo (CD3): estes testes tratam só do CPF, sem "Cadastro incompleto"/"Sem e-mail".
 const contactHeader =
   "WhatsApp;Contato de emergência;Telefone de emergência;E-mail";
-const contactCells = "11955549999;Contato;11955549999;contato@example.com";
+// WhatsApp igual ao telefone da linha: WhatsApp repetido é duplicado na importação.
+const contactCells = (whatsapp: string) =>
+  `${whatsapp};Contato;11955549999;contato@example.com`;
 const contactFields = {
   whatsapp: "11955549999",
   emergencyContactName: "Contato",
@@ -47,10 +49,10 @@ describe("cliente importado sem CPF (B6-05)", () => {
         payload: csvFile(
           [
             `Nome;Telefone;CPF;${contactHeader}`,
-            `Bianca Sem Documento;11955540001;;${contactCells}`,
-            `Caio Sem Documento;11955540002;;${contactCells}`,
-            `Davi Com Documento;11955540003;${nextTestCpf()};${contactCells}`,
-            `Erro De Cpf;11955540004;529.982.247-24;${contactCells}`,
+            `Bianca Sem Documento;11955540001;;${contactCells("11955540001")}`,
+            `Caio Sem Documento;11955540002;;${contactCells("11955540002")}`,
+            `Davi Com Documento;11955540003;${nextTestCpf()};${contactCells("11955540003")}`,
+            `Erro De Cpf;11955540004;529.982.247-24;${contactCells("11955540004")}`,
           ].join("\n"),
         ),
       });
@@ -109,7 +111,7 @@ describe("cliente importado sem CPF (B6-05)", () => {
         url: "/patients/import",
         headers,
         payload: csvFile(
-          `Nome;Telefone;CPF;${contactHeader};Etiquetas\nFlora Etiquetada;11955540005;${nextTestCpf()};${contactCells};Falta CPF`,
+          `Nome;Telefone;CPF;${contactHeader};Etiquetas\nFlora Etiquetada;11955540005;${nextTestCpf()};${contactCells("11955540005")};Falta CPF`,
         ),
       });
       expect(fromSheet.json()).toMatchObject({ created: 1, errors: 0 });
@@ -147,7 +149,7 @@ describe("cliente importado sem CPF (B6-05)", () => {
         url: "/patients/import",
         headers,
         payload: csvFile(
-          `Nome;Telefone;${contactHeader}\nGina Importada;11955540020;${contactCells}`,
+          `Nome;Telefone;${contactHeader}\nGina Importada;11955540020;${contactCells("11955540020")}`,
         ),
       });
       const [gina] = (

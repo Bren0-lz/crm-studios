@@ -9,7 +9,20 @@ import {
 } from "./access.js";
 import { manualInstructions } from "./instructions.js";
 import { crmOverview, overviewModules } from "./overview.js";
-import { listGuides, manualAreas, readGuides, searchGuides } from "./search.js";
+import {
+  listGuides,
+  manualAreas,
+  manualRevision,
+  readGuides,
+  searchGuides,
+} from "./search.js";
+
+const revisionSchema = z
+  .object({
+    fontes: z.string().regex(/^[a-f0-9]{40}$/),
+    material: z.string().regex(/^sha256:[a-f0-9]{64}$/),
+  })
+  .optional();
 
 /** Não recebe repository: a única fonte é o material de ajuda empacotado. */
 export function registerManualRoutes(
@@ -83,37 +96,66 @@ export function registerManualRoutes(
         content: [{ type: "text" as const, text: JSON.stringify(result) }],
         structuredContent: result,
       });
+      const inRevision = (
+        expected: z.infer<typeof revisionSchema>,
+        find: () => Record<string, unknown>,
+      ) => {
+        const current = manualRevision();
+        if (
+          expected &&
+          (expected.fontes !== current.fontes ||
+            expected.material !== current.material)
+        ) {
+          return json({
+            status: "revisao_alterada",
+            revisao: current,
+            orientacao:
+              "Descarte os resultados anteriores e refaça a busca na revisão informada. Use os guias da mesma revisão para responder.",
+            guias: [],
+          });
+        }
+        return json(find());
+      };
       server.registerTool(
         "buscar_guias",
         {
           description:
-            "Procura nos guias do CRM Organiza Studios os mais próximos de uma tarefa. Envie palavras-chave ou a tarefa resumida (até 300 caracteres, sem dados pessoais), ou o id de um guia. Devolve até 8 guias com título, área, aderência e perguntas de exemplo; não devolve os passos. Leia os pertinentes com ler_guias. Repita com outras palavras se vier pouco ou se entendimento.termosDesconhecidos listar palavras. Quando confirmacao.necessaria for true, pergunte à pessoa qual das opções ela quis dizer antes de dar os passos.",
-          inputSchema: { consulta: z.string().max(300).trim().min(1) },
+            "Busca guias por tarefa (até 300 caracteres, sem dados pessoais) ou id. Preserve o objeto e as condições como sem cancelar. Retorna até 8 títulos com aderência. Envie revisao nas buscas de continuação e em ler_guias. Faça a pergunta de confirmacao.pergunta quando faltar uma decisão. Com resultado parcial, refine uma vez antes de perguntar ou apresentar o limite.",
+          inputSchema: {
+            consulta: z.string().max(300).trim().min(1),
+            revisao: revisionSchema,
+          },
           annotations: readOnly,
         },
-        async ({ consulta }) => json(searchGuides(consulta)),
+        async ({ consulta, revisao }) =>
+          inRevision(revisao, () => searchGuides(consulta)),
       );
       server.registerTool(
         "ler_guias",
         {
           description:
-            "Lê o texto completo de até 10 guias pelo id (ex.: AG07, CL13), com os passos, condições e referências ao código conferido. Use os guias como base para montar a resposta adaptada à pergunta.",
+            "Lê até 10 guias completos pelo id, com os passos, condições e referências. Na leitura depois de uma busca, envie a revisao da busca. Se retornar revisao_alterada, refaça a busca antes de orientar.",
           inputSchema: {
             ids: z.array(z.string().trim().min(1)).min(1).max(10),
+            revisao: revisionSchema,
           },
           annotations: readOnly,
         },
-        async ({ ids }) => json(readGuides(ids)),
+        async ({ ids, revisao }) => inRevision(revisao, () => readGuides(ids)),
       );
       server.registerTool(
         "listar_guias",
         {
           description:
             "Índice do manual por área. Sem área, devolve as áreas e quantos guias cada uma tem; com a área, devolve id, título e perguntas de exemplo de cada guia. Use para descobrir o que o manual cobre.",
-          inputSchema: { area: z.enum(manualAreas).optional() },
+          inputSchema: {
+            area: z.enum(manualAreas).optional(),
+            revisao: revisionSchema,
+          },
           annotations: readOnly,
         },
-        async ({ area }) => json(listGuides(area)),
+        async ({ area, revisao }) =>
+          inRevision(revisao, () => listGuides(area)),
       );
       server.registerTool(
         "visao_geral_crm",

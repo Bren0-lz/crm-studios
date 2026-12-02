@@ -4,6 +4,7 @@ import {
   isAutomaticPatientTag,
   MISSING_CPF_TAG,
   MISSING_EMAIL_TAG,
+  MISSING_PHONE_TAG,
   OVERDUE_PAYMENT_TAG,
   patientTagKey,
   type PatientFilterOptions,
@@ -44,6 +45,7 @@ const automaticTagConditions = (overdueParameter: string | null) => ({
     : "FALSE",
   [INVALID_CPF_TAG]: `(${blank("p.cpf")} AND NOT ${blank("p.imported_invalid_cpf")})`,
   [MISSING_CPF_TAG]: `(${blank("p.cpf")} AND ${blank("p.imported_invalid_cpf")})`,
+  [MISSING_PHONE_TAG]: blank("p.phone"),
   [INCOMPLETE_REGISTRATION_TAG]: `(p.imported_at IS NOT NULL AND (${blank("p.whatsapp")}
       OR ${blank("p.emergency_contact_name")}
       OR (${blank("p.emergency_contact_phone")} AND ${blank("p.emergency_contact_whatsapp")})))`,

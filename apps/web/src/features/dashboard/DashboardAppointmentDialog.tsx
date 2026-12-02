@@ -104,6 +104,7 @@ export function DashboardAppointmentDialog({
         onClose={onClose}
         onReschedule={onReschedule}
         onUpdated={onUpdated}
+        onRefreshed={onRefreshed}
         onEdited={onUpdated}
       />
     );

@@ -3408,7 +3408,7 @@ describe("CRM API", () => {
     });
     expect(automatic.statusCode).toBe(200);
     expect(automatic.json()).toMatchObject({
-      errors: ["Escolha a coluna de nome e telefone da planilha."],
+      errors: ["Escolha a coluna de nome da planilha."],
       rows: [],
       mapping: [null, null, null, null, null, null],
       columns: [
@@ -3567,8 +3567,9 @@ describe("CRM API", () => {
       url: "/patients/import",
       headers,
       payload: {
-        fileName: "sem-telefone.csv",
-        contentBase64: Buffer.from("Nome\nAna Importada\n", "utf8").toString(
+        // Telefone pode faltar ("Falta telefone"); sem coluna de nome a planilha é recusada.
+        fileName: "sem-nome.csv",
+        contentBase64: Buffer.from("Telefone\n21988881111\n", "utf8").toString(
           "base64",
         ),
       },

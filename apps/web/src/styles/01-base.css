@@ -388,6 +388,12 @@ button {
   gap: 18px;
 }
 
+/* Rótulo + campo com botão (senha com olho): mesmo espaçamento dos rótulos que envolvem o campo. */
+.login-field {
+  display: grid;
+  gap: calc(var(--space-2) - 1px);
+}
+
 .form label,
 .login-card form label,
 .form-grid label {

@@ -71,6 +71,7 @@ const automaticTagReasons: Record<AutomaticPatientTagKey, string> = {
   overdue_payment: "clientes com parcela vencida",
   missing_cpf: "clientes sem CPF",
   invalid_cpf: "clientes importados com CPF errado",
+  missing_phone: "clientes sem telefone",
   incomplete_registration:
     "clientes importados sem WhatsApp ou sem contato de emergência",
   missing_email: "clientes importados sem e-mail",
@@ -101,7 +102,7 @@ export function registerPatientsRoutes(context: RouteContext) {
     );
 
   /**
-   * "Pagamento atrasado" (QC7), "Falta CPF" (B6-05), "Cadastro incompleto" e "Sem e-mail" (CD3)
+   * "Pagamento atrasado" (QC7), "Falta CPF" (B6-05), "Falta telefone", "Cadastro incompleto" e "Sem e-mail" (CD3)
    * são automáticas: não podem ser criadas nem renomeadas à mão — nem com o nome padrão nem com
    * o nome que a clínica deu a elas (AT1).
    */
@@ -682,6 +683,14 @@ export function registerPatientsRoutes(context: RouteContext) {
         throw new DomainError(
           "PATIENT_CPF_REQUIRED",
           "O CPF já cadastrado não pode ser apagado.",
+          400,
+        );
+      // Cliente importado sem telefone segue editável sem ele ("Falta telefone"), mas o telefone
+      // já gravado não pode ser apagado.
+      if (previous?.phone && !input.phone)
+        throw new DomainError(
+          "PATIENT_PHONE_REQUIRED",
+          "O telefone já cadastrado não pode ser apagado.",
           400,
         );
       // CD1: cadastro antigo sem WhatsApp/contato de emergência segue editável, mas o que já

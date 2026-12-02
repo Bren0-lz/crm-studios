@@ -33,6 +33,7 @@ import {
 } from "../../shared/lib/formatting";
 import { addDaysToIsoDate } from "../relationship/index";
 import { AppointmentEditModal } from "./AppointmentEditModal";
+import { canChangeAppointment } from "./model";
 import { SatisfactionSurveyModal } from "./SatisfactionSurveyModal";
 import { SendToTrashModal, TrashIconButton } from "../trash";
 
@@ -110,8 +111,7 @@ export function AppointmentDetailsModal({
   const [noShowReason, setNoShowReason] = useState("");
   const [savingStatus, setSavingStatus] = useState(false);
   const [error, setError] = useState("");
-  const canChange =
-    appointment.status === "scheduled" || appointment.status === "confirmed";
+  const canChange = canChangeAppointment(appointment);
   // Realizado/falta só a partir de 15 min antes do início (a API também recusa).
   const started = isAppointmentStarted(appointment);
   const availability = started
@@ -244,11 +244,21 @@ export function AppointmentDetailsModal({
       setCancelling(false);
     }
   }
-  if (editing) {
+  if (editing && canChange) {
     return (
       <AppointmentEditModal
         appointment={appointment}
         onClose={() => (initialEditing ? onClose() : setEditing(false))}
+        onNoLongerEditable={(current) => {
+          setEditing(false);
+          setRefreshed(current);
+          onRefreshed?.(current);
+          setError(
+            current.status === "completed" && current.autoCompletedAt
+              ? "O atendimento foi finalizado automaticamente. A edição está indisponível."
+              : `O atendimento está como ${statusLabel(current.status)}. A edição está indisponível.`,
+          );
+        }}
         onSaved={(updated) => {
           setEditing(false);
           onEdited(updated);
@@ -497,7 +507,11 @@ export function AppointmentDetailsModal({
         {hasFooter && (
           // Rodapé fixo (QM6): ações sempre visíveis sem rolar; o destrutivo fica à esquerda.
           <div className="appointment-detail-footer">
-            {error && <div className="form-error">{error}</div>}
+            {error && (
+              <div className="form-error" role="alert">
+                {error}
+              </div>
+            )}
             {appointment.status === "cancelled" && contactPhone && (
               <div className="appointment-cancel-notify">
                 <span>Atendimento cancelado. Quer avisar o cliente?</span>

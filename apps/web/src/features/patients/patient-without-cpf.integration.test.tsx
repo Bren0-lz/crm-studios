@@ -257,7 +257,7 @@ describe("cliente sem CPF (B6-05)", () => {
     clickMoreAction("Importar");
     const dialog = screen.getByRole("dialog", { name: "Importar clientes" });
     expect(
-      within(dialog).getByText(/nome e telefone são obrigatórios/),
+      within(dialog).getByText(/só o nome é obrigatório/),
     ).toHaveTextContent(
       `Quem vier sem CPF recebe a etiqueta “${MISSING_CPF_TAG}”`,
     );

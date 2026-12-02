@@ -281,7 +281,8 @@ describe("validatePatientImport", () => {
     });
   });
 
-  it("gera erro geral quando falta nome ou telefone no cabeçalho", () => {
+  it("gera erro geral só quando falta o nome no cabeçalho", () => {
+    // Sem coluna de telefone a planilha é aceita: os clientes entram com "Falta telefone".
     const semTelefone = validatePatientImport(
       [
         ["Nome", "Email"],
@@ -289,8 +290,10 @@ describe("validatePatientImport", () => {
       ],
       [],
     );
-    expect(semTelefone.rows).toEqual([]);
-    expect(semTelefone.errors).toEqual([expect.stringMatching(/telefone/i)]);
+    expect(semTelefone.errors).toEqual([]);
+    expect(semTelefone.rows).toMatchObject([
+      { status: "valid", input: { fullName: "Ana Paula", phone: "" } },
+    ]);
 
     const semNome = validatePatientImport([["Celular"], ["11999990000"]], []);
     expect(semNome.errors).toEqual([expect.stringMatching(/nome/i)]);
@@ -310,7 +313,7 @@ describe("validatePatientImport", () => {
       ],
       [],
     );
-    expect(analysis.totals).toEqual({ valid: 0, error: 3, duplicate: 0 });
+    expect(analysis.totals).toEqual({ valid: 1, error: 2, duplicate: 0 });
     const [first, second, third] = analysis.rows;
     expect(first?.line).toBe(2);
     expect(first?.status).toBe("error");
@@ -326,8 +329,10 @@ describe("validatePatientImport", () => {
     // CPF errado não é erro da linha: o cliente entra com a etiqueta "CPF inválido".
     expect(first?.errors?.some((message) => /CPF/.test(message))).toBe(false);
     expect(second?.line).toBe(4);
-    // CPF pode faltar na planilha (B6-05): só o telefone e a data apontam erro.
-    expect(second?.errors).toEqual(["Linha 4: telefone é obrigatório."]);
+    // CPF e telefone podem faltar na planilha: a linha entra (etiquetas "Falta CPF" e
+    // "Falta telefone"), sem duplicidade pelo telefone vazio.
+    expect(second?.status).toBe("valid");
+    expect(second?.input).toMatchObject({ fullName: "Carlos Dias", phone: "" });
     expect(third?.errors).toEqual([
       expect.stringMatching(/^Linha 5: data de nascimento/),
     ]);
@@ -391,7 +396,7 @@ describe("validatePatientImport", () => {
     const automatic = validatePatientImport(rows, []);
     expect(automatic.rows).toEqual([]);
     expect(automatic.errors).toEqual([
-      "Escolha a coluna de nome e telefone da planilha.",
+      "Escolha a coluna de nome da planilha.",
     ]);
     expect(automatic.mapping).toEqual([null, null, null, null, null]);
     expect(automatic.columns[2]).toEqual({

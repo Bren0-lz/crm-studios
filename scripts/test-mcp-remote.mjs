@@ -27,6 +27,128 @@ const bundle = fileURLToPath(
   new URL("../apps/api/dist/site-server.mjs", import.meta.url),
 );
 
+// Frases originais da rodada com uma pessoa iniciante. A primeira chamada usa a frase inteira.
+const beginnerCases = [
+  {
+    consulta:
+      "Chegou uma aluna nova mas ela só quer deixar os dados. Onde eu ponho ela sem cobrar nada?",
+    id: "cadastrar-cliente",
+  },
+  {
+    consulta:
+      "Marquei a aula da minha aluna para o dia errado. Quero passar pra amanhã sem fazer outra.",
+    id: "AG07",
+  },
+  { consulta: "Quero trocar minha aluna de turma", id: "GR13" },
+  {
+    consulta:
+      "Ela me mandou um Pix de uma mensalidade que eu tinha anotado. Como faço sumir o atraso?",
+    question: /valor inteiro da parcela ou só uma parte/,
+    clarified: "Recebi o Pix da mensalidade, o valor inteiro.",
+    id: "registrar-o-pagamento-de-uma-parcela-ja-recebida",
+    step: "**Pagas**",
+  },
+  { consulta: "Cadê os recibos que ainda tão sem assinatura?", id: "FI35" },
+  {
+    consulta:
+      "Tenho uma lista de gente que veio no aulão e tá numa planilha. Como coloco a lista aqui?",
+    id: "EV07",
+  },
+  {
+    consulta:
+      "Quero marcar uma avaliação pra moça que veio no evento sem tirar ela da lista.",
+    id: "EV12",
+    incompatible: /^(LX|EV11$)/,
+  },
+  {
+    consulta:
+      "Quero baixar aquele Excel com as turmas, horários livres e a fila.",
+    id: "RL12",
+    step: "**Atualizar**",
+  },
+  {
+    consulta: "Preciso mandar o link para a pessoa assinar.",
+    question: /contrato ou recibo/,
+    clarified: "Como gerar e compartilhar um link de assinatura de contrato?",
+    id: "CT08",
+  },
+  { consulta: "Como faço uma nota fiscal aqui dentro?" },
+  {
+    consulta:
+      "A aluna já veio mas eu escrevi a observação errada. Dá pra acertar isso no cartão antigo sem remarcar?",
+    question: /Agendado, Confirmado ou Finalizado/,
+    clarified:
+      "Como corrigir a observação de um atendimento que aparece como Finalizado?",
+    id: "AG06",
+    step: "**Finalizado**",
+  },
+];
+
+async function verifyBeginnerCases(call, packaged) {
+  const summary = {
+    guiaDireto: 0,
+    esclarecimento: 0,
+    limiteExplicito: 0,
+    foraDoPacote: 0,
+    buscas: 0,
+    leituras: 0,
+  };
+  for (const {
+    consulta,
+    id,
+    question,
+    clarified,
+    step,
+    incompatible,
+  } of beginnerCases) {
+    if (id && !packaged.has(id)) {
+      summary.foraDoPacote++;
+      continue;
+    }
+    let found = await call("buscar_guias", { consulta });
+    summary.buscas++;
+    if (!id) {
+      assert.equal(found.status, "nenhum_guia", consulta);
+      assert.deepEqual(found.guias, [], consulta);
+      assert.equal(found.confirmacao.necessaria, false, consulta);
+      assert.match(
+        found.orientacao,
+        /registrar um documento já emitido/,
+        consulta,
+      );
+      summary.limiteExplicito++;
+      continue;
+    }
+    const revisao = found.revisao;
+    if (question) {
+      assert.equal(found.confirmacao.necessaria, true, consulta);
+      assert.match(found.confirmacao.pergunta, question, consulta);
+      assert(
+        found.confirmacao.opcoes.some((option) => option.id === id),
+        consulta,
+      );
+      found = await call("buscar_guias", { consulta: clarified, revisao });
+      summary.buscas++;
+      summary.esclarecimento++;
+    } else {
+      summary.guiaDireto++;
+    }
+    assert.equal(found.guias[0]?.id, id, consulta);
+    assert.equal(found.guias[0]?.aderencia, "alta", consulta);
+    assert.equal(found.confirmacao.necessaria, false, consulta);
+    if (incompatible)
+      assert(
+        !found.guias.some((guide) => incompatible.test(guide.id)),
+        consulta,
+      );
+    const read = await call("ler_guias", { ids: [id], revisao });
+    assert.equal(read.guias[0]?.id, id, consulta);
+    if (step) assert(read.guias[0].trecho.includes(step), consulta);
+    summary.leituras++;
+  }
+  return summary;
+}
+
 function postWithoutToken(url) {
   return fetch(url, {
     method: "POST",
@@ -168,6 +290,7 @@ async function verifyManual(url, token) {
     assert.notEqual(missing.status, "guias_relacionados");
     const overview = await call("visao_geral_crm", {});
     assert(overview.menu.length > 0, "Visão geral sem menu.");
+    const beginner = await verifyBeginnerCases(call, packaged);
 
     console.log(
       JSON.stringify(
@@ -182,6 +305,7 @@ async function verifyManual(url, token) {
           matriculaComVaga: skipped.includes("GR04") ? "fora do pacote" : "OK",
           semResultado: "OK",
           visaoGeral: "OK",
+          rodadaIniciante: beginner,
           semCredencial: 401,
           revisao: expectedRevision,
         },

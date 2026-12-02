@@ -11,6 +11,7 @@ import {
   MISSING_CPF_TAG,
   INVALID_CPF_TAG,
   MISSING_EMAIL_TAG,
+  MISSING_PHONE_TAG,
 } from "@crm/contracts";
 import { Download, FileDown } from "lucide-react";
 import { useState } from "react";
@@ -127,6 +128,8 @@ export function PatientImportModal({
     (input) => !input.cpf && !input.invalidCpf,
   ).length;
   const invalidCpfCount = validInputs.filter((input) => input.invalidCpf).length;
+  // Sem telefone também entra, com a etiqueta automática "Falta telefone".
+  const withoutPhoneCount = validInputs.filter((input) => !input.phone).length;
   // CD3: sem WhatsApp/contato de emergência ou sem e-mail entram com as etiquetas automáticas.
   const incompleteCount = validInputs.filter(lacksRequiredContact).length;
   const withoutEmailCount = validInputs.filter(lacksEmail).length;
@@ -164,9 +167,10 @@ export function PatientImportModal({
             <span className="field-hint" id="patient-import-hint">
               A primeira linha deve ter os títulos das colunas. Depois de
               enviar, escolha a que dado do sistema corresponde cada coluna
-              (nome e telefone são obrigatórios). Quem vier sem CPF recebe a
-              etiqueta “{tagLabel(MISSING_CPF_TAG)}”; com CPF errado, entra sem CPF e
-              recebe “{tagLabel(INVALID_CPF_TAG)}”; sem WhatsApp ou contato de
+              (só o nome é obrigatório). Quem vier sem CPF recebe a etiqueta
+              “{tagLabel(MISSING_CPF_TAG)}”; com CPF errado, entra sem CPF e
+              recebe “{tagLabel(INVALID_CPF_TAG)}”; sem telefone,
+              “{tagLabel(MISSING_PHONE_TAG)}”; sem WhatsApp ou contato de
               emergência, “{tagLabel(INCOMPLETE_REGISTRATION_TAG)}”; sem e-mail,
               “{tagLabel(MISSING_EMAIL_TAG)}”. Elas saem sozinhas quando o dado for
               preenchido. Datas em dd/mm/aaaa e etiquetas separadas por
@@ -273,6 +277,9 @@ export function PatientImportModal({
                     "CPFs inválidos",
                   )}
                 </span>
+              )}
+              {withoutPhoneCount > 0 && (
+                <span className="status-pill">{`${withoutPhoneCount} sem telefone`}</span>
               )}
               {incompleteCount > 0 && (
                 <span className="status-pill">

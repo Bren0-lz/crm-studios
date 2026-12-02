@@ -27,6 +27,13 @@ export const MISSING_CPF_TAG = "Falta CPF";
 export const INVALID_CPF_TAG = "CPF inválido";
 
 /**
+ * Etiqueta automática: cliente sem telefone — só acontece na importação pela planilha (o
+ * cadastro manual exige o telefone). Sai sozinha quando o telefone é preenchido. Visível para
+ * todos os perfis.
+ */
+export const MISSING_PHONE_TAG = "Falta telefone";
+
+/**
  * Etiqueta automática (CD3): cliente importado pela planilha sem WhatsApp ou sem contato de
  * emergência (nome e telefone). Sai sozinha quando os dois são preenchidos.
  */
@@ -43,6 +50,7 @@ export const automaticPatientTagNames: readonly string[] = [
   OVERDUE_PAYMENT_TAG,
   MISSING_CPF_TAG,
   INVALID_CPF_TAG,
+  MISSING_PHONE_TAG,
   INCOMPLETE_REGISTRATION_TAG,
   MISSING_EMAIL_TAG,
 ];
@@ -51,6 +59,7 @@ const automaticPatientTagCategories: Record<string, PatientTagCategory> = {
   [patientTagKey(OVERDUE_PAYMENT_TAG)]: "financial",
   [patientTagKey(MISSING_CPF_TAG)]: "status",
   [patientTagKey(INVALID_CPF_TAG)]: "status",
+  [patientTagKey(MISSING_PHONE_TAG)]: "status",
   [patientTagKey(INCOMPLETE_REGISTRATION_TAG)]: "status",
   [patientTagKey(MISSING_EMAIL_TAG)]: "status",
 };
@@ -63,6 +72,7 @@ export const automaticPatientTagKeySchema = z.enum([
   "overdue_payment",
   "missing_cpf",
   "invalid_cpf",
+  "missing_phone",
   "incomplete_registration",
   "missing_email",
 ]);
@@ -96,6 +106,13 @@ export const automaticPatientTagDefinitions: readonly {
     category: "status",
     description:
       "Cliente importado da planilha com CPF errado (entrou sem CPF). Sai sozinha quando o CPF correto é preenchido.",
+  },
+  {
+    key: "missing_phone",
+    defaultName: MISSING_PHONE_TAG,
+    category: "status",
+    description:
+      "Cliente importado da planilha sem telefone. Sai sozinha quando o telefone é preenchido.",
   },
   {
     key: "incomplete_registration",
@@ -149,7 +166,7 @@ export type AutomaticPatientTagUpdate = z.infer<
   typeof automaticPatientTagUpdateSchema
 >;
 
-/** As 5 etiquetas automáticas com a personalização da clínica aplicada sobre o padrão. */
+/** As etiquetas automáticas com a personalização da clínica aplicada sobre o padrão. */
 export function resolveAutomaticPatientTags(
   overrides: readonly AutomaticPatientTagOverride[],
 ): AutomaticPatientTag[] {
@@ -275,6 +292,21 @@ export function hasInvalidImportedCpf(patient: {
   return needsCpf(patient) && Boolean(patient.importedInvalidCpf?.trim());
 }
 
+/**
+ * Cliente com telefone vazio (importado da planilha sem ele) e não mesclado em outro. Objeto sem
+ * o campo `phone` (resumo que não traz o contato) não entra na regra.
+ */
+export function needsPhone(patient: {
+  phone?: string | null | undefined;
+  mergedIntoPatientId?: string | null | undefined;
+}): boolean {
+  return (
+    typeof patient.phone === "string" &&
+    !patient.phone.trim() &&
+    !patient.mergedIntoPatientId
+  );
+}
+
 /** Contato que a importação aceita vazio (CD3). */
 export interface ImportedContactFields {
   whatsapp?: string | null | undefined;
@@ -337,6 +369,7 @@ export interface AutomaticTagSubject extends ImportedContactFields {
   id: string;
   tags: string[];
   cpf?: string | null | undefined;
+  phone?: string | null | undefined;
   mergedIntoPatientId?: string | null | undefined;
   importedAt?: string | null | undefined;
   importedInvalidCpf?: string | null | undefined;
@@ -346,7 +379,7 @@ export interface AutomaticTagSubject extends ImportedContactFields {
  * Aplica as etiquetas automáticas ao cliente: descarta qualquer cópia gravada, acrescenta
  * "Pagamento atrasado" quando o cliente está em `overdueIds` (`null` = quem consulta não vê o
  * Financeiro), "Falta CPF" quando o cadastro não tem CPF ("CPF inválido" se o da planilha estava
- * errado) e, só para clientes importados pela
+ * errado), "Falta telefone" quando não tem telefone e, só para clientes importados pela
  * planilha, "Cadastro incompleto" e "Sem e-mail" (CD3).
  */
 export function withAutomaticPatientTags<T extends AutomaticTagSubject>(
@@ -357,6 +390,7 @@ export function withAutomaticPatientTags<T extends AutomaticTagSubject>(
   if (overdueIds?.has(patient.id)) tags.push(OVERDUE_PAYMENT_TAG);
   if (hasInvalidImportedCpf(patient)) tags.push(INVALID_CPF_TAG);
   else if (needsCpf(patient)) tags.push(MISSING_CPF_TAG);
+  if (needsPhone(patient)) tags.push(MISSING_PHONE_TAG);
   if (needsCompleteRegistration(patient))
     tags.push(INCOMPLETE_REGISTRATION_TAG);
   if (needsEmail(patient)) tags.push(MISSING_EMAIL_TAG);

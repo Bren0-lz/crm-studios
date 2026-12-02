@@ -238,8 +238,8 @@ export function detectPatientImportMapping(
 /**
  * Analisa as linhas lidas de CSV/XLSX: a primeira linha não vazia é o cabeçalho. `mapping` diz o
  * campo de cada coluna (ausente = reconhecido pelo título, ver `detectPatientImportMapping`).
- * Cada linha vira `valid`, `error` (com mensagens em pt-BR) ou `duplicate` (CPF ou telefone já na
- * base ou em uma linha válida anterior do arquivo). Com `configuredTags`, etiqueta fora da lista é
+ * Cada linha vira `valid`, `error` (com mensagens em pt-BR) ou `duplicate` (CPF, telefone ou
+ * WhatsApp já na base ou em uma linha válida anterior do arquivo). Com `configuredTags`, etiqueta fora da lista é
  * erro da linha e as aceitas passam a usar a grafia configurada (sem diferenciar maiúsculas/acentos).
  */
 export function validatePatientImport(
@@ -251,7 +251,7 @@ export function validatePatientImport(
   const sheet = readImportSheet(rows);
   if (!sheet)
     return emptyAnalysis(
-      "O arquivo está vazio. Inclua um cabeçalho com as colunas nome e telefone.",
+      "O arquivo está vazio. Inclua um cabeçalho com a coluna nome (e, se tiver, telefone).",
     );
   const { headerIndex, titles, columns: columnInfo } = sheet;
   const appliedMapping = mapping
@@ -270,15 +270,10 @@ export function validatePatientImport(
       dddColumns.set(field.slice(0, -"AreaCode".length) as PhoneField, index);
     else columns.set(field as ImportField, index);
   });
-  const missing = (["fullName", "phone"] as const).filter(
-    (field) => !columns.has(field),
-  );
-  if (missing.length > 0) {
-    const names = missing
-      .map((field) => patientImportFieldLabels[field].toLowerCase())
-      .join(" e ");
+  // Só o nome é obrigatório: sem coluna de telefone, os clientes entram com "Falta telefone".
+  if (!columns.has("fullName")) {
     return emptyAnalysis(
-      `Escolha a coluna de ${names} da planilha.`,
+      `Escolha a coluna de ${patientImportFieldLabels.fullName.toLowerCase()} da planilha.`,
       columnInfo,
       appliedMapping,
     );
@@ -286,14 +281,19 @@ export function validatePatientImport(
 
   const existingByCpf = new Map<string, Patient>();
   const existingByPhone = new Map<string, Patient>();
+  const existingByWhatsapp = new Map<string, Patient>();
   for (const patient of existingPatients) {
     const cpf = digitsOnly(patient.cpf);
     if (cpf) existingByCpf.set(cpf, patient);
     const phone = digitsOnly(patient.phone);
     if (phone) existingByPhone.set(phone, patient);
+    const whatsapp = digitsOnly(patient.whatsapp);
+    if (whatsapp && !existingByWhatsapp.has(whatsapp))
+      existingByWhatsapp.set(whatsapp, patient);
   }
   const fileByCpf = new Map<string, number>();
   const fileByPhone = new Map<string, number>();
+  const fileByWhatsapp = new Map<string, number>();
 
   const result: PatientImportRow[] = [];
   for (let index = headerIndex + 1; index < rows.length; index += 1) {
@@ -371,6 +371,7 @@ export function validatePatientImport(
     }
     const extraFields = extraFieldsFromRow(titles, extraColumns, row);
     if (extraFields) raw.extraFields = extraFields;
+    // Telefone pode faltar: o cliente entra com a etiqueta "Falta telefone".
     // CPF pode faltar na planilha (B6-05): o cliente entra com a etiqueta "Falta CPF". CPF
     // errado não barra a linha: o cliente entra sem CPF e com a etiqueta "CPF inválido".
     if (typeof raw.cpf === "string" && !isValidCpf(raw.cpf)) {
@@ -391,13 +392,8 @@ export function validatePatientImport(
         errors.push(
           `Linha ${line}: "${patientImportFieldLabels[PATIENT_IMPORT_EXTRA_FIELD]}" aceita até ${EXTRA_FIELDS_MAX_KEYS} colunas, cada valor com até ${EXTRA_FIELD_VALUE_MAX} caracteres.`,
         );
-      for (const field of fields) {
-        errors.push(
-          field === "phone" && phone === ""
-            ? `Linha ${line}: telefone é obrigatório.`
-            : `Linha ${line}: ${issueMessage(field)}`,
-        );
-      }
+      for (const field of fields)
+        errors.push(`Linha ${line}: ${issueMessage(field)}`);
     }
     if (parsed.success && configuredTags) {
       // Etiqueta automática ("Pagamento atrasado") vinda da planilha é ignorada.
@@ -419,11 +415,20 @@ export function validatePatientImport(
     const input: PatientImportInput = parsed.data;
     const cpfKey = digitsOnly(input.cpf);
     const phoneKey = digitsOnly(input.phone);
+    const whatsappKey = digitsOnly(input.whatsapp);
     let duplicateOf: PatientImportDuplicate | undefined;
     const existingCpf = cpfKey ? existingByCpf.get(cpfKey) : undefined;
-    const existingPhone = existingByPhone.get(phoneKey);
+    // Sem telefone (entra com "Falta telefone"): a duplicidade fica só pelo CPF.
+    const existingPhone = phoneKey ? existingByPhone.get(phoneKey) : undefined;
     const fileCpf = cpfKey ? fileByCpf.get(cpfKey) : undefined;
-    const filePhone = fileByPhone.get(phoneKey);
+    const filePhone = phoneKey ? fileByPhone.get(phoneKey) : undefined;
+    // Linha sem WhatsApp não é duplicada por WhatsApp.
+    const existingWhatsapp = whatsappKey
+      ? existingByWhatsapp.get(whatsappKey)
+      : undefined;
+    const fileWhatsapp = whatsappKey
+      ? fileByWhatsapp.get(whatsappKey)
+      : undefined;
     if (existingCpf) {
       duplicateOf = {
         kind: "existing",
@@ -438,10 +443,19 @@ export function validatePatientImport(
         patientId: existingPhone.id,
         fullName: existingPhone.fullName,
       };
+    } else if (existingWhatsapp) {
+      duplicateOf = {
+        kind: "existing",
+        field: "whatsapp",
+        patientId: existingWhatsapp.id,
+        fullName: existingWhatsapp.fullName,
+      };
     } else if (fileCpf !== undefined) {
       duplicateOf = { kind: "row", field: "cpf", line: fileCpf };
     } else if (filePhone !== undefined) {
       duplicateOf = { kind: "row", field: "phone", line: filePhone };
+    } else if (fileWhatsapp !== undefined) {
+      duplicateOf = { kind: "row", field: "whatsapp", line: fileWhatsapp };
     }
 
     if (duplicateOf) {
@@ -456,7 +470,8 @@ export function validatePatientImport(
       continue;
     }
     if (cpfKey) fileByCpf.set(cpfKey, line);
-    fileByPhone.set(phoneKey, line);
+    if (phoneKey) fileByPhone.set(phoneKey, line);
+    if (whatsappKey) fileByWhatsapp.set(whatsappKey, line);
     result.push({ line, status: "valid", fullName, phone, input });
   }
 
